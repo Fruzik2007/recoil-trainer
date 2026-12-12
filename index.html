@@ -55,7 +55,16 @@ header p{margin:0;max-width:60ch;color:var(--mut)}
 .dmgs i{position:absolute;left:0;top:0;font:700 19px "Chakra Petch",sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;will-change:transform,opacity}
 .dmgs i.h{color:#ffc83a;font-size:26px}
 .dmgs i.l{color:#d9d4cb;font-size:15px}
-#hintc{position:absolute;right:14px;top:14px;pointer-events:none}
+#hintc{position:absolute;right:14px;top:62px;pointer-events:none}
+.fsb{position:absolute;right:14px;top:14px;z-index:3;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid #ffffff40;border-radius:5px;background:#0c0d0fb3;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+.fsb:hover{background:var(--acc);border-color:var(--acc)}
+.fsb kbd{font:700 12px "Chakra Petch",sans-serif;padding:1px 6px;border:1px solid #ffffff55;border-radius:3px}
+.fsb svg{width:16px;height:16px}
+.range.fs{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;border-radius:0}
+body.fs-on{overflow:hidden}
+.range.fs .chips span,.range.fs .fsb{background:#0c0d0f80}
+.fsonly{display:none}
+.range.fs .fsonly{display:inline-flex}
 .xh{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;--g:10px}
 .xh i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
 .xh i:nth-child(1){width:2px;height:9px;left:-1px;top:calc(-1 * var(--g) - 9px)}
@@ -146,7 +155,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <h1>Стрельбище</h1>
 <p>Присядь, прицелься и держи очередь на мишени в костюме химзащиты. Мишень не умирает: урон и TTK считаются за каждую серию. Разброс растёт с каждым выстрелом, пуля летит с реальной скоростью и падает на дальних дистанциях.</p>
 </div>
-<div class="keys"><span><kbd>ЛКМ</kbd>огонь</span><span><kbd>ПКМ</kbd>прицел</span><span><kbd>A D</kbd>стрейф</span><span><kbd>C</kbd>присед</span><span><kbd>R</kbd>перезарядка и центр</span><span><kbd>1–5</kbd>оружие</span><span><kbd>Esc</kbd>отпустить мышь</span></div>
+<div class="keys"><span><kbd>ЛКМ</kbd>огонь</span><span><kbd>ПКМ</kbd>прицел</span><span><kbd>A D</kbd>стрейф</span><span><kbd>C</kbd>присед</span><span><kbd>R</kbd>перезарядка и центр</span><span><kbd>1–5</kbd>оружие</span><span><kbd>F</kbd>во весь экран</span><span><kbd>Esc</kbd>отпустить мышь</span></div>
 </div></header>
 
 <div class="band" id="range"><div class="wrap main">
@@ -157,7 +166,8 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <div class="hm" id="hm"></div>
 <div class="kill" id="kill"></div>
 <canvas id="hintc" width="116" height="156"></canvas>
-<div class="hud chips" id="chips"><span id="c-st">Стоя</span><span id="c-mv">Стоит</span><span id="c-ads">От бедра</span><span class="bloom">Разброс <i><b id="c-bl"></b></i></span></div>
+<button type="button" class="fsb" id="fsb" aria-label="На весь экран"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span id="fsl">На весь экран</span><kbd>F</kbd></button>
+<div class="hud chips" id="chips"><span id="c-st">Стоя</span><span id="c-mv">Стоит</span><span id="c-ads">От бедра</span><span class="bloom">Разброс <i><b id="c-bl"></b></i></span><span class="fsonly" id="c-acc">Точность —</span></div>
 <div class="hud ammo"><b id="am">30</b><span id="wn">AK-47</span></div>
 <div class="dmgs" id="dmgs"></div>
 <div class="hud tgt"><div>Урон за серию · цель бессмертна</div><div class="dm" id="t-dmg">0</div><div class="hp"><b id="t-bar"></b></div><div>Фрагов: <span id="t-k">0</span> · <span id="t-ttk">TTK —</span></div></div>
@@ -173,6 +183,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <div class="seg"><span>Прицел</span><div id="o-holo"><button type="button" data-v="1">Голо</button><button type="button" data-v="0">Мушка</button></div></div>
 <div class="seg"><span>Лазер</span><div id="o-laser"><button type="button" data-v="1">Есть</button><button type="button" data-v="0">Нет</button></div></div>
 <div class="seg"><span>Дуло</span><div id="o-muz"><button type="button" data-v="none">Нет</button><button type="button" data-v="brake">Тормоз</button><button type="button" data-v="sil">Глушитель</button></div></div>
+<div class="seg"><span>Патроны</span><div id="o-inf"><button type="button" data-v="0">Обычные</button><button type="button" data-v="1">Бесконечные</button></div></div>
 <div class="seg"><span>Защита цели</span><div id="o-arm"><button type="button" data-v="0">Нет</button><button type="button" data-v="1">Костюм −30%</button></div></div>
 <div class="seg"><span>Цель</span><div id="o-bot"><button type="button" data-v="0">Стоит</button><button type="button" data-v="1">Стрейфит</button></div></div>
 </div>
@@ -294,7 +305,7 @@ const G={
 };
 const WK=['ak','lr','mp5','m249','custom'],DISTS=[10,25,50,75,100,150,200];
 
-let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,armor:true,custom:[],hist:[],best:{}};
+let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,armor:true,inf:false,custom:[],hist:[],best:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.data&&hot.data.w)Object.assign(S,hot.data);
@@ -1050,7 +1061,7 @@ const view={yaw:0,pitch:0},mouse={x:0,y:0},player={x:0,v:0,crouch:false,ctrl:fal
 let locked=false,noLock=false,trig=false,ads=false,adsT=0,burstIdx=0,nextT=0,ammo=0,bloomV=0,lastShot=-1e9,reloadUntil=0,flashT=-1e9;
 const tg={x:0,y:0},tgBase={x:0,y:0},recA={x:0,y:0};
 const punch={p:0,y:0},shake={p:0,y:0,r:0},lag={x:0,y:0},vk={k:0,v:0},bot={x:0,v:0,dir:1,next:0,ph:0},sway={p:0,y:0};
-let sess=null,series=null;const proj=[];
+let sess=null,series=null;const tail={x:0,y:0};const proj=[];
 const newSeries=()=>({t0:0,dmg:0,frags:0,ttk:0});
 const mods=()=>{const cr=player.crouch||player.ctrl,mv=Math.abs(player.v)>.6,a=adsT>.5;
  return{rec:(cr?.5:1)*(S.muz==='brake'?.6:S.muz==='sil'?.85:1)*S.str,
@@ -1066,7 +1077,7 @@ function fire(t){
  if(!sess)newSession(t);
  if(!sess.shots.length)sess.tFirst=t;
  if(!series)series=newSeries();if(!series.t0)series.t0=t;
- ammo--;lastShot=t;
+ if(!S.inf)ammo--;lastShot=t;
  const cone=(w.cone+bloomV)*md.cone,r=cone*Math.sqrt(Math.random()),th=Math.random()*Math.PI*2;
  const yaw=view.yaw+sway.y*D2R+r*Math.cos(th)*D2R,pitch=view.pitch+sway.p*D2R+r*Math.sin(th)*D2R;
  const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
@@ -1077,7 +1088,9 @@ function fire(t){
  proj.push({p:o,v:dir.multiplyScalar(w.vel*md.vel),o:o.clone(),shot,tr,life:0,dm:md.dmg,sess,ser:series});
  bloomV=Math.min(w.bloomMax,bloomV+w.bloom);
  burstIdx++;const k=Math.min(burstIdx,p.length-1);
- tg.x=tgBase.x+p[k][0]*DEG*md.rec;tg.y=tgBase.y+p[k][1]*DEG*md.rec;
+ // past the end of the pattern (infinite ammo): hold the last point and let it wander sideways
+ if(burstIdx>p.length-1){tail.x=clamp(tail.x+rnd(-1.8,1.8)-tail.x*.08,-7,7);tail.y=rnd(-.8,.8)}else{tail.x=0;tail.y=0}
+ tg.x=tgBase.x+(p[k][0]+tail.x)*DEG*md.rec;tg.y=tgBase.y+(p[k][1]+tail.y)*DEG*md.rec;
  punch.p+=.45*md.rec;punch.y+=rnd(-.15,.15)*md.rec;
  shake.p+=rnd(-.08,.08);shake.y+=rnd(-.08,.08);shake.r+=rnd(-.4,.4)*D2R*(md.mv?2:1);
  vk.v+=md.a?1.6:2.4;
@@ -1091,7 +1104,7 @@ function fire(t){
  c.v.set(rnd(.9,1.4),rnd(.6,1.1),rnd(.1,.4));if(W_().model==='m249')c.v.set(rnd(-.1,.1),-.6,.1);
  c.w.set(rnd(-20,20),rnd(-20,20),rnd(-20,20));sndPing(rnd(.35,.6));
  sndShot();
- if(ammo<=0){trig=false;sndDry()}
+ if(!S.inf&&ammo<=0){trig=false;sndDry()}
  hud();
 }
 const ray=new THREE.Raycaster();
@@ -1170,7 +1183,7 @@ function showStats(st,s){
 function best(){const b=S.best[S.w+'@'+S.dist+(S.armor?'a':'')];$('s-bs').textContent=b?b+' мс':'—'}
 
 /* ---------- HUD ---------- */
-function hud(){$('am').innerHTML=ammo+'<small> / '+W_().mag+'</small>';const a=[S.holo?'голо':'мушка'];if(S.laser)a.push('лазер');if(S.muz!=='none')a.push(S.muz==='brake'?'тормоз':'глушитель');$('wn').textContent=W_().n+' · '+a.join(', ')+' · '+S.dist+' м'}
+function hud(){$('am').innerHTML=S.inf?W_().mag+'<small> / ∞</small>':ammo+'<small> / '+W_().mag+'</small>';const a=[S.holo?'голо':'мушка'];if(S.laser)a.push('лазер');if(S.muz!=='none')a.push(S.muz==='brake'?'тормоз':'глушитель');$('wn').textContent=W_().n+' · '+a.join(', ')+' · '+S.dist+' м'}
 function msg(){const o=$('ov');let s='';if(!locked&&!noLock)s='Кликни по полю, чтобы захватить мышь';else if(performance.now()<reloadUntil)s='Перезарядка…';else if(ammo<=0)s='Магазин пуст — нажми R';o.textContent=s;o.hidden=!s}
 function hitmark(head){const h=$('hm');h.classList.remove('on','hd');void h.offsetWidth;h.classList.add('on');if(head)h.classList.add('hd')}
 let killTimer=0;function killToast(ser){const k=$('kill');k.textContent='Фраг'+(ser.frags>1?' ×'+ser.frags:'')+' · TTK '+Math.round(ser.ttk)+' мс';k.classList.add('on');clearTimeout(killTimer);killTimer=setTimeout(()=>k.classList.remove('on'),1600)}
@@ -1196,7 +1209,7 @@ host.addEventListener('mousedown',e=>{
  if(e.button===2){ads=true;return}
  if(e.button!==0)return;
  const t=performance.now();if(t<reloadUntil)return;
- if(ammo<=0){sndDry();msg();return}
+ if(!S.inf&&ammo<=0){sndDry();msg();return}
  trig=true;burstIdx=0;series=newSeries();tgBase.x=tg.x;tgBase.y=tg.y;if(sess)sess.burst=0;
  nextT=Math.max(t,lastShot+60000/W_().rpm);
 });
@@ -1211,17 +1224,40 @@ document.addEventListener('mousemove',e=>{
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(!locked){trig=false;ads=false;for(const k in keys)keys[k]=false;player.ctrl=false}msg()});
 document.addEventListener('pointerlockerror',()=>{noLock=true;msg()});
 document.addEventListener('keydown',e=>{
- const active=locked||(document.activeElement===document.body&&host.matches(':hover'));
+ const active=locked||isFS()||host.matches(':hover');
  if(!active||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  if(locked)e.preventDefault();
  keys[e.code]=true;
  if(e.code==='KeyC'&&!e.repeat)player.crouch=!player.crouch;
  if(e.code==='ControlLeft'||e.code==='ControlRight')player.ctrl=true;
  if(e.code==='KeyR'&&!e.repeat){reload(false);aimReset()}
+ if(e.code==='KeyF'&&!e.repeat)toggleFS();
  const i=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);if(i>=0)setW(WK[i]);
 });
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ControlLeft'||e.code==='ControlRight')player.ctrl=false});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;trig=false;ads=false;player.ctrl=false});
+
+/* ---------- fullscreen ---------- */
+// native fullscreen when the browser allows it, otherwise the range is stretched over the whole window
+let fsMode=null;const isFS=()=>fsMode!==null;
+function lockMouse(){if(locked)return;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
+function setFS(mode){fsMode=mode;const on=mode!==null;host.classList.toggle('fs',on);document.body.classList.toggle('fs-on',on);
+ $('fsl').textContent=on?'Выйти':'На весь экран';$('fsb').setAttribute('aria-label',on?'Выйти из полноэкранного режима':'На весь экран');
+ requestAnimationFrame(()=>{fitView();drawChart()});if(!on&&locked)document.exitPointerLock()}
+function toggleFS(){
+ if(isFS()){if(fsMode==='native'&&document.fullscreenElement)document.exitFullscreen().catch(()=>setFS(null));else setFS(null);return}
+ audioInit();
+ const css=()=>{setFS('css');lockMouse()};
+ if(!host.requestFullscreen||document.fullscreenEnabled===false){css();return}
+ // some embedded viewers leave the promise pending forever: fall back to the in-window mode after 700 ms
+ let done=false;const fb=setTimeout(()=>{if(!done){done=true;css()}},700);
+ host.requestFullscreen({navigationUI:'hide'}).then(()=>{clearTimeout(fb);if(!done){done=true;setFS('native');lockMouse()}},()=>{clearTimeout(fb);if(!done){done=true;css()}});
+}
+function fitView(){VW=host.clientWidth;VH=host.clientHeight;if(!VW||!VH)return;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(VW,VH,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(VW,VH);cam.aspect=vmCam.aspect=VW/VH;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement===host){if(fsMode!=='native')setFS('native')}else if(fsMode==='native')setFS(null)});
+document.addEventListener('keydown',e=>{if(e.code==='Escape'&&fsMode==='css'&&!locked)setFS(null)});
+$('fsb').addEventListener('mousedown',e=>e.stopPropagation());
+$('fsb').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();toggleFS()});
 
 /* ---------- controls ---------- */
 $('wpns').innerHTML=WK.map(k=>{const g=G[k];return'<button type="button" class="wpn" data-w="'+k+'"><svg viewBox="0 0 200 64" aria-hidden="true">'+g.svg+'</svg><b>'+g.n+'</b><small>'+(k==='custom'?'из редактора':g.mag+' патр. · '+g.rpm+'/мин')+'</small></button>'}).join('');
@@ -1229,9 +1265,9 @@ $('dist').innerHTML=DISTS.map(d=>'<button type="button" data-v="'+d+'">'+d+' м<
 function syncAll(){
  document.querySelectorAll('.wpn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.w));
  const set=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
- set('dist',S.dist);set('o-holo',S.holo?1:0);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);set('o-arm',S.armor?1:0);
+ set('dist',S.dist);set('o-holo',S.holo?1:0);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);set('o-arm',S.armor?1:0);set('o-inf',S.inf?1:0);
  const md=mods(),w=W_();
- $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+(S.holo?' · голо: разброс −20%, зум ×1.3':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, скорость пули −25%, урон −15%, без вспышки':'')+(S.armor?' · костюм цели: урон −30%':'');
+ $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+(S.holo?' · голо: разброс −20%, зум ×1.3':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, скорость пули −25%, урон −15%, без вспышки':'')+(S.armor?' · костюм цели: урон −30%':'')+(S.inf?' · бесконечные патроны: после конца паттерна прицел держится на последней точке и плавает по горизонтали':'');
 }
 function changed(rebuild){save();if(rebuild)rebuildGun();sess=null;reload(true);clearDecals();placeTargets();aimReset();series=null;syncAll();hud();best();drawChart(null);edStatus()}
 function setW(k){if(!G[k])return;S.w=k;changed(true)}
@@ -1240,6 +1276,7 @@ $('dist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('o-holo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.holo=b.dataset.v==='1';changed(true)}});
 $('o-laser').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.laser=b.dataset.v==='1';changed(true)}});
 $('o-muz').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.muz=b.dataset.v;changed(true)}});
+$('o-inf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.inf=b.dataset.v==='1';changed(false)}});
 $('o-arm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.armor=b.dataset.v==='1';changed(false)}});
 $('o-bot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.bot=b.dataset.v==='1';bot.x=0;bot.v=0;changed(false)}});
 const fmt={sens:v=>(+v).toFixed(2),str:v=>'×'+(+v).toFixed(2),fov:v=>v+'°',vol:v=>Math.round(v*100)+'%'};
@@ -1283,7 +1320,7 @@ $('e-use').addEventListener('click',()=>{if(!hasCustom()){edStatus();return}setW
 
 /* ---------- resize ---------- */
 let VW=1,VH=1;
-const ro=new ResizeObserver(()=>{VW=host.clientWidth;VH=host.clientHeight;renderer.setSize(VW,VH,false);composer.setSize(VW,VH);cam.aspect=vmCam.aspect=VW/VH;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()});
+const ro=new ResizeObserver(()=>fitView());
 ro.observe(host);
 
 /* ---------- loop ---------- */
@@ -1320,7 +1357,7 @@ function frame(t){
   F.x=clamp(F.x,-.35,.2);F.z=clamp(F.z,-.25,.25);F.h=clamp(F.h,-.5,.3);dummy.upper.rotation.set(F.x,0,F.z);dummy.head.rotation.set(F.h,0,F.z*.6)}
  scene.updateMatrixWorld();
  updateProj(dt,t);sparks.update(dt);dust.update(dt);
- if(sess&&!trig&&!proj.some(b=>b.sess===sess)&&sess.shots.length&&(ammo<=0||t-lastShot>2600)){const wasEmpty=ammo<=0;finalize();sess=null;if(wasEmpty){reloadUntil=t+900;ammo=w.mag;hud()}}
+ if(sess&&!trig&&!proj.some(b=>b.sess===sess)&&sess.shots.length&&(S.inf||ammo<=0||t-lastShot>2600)){const wasEmpty=ammo<=0;finalize();sess=null;if(wasEmpty){reloadUntil=t+900;ammo=w.mag;hud()}}
  // viewmodel pose
  const g=GUN;
  hipPose.set(g.hip[0],g.hip[1],g.hip[2]);adsPose.set(-g.sight[0],-g.sight[1],-g.adsD-g.sight[2]);
@@ -1361,7 +1398,8 @@ function frame(t){
  {const sd=series?series.dmg:0,tb=$('t-bar');$('t-dmg').textContent=Math.round(sd);tb.style.width=clamp(sd,0,100)+'%';tb.classList.toggle('full',sd>=100);
   $('t-k').textContent=series?series.frags:0;$('t-ttk').textContent=series&&series.ttk?'TTK '+Math.round(series.ttk)+' мс':'TTK —'}
  updPops(t);
- if(t-uiT>200){uiT=t;msg();drawHint()}
+ if(t-uiT>200){uiT=t;msg();drawHint();
+  const ca=$('c-acc');if(sess&&sess.shots.length){const n=sess.shots.length,h=sess.shots.filter(q=>q.z!=='m').length;ca.textContent='Точность '+Math.round(h/n*100)+'% · '+h+'/'+n}else if(lastSess&&lastSess.shots.length){const n=lastSess.shots.length,h=lastSess.shots.filter(q=>q.z!=='m').length;ca.textContent='Точность '+Math.round(h/n*100)+'%'}else ca.textContent='Точность —'}
  composer.render(dt);
  requestAnimationFrame(frame);
 }
