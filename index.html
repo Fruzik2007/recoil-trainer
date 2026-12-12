@@ -98,6 +98,8 @@ body.fs-on{overflow:hidden}
 .seg div{display:flex;flex-wrap:wrap;border:1px solid var(--ln);border-radius:5px;overflow:hidden}
 .seg button{min-height:40px;padding:0 12px;border:0;border-right:1px solid var(--ln);background:var(--pan2);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
 .seg button:last-child{border-right:0}
+.seg.gfx{align-items:flex-start;flex-direction:column;gap:6px}
+.seg.gfx button{min-height:36px;padding:0 10px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 .att{color:var(--mut);font-size:14px;margin:0}
 aside{display:flex;flex-direction:column;gap:16px}
@@ -167,7 +169,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <div class="kill" id="kill"></div>
 <canvas id="hintc" width="116" height="156"></canvas>
 <button type="button" class="fsb" id="fsb" aria-label="На весь экран"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span id="fsl">На весь экран</span><kbd>F</kbd></button>
-<div class="hud chips" id="chips"><span id="c-st">Стоя</span><span id="c-mv">Стоит</span><span id="c-ads">От бедра</span><span class="bloom">Разброс <i><b id="c-bl"></b></i></span><span class="fsonly" id="c-acc">Точность —</span></div>
+<div class="hud chips" id="chips"><span id="c-st">Стоя</span><span id="c-mv">Стоит</span><span id="c-ads">От бедра</span><span class="bloom">Разброс <i><b id="c-bl"></b></i></span><span class="fsonly" id="c-acc">Точность —</span><span id="c-fps">FPS —</span></div>
 <div class="hud ammo"><b id="am">30</b><span id="wn">AK-47</span></div>
 <div class="dmgs" id="dmgs"></div>
 <div class="hud tgt"><div>Урон за серию · цель бессмертна</div><div class="dm" id="t-dmg">0</div><div class="hp"><b id="t-bar"></b></div><div>Фрагов: <span id="t-k">0</span> · <span id="t-ttk">TTK —</span></div></div>
@@ -220,6 +222,8 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <label for="str"><span>Сила отдачи <output id="o-str"></output></span><input id="str" type="range" min="0.3" max="1.8" step="0.05"></label>
 <label for="fov"><span>Поле зрения <output id="o-fov"></output></span><input id="fov" type="range" min="55" max="90" step="1"></label>
 <label for="vol"><span>Громкость <output id="o-vol"></output></span><input id="vol" type="range" min="0" max="1" step="0.05"></label>
+<div class="seg gfx"><span>Графика</span><div id="o-gfx"><button type="button" data-v="auto">Авто</button><button type="button" data-v="high">Высокая</button><button type="button" data-v="med">Средняя</button><button type="button" data-v="low">Низкая</button></div></div>
+<p class="note" id="gfx-st" style="margin:0"></p>
 <label class="chk" for="hint"><input id="hint" type="checkbox">Подсказка: путь мыши в углу</label>
 </section>
 </aside>
@@ -305,7 +309,7 @@ const G={
 };
 const WK=['ak','lr','mp5','m249','custom'],DISTS=[10,25,50,75,100,150,200];
 
-let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,armor:true,inf:false,custom:[],hist:[],best:{}};
+let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,armor:true,inf:false,gfx:'auto',custom:[],hist:[],best:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.data&&hot.data.w)Object.assign(S,hot.data);
@@ -577,7 +581,7 @@ sun.position.copy(sun.target.position).addScaledVector(sunDir,400);scene.add(sun
 scene.add(new THREE.HemisphereLight(0xc9a58f,0x4a3a2a,.55));
 const camFlash=new THREE.PointLight(0xffb36b,0,14,2);scene.add(camFlash);
 
-const vmSun=new THREE.DirectionalLight(0xffb27a,2.8);vmSun.castShadow=true;vmSun.shadow.mapSize.set(2048,2048);
+const vmSun=new THREE.DirectionalLight(0xffb27a,2.8);vmSun.castShadow=true;vmSun.shadow.mapSize.set(1024,1024);
 {const c=vmSun.shadow.camera;c.left=-.6;c.right=.6;c.top=.6;c.bottom=-.6;c.near=.05;c.far=6}
 vmSun.shadow.bias=-.0004;vmSun.shadow.normalBias=.002;vmSun.shadow.radius=2;
 vmScene.add(vmSun);vmScene.add(vmSun.target);vmSun.target.position.set(0,-.1,-.35);
@@ -600,7 +604,7 @@ const hAt=(x,z)=>{const zc=clamp(z,-280,10),dl=Math.hypot(x,z-zc),k=THREE.MathUt
 // lane with ruts and puddles
 {const g=new THREE.PlaneGeometry(10,250,1,1);g.rotateX(-Math.PI/2);const m=MT.lane;m.polygonOffset=true;m.polygonOffsetFactor=-2;const d=MESH(g,m,0,.012,-122);col(d,'dirt')}
 // grass
-const grassU={value:0};
+const grassU={value:0},GRASS={mesh:null,max:0},FOLIAGE=[];
 {
  const bg=new THREE.PlaneGeometry(.05,.46,1,5);bg.translate(0,.23,0);
  const bp=bg.attributes.position,cols=[];
@@ -614,7 +618,7 @@ const grassU={value:0};
   transformed.z+=cos(uTime*1.25+wp0.x*.37)*hh*hh*.22;`)};
  const gm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide});gm.onBeforeCompile=wind;
  const gd=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});gd.onBeforeCompile=wind;
- const N=70000,gi=new THREE.InstancedMesh(bg,gm,N);
+ const N=56000,gi=new THREE.InstancedMesh(bg,gm,N);GRASS.mesh=gi;GRASS.max=N;
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),c=new THREE.Color(),pp=new THREE.Vector3(),sc=new THREE.Vector3();
  for(let i=0;i<N;i++){
   let x,z;do{x=rnd(-34,34);z=rnd(5,-235)}while((Math.abs(x)<5.3&&z<1.6)||(Math.abs(x)<5.4&&z>=-.9&&z<=3));
@@ -632,13 +636,13 @@ const grassU={value:0};
   const trunk=new THREE.CylinderGeometry(.05+H*.006,.18+H*.02,H,12,6);trunk.translate(0,H/2,0);
   const tp=trunk.attributes.position;for(let i=0;i<tp.count;i++){const y=tp.getY(i);tp.setX(i,tp.getX(i)+Math.sin(y*.7+seed)*.04);}
   trunk.computeVertexNormals();
-  const cards=[],tiers=Math.round(H*1.7);
+  const cards=[],tiers=Math.round(H*1.15);
   for(let t=0;t<tiers;t++){
-   const k=t/(tiers-1),y=H*(.2+k*.8),L=(1-k)*H*.3+.45,n=Math.max(5,Math.round(10-k*5));
+   const k=t/(tiers-1),y=H*(.2+k*.8),L=(1-k)*H*.3+.45,n=Math.max(4,Math.round(8-k*4));
    for(let j=0;j<n;j++){
     const a=j/n*Math.PI*2+r()*.7;
     for(const tw of [0,Math.PI/2]){
-     const g=new THREE.PlaneGeometry(L,L*.42,3,1);g.translate(L/2,0,0);
+     const g=new THREE.PlaneGeometry(L,L*.42,2,1);g.translate(L/2,0,0);
      const gp=g.attributes.position;for(let i=0;i<gp.count;i++){const x=gp.getX(i);gp.setZ(i,-((x/L)**2)*L*.25)}
      g.rotateX(tw-Math.PI/2);g.rotateZ(-(.15+r()*.25+k*.1));g.rotateY(a);g.translate(0,y+r()*.25,0);
      const nm=g.attributes.normal;for(let i=0;i<nm.count;i++)nm.setXYZ(i,0,1,0);
@@ -657,7 +661,7 @@ const grassU={value:0};
    e.set(rnd(-.03,.03),rnd(0,6.28),rnd(-.03,.03));q.setFromEuler(e);const s=rnd(.8,1.5);
    mm.compose(pp.set(x,hAt(x,z)-.2,z),q,sc.set(s,s*rnd(.9,1.2),s));tr.setMatrixAt(i,mm);fo.setMatrixAt(i,mm);
   }
-  scene.add(tr,fo);
+  scene.add(tr,fo);FOLIAGE.push(fo);
  }
 }
 // deck
@@ -965,23 +969,55 @@ const reticle=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMat
 reticle.renderOrder=10;reticle.userData.fx=1;reticle.frustumCulled=false;vmScene.add(reticle);
 
 // every world object casts and receives shadows
-scene.traverse(o=>{if(o.isMesh&&!o.userData.fx){o.castShadow=true;o.receiveShadow=true}});dummy.visor.castShadow=false;
+scene.traverse(o=>{if(o.isMesh&&!o.userData.fx){o.castShadow=true;o.receiveShadow=true}});dummy.visor.castShadow=false;GRASS.mesh.castShadow=false;
+sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
 
 /* ---------- post-processing ---------- */
 class VMPass extends Pass{constructor(){super();this.needsSwap=false}
  render(r,w,read){const ac=r.autoClear;r.autoClear=false;r.setRenderTarget(this.renderToScreen?null:read);r.clear(false,true,true);r.render(vmScene,vmCam);r.autoClear=ac}}
-const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:true,stencilBuffer:true,samples:4});
+const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:true,stencilBuffer:true,samples:0});
 const composer=new EffectComposer(renderer,rt);
 composer.addPass(new RenderPass(scene,cam));
-const gtao=new GTAOPass(scene,cam,4,4);gtao.updateGtaoMaterial({radius:.55,distanceExponent:1.6,thickness:1.2,scale:1.25,samples:16,distanceFallOff:1,screenSpaceRadius:false});gtao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:16});gtao.blendIntensity=1;
+class LiteGTAO extends GTAOPass{
+ setSize(w,h){super.setSize(Math.max(1,Math.round(w*.5)),Math.max(1,Math.round(h*.5)))}
+ render(r,w,rd){const g=GRASS.mesh.visible;GRASS.mesh.visible=false;FOLIAGE.forEach(f=>f.visible=false);super.render(r,w,rd);GRASS.mesh.visible=g;FOLIAGE.forEach(f=>f.visible=true)}}
+const gtao=new LiteGTAO(scene,cam,4,4);gtao.updateGtaoMaterial({radius:.55,distanceExponent:1.6,thickness:1.2,scale:1.25,samples:8,distanceFallOff:1,screenSpaceRadius:false});gtao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:5,rings:2,samples:8});gtao.blendIntensity=1;
 composer.addPass(gtao);
 composer.addPass(new VMPass());
-const gtaoVM=new GTAOPass(vmScene,vmCam,4,4);gtaoVM.updateGtaoMaterial({radius:.018,distanceExponent:1.4,thickness:.02,scale:1.1,samples:16,distanceFallOff:1,screenSpaceRadius:false});gtaoVM.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:4,rings:2,samples:16});gtaoVM.blendIntensity=.9;
-composer.addPass(gtaoVM);
 const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.25,.4,.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const smaa=new SMAAPass(4,4);composer.addPass(smaa);
+
+/* ---------- graphics quality ---------- */
+// Auto steps down until the frame rate holds; fixed presets for manual choice.
+const LEVELS=[
+ {ao:1,scale:1,  grass:1,  shadow:4096,pix:3.7e6},
+ {ao:0,scale:1,  grass:1,  shadow:4096,pix:3.7e6},
+ {ao:0,scale:.85,grass:.7, shadow:2048,pix:3.0e6},
+ {ao:0,scale:.75,grass:.5, shadow:2048,pix:2.4e6},
+ {ao:0,scale:.65,grass:.3, shadow:2048,pix:1.8e6},
+ {ao:0,scale:.55,grass:.15,shadow:1024,pix:1.3e6}];
+const PRESET={high:0,med:2,low:4};
+let gLevel=0;const perf={n:0,t0:0,slow:0,fps:0,warm:0};
+const curLevel=()=>LEVELS[S.gfx==='auto'?gLevel:PRESET[S.gfx]];
+function applyGfx(){
+ const L=curLevel();gtao.enabled=!!L.ao;
+ GRASS.mesh.count=Math.round(GRASS.max*L.grass);
+ if(sun.shadow.mapSize.x!==L.shadow){sun.shadow.mapSize.set(L.shadow,L.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ sun.shadow.needsUpdate=true;fitView();gfxNote();
+}
+function gfxNote(){const L=curLevel(),el=$('gfx-st');if(!el)return;const px=renderer.getDrawingBufferSize(_v2);
+ el.textContent=(S.gfx==='auto'?'Авто, ступень '+(gLevel+1)+' из '+LEVELS.length+'. ':'')+'Рендер '+px.x+'×'+px.y+', тени '+L.shadow+', AO '+(L.ao?'вкл':'выкл')+', трава '+Math.round(L.grass*100)+'%.'}
+function perfTick(t){
+ if(!perf.t0){perf.t0=t;perf.n=0;return}
+ perf.n++;const el=t-perf.t0;if(el<1000)return;
+ perf.fps=perf.n*1000/el;perf.n=0;perf.t0=t;$('c-fps').textContent='FPS '+Math.round(perf.fps);
+ if(S.gfx!=='auto'||document.hidden)return;
+ if(perf.warm<2){perf.warm++;return}
+ if(perf.fps<50){if(++perf.slow>=2&&gLevel<LEVELS.length-1){gLevel++;perf.slow=0;perf.warm=0;applyGfx()}}else perf.slow=0;
+}
+function gfxReset(){if(S.gfx==='auto'){gLevel=0;perf.slow=0;perf.warm=0;applyGfx()}}
 
 /* ---------- audio ---------- */
 // Procedural gunfire: pink-noise powder blast with a fast falling filter, a saturated low punch,
@@ -1243,7 +1279,7 @@ let fsMode=null;const isFS=()=>fsMode!==null;
 function lockMouse(){if(locked)return;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
 function setFS(mode){fsMode=mode;const on=mode!==null;host.classList.toggle('fs',on);document.body.classList.toggle('fs-on',on);
  $('fsl').textContent=on?'Выйти':'На весь экран';$('fsb').setAttribute('aria-label',on?'Выйти из полноэкранного режима':'На весь экран');
- requestAnimationFrame(()=>{fitView();drawChart()});if(!on&&locked)document.exitPointerLock()}
+ requestAnimationFrame(()=>{gfxReset();fitView();drawChart();gfxNote()});if(!on&&locked)document.exitPointerLock()}
 function toggleFS(){
  if(isFS()){if(fsMode==='native'&&document.fullscreenElement)document.exitFullscreen().catch(()=>setFS(null));else setFS(null);return}
  audioInit();
@@ -1253,7 +1289,8 @@ function toggleFS(){
  let done=false;const fb=setTimeout(()=>{if(!done){done=true;css()}},700);
  host.requestFullscreen({navigationUI:'hide'}).then(()=>{clearTimeout(fb);if(!done){done=true;setFS('native');lockMouse()}},()=>{clearTimeout(fb);if(!done){done=true;css()}});
 }
-function fitView(){VW=host.clientWidth;VH=host.clientHeight;if(!VW||!VH)return;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(VW,VH,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(VW,VH);cam.aspect=vmCam.aspect=VW/VH;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
+function fitView(){VW=host.clientWidth;VH=host.clientHeight;if(!VW||!VH)return;
+ const L=curLevel();let pr=Math.min(devicePixelRatio,2)*L.scale;pr=Math.min(pr,Math.sqrt(L.pix/(VW*VH)));renderer.setPixelRatio(Math.max(.4,pr));renderer.setSize(VW,VH,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(VW,VH);cam.aspect=vmCam.aspect=VW/VH;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement===host){if(fsMode!=='native')setFS('native')}else if(fsMode==='native')setFS(null)});
 document.addEventListener('keydown',e=>{if(e.code==='Escape'&&fsMode==='css'&&!locked)setFS(null)});
 $('fsb').addEventListener('mousedown',e=>e.stopPropagation());
@@ -1265,17 +1302,18 @@ $('dist').innerHTML=DISTS.map(d=>'<button type="button" data-v="'+d+'">'+d+' м<
 function syncAll(){
  document.querySelectorAll('.wpn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.w));
  const set=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
- set('dist',S.dist);set('o-holo',S.holo?1:0);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);set('o-arm',S.armor?1:0);set('o-inf',S.inf?1:0);
+ set('dist',S.dist);set('o-holo',S.holo?1:0);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);set('o-arm',S.armor?1:0);set('o-inf',S.inf?1:0);set('o-gfx',S.gfx);
  const md=mods(),w=W_();
  $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+(S.holo?' · голо: разброс −20%, зум ×1.3':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, скорость пули −25%, урон −15%, без вспышки':'')+(S.armor?' · костюм цели: урон −30%':'')+(S.inf?' · бесконечные патроны: после конца паттерна прицел держится на последней точке и плавает по горизонтали':'');
 }
-function changed(rebuild){save();if(rebuild)rebuildGun();sess=null;reload(true);clearDecals();placeTargets();aimReset();series=null;syncAll();hud();best();drawChart(null);edStatus()}
+function changed(rebuild){sun.shadow.needsUpdate=true;save();if(rebuild)rebuildGun();sess=null;reload(true);clearDecals();placeTargets();aimReset();series=null;syncAll();hud();best();drawChart(null);edStatus()}
 function setW(k){if(!G[k])return;S.w=k;changed(true)}
 $('wpns').addEventListener('click',e=>{const b=e.target.closest('.wpn');if(b)setW(b.dataset.w)});
 $('dist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.dist=+b.dataset.v;changed(false)}});
 $('o-holo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.holo=b.dataset.v==='1';changed(true)}});
 $('o-laser').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.laser=b.dataset.v==='1';changed(true)}});
 $('o-muz').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.muz=b.dataset.v;changed(true)}});
+$('o-gfx').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.gfx=b.dataset.v;save();gLevel=0;perf.slow=0;perf.warm=0;applyGfx();syncAll()}});
 $('o-inf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.inf=b.dataset.v==='1';changed(false)}});
 $('o-arm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.armor=b.dataset.v==='1';changed(false)}});
 $('o-bot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.bot=b.dataset.v==='1';bot.x=0;bot.v=0;changed(false)}});
@@ -1400,12 +1438,13 @@ function frame(t){
  updPops(t);
  if(t-uiT>200){uiT=t;msg();drawHint();
   const ca=$('c-acc');if(sess&&sess.shots.length){const n=sess.shots.length,h=sess.shots.filter(q=>q.z!=='m').length;ca.textContent='Точность '+Math.round(h/n*100)+'% · '+h+'/'+n}else if(lastSess&&lastSess.shots.length){const n=lastSess.shots.length,h=lastSess.shots.filter(q=>q.z!=='m').length;ca.textContent='Точность '+Math.round(h/n*100)+'%'}else ca.textContent='Точность —'}
- composer.render(dt);
+ if(S.bot&&Math.abs(bot.v)>.05||Math.abs(dummy.fl.x)+Math.abs(dummy.fl.z)+Math.abs(dummy.fl.vx)+Math.abs(dummy.fl.vz)>.004)sun.shadow.needsUpdate=true;
+ composer.render(dt);perfTick(t);
  requestAnimationFrame(frame);
 }
 
 /* ---------- boot ---------- */
-rebuildGun();ammo=W_().mag;placeTargets();aimReset();syncAll();hud();msg();renderHist();edDraw();edStatus();drawChart(null);best();drawHint();
+rebuildGun();ammo=W_().mag;placeTargets();aimReset();applyGfx();syncAll();hud();msg();renderHist();edDraw();edStatus();drawChart(null);best();drawHint();
 setLoad('Компилирую шейдеры…');await tick();
 try{renderer.compile(scene,cam);renderer.compile(vmScene,vmCam)}catch(e){}
 $("load").hidden=true;
