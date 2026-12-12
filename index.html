@@ -312,7 +312,7 @@ const ANISO=renderer.capabilities.getMaxAnisotropy();
 const scene=new THREE.Scene(),vmScene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(72,1,.05,3000);cam.rotation.order='YXZ';
 const vmCam=new THREE.PerspectiveCamera(58,1,.01,25);
-scene.fog=new THREE.FogExp2(0xc29a7c,.0019);
+scene.fog=new THREE.FogExp2(0xa9b3b8,.0011);
 
 /* ---------- procedural noise & PBR texture generator ---------- */
 function rng(seed){let s=seed>>>0||1;return()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)}
@@ -435,7 +435,7 @@ function laneGen(s){
   const wet=ss(.12,.4,q),pud=ss(.42,.52,q),g=GR[i]*(1-pud);
   let h=.5+m*.25+f*.05-rut*.25+g*.35;h=lerp(h,.28,pud);
   const k=.8+m*.3;let rr=.40*k,gg=.31*k,bb=.22*k;
-  rr=lerp(rr,.52+f*.08,g);gg=lerp(gg,.5+f*.08,g);bb=lerp(bb,.46+f*.08,g);
+  rr=lerp(rr,.36+f*.06,g*.8);gg=lerp(gg,.34+f*.06,g*.8);bb=lerp(bb,.31+f*.06,g*.8);
   const dk=lerp(1,.55,wet);rr*=dk;gg*=dk;bb*=dk;
   o.r=lerp(rr,.17,pud);o.g=lerp(gg,.16,pud);o.b=lerp(bb,.15,pud);
   o.h=h;o.ro=lerp(lerp(.93,.5,wet),.03,pud);o.ao=1-g*.1;o.me=0;
@@ -527,17 +527,20 @@ const MT={
 
 /* ---------- sky, environment, lights ---------- */
 const sky=new Sky();sky.scale.setScalar(1800);sky.userData.fx=1;scene.add(sky);
-const su=sky.material.uniforms;su.turbidity.value=9;su.rayleigh.value=3.2;su.mieCoefficient.value=.008;su.mieDirectionalG.value=.88;
-const sunDir=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(86.5),Math.PI*.8);
+const su=sky.material.uniforms;
+// visible sky is scaled below the bloom threshold, so only real light sources glow
+sky.material.uniforms.skyGain={value:.5};
+sky.material.fragmentShader=sky.material.fragmentShader.replace('void main() {','uniform float skyGain;\nvoid main() {').replace('gl_FragColor = vec4( retColor, 1.0 );','gl_FragColor = vec4( retColor*skyGain, 1.0 );');su.turbidity.value=4.5;su.rayleigh.value=1.6;su.mieCoefficient.value=.005;su.mieDirectionalG.value=.85;
+const sunDir=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-38),THREE.MathUtils.degToRad(45));
 su.sunPosition.value.copy(sunDir);
 const pmrem=new THREE.PMREMGenerator(renderer);
-const envScene=new THREE.Scene(),sky2=new Sky();sky2.scale.setScalar(900);for(const k in su)sky2.material.uniforms[k].value=su[k].value;envScene.add(sky2);
+const envScene=new THREE.Scene(),sky2=new Sky();sky2.scale.setScalar(900);for(const k in su)if(sky2.material.uniforms[k])sky2.material.uniforms[k].value=su[k].value;envScene.add(sky2);
 envScene.add(new THREE.Mesh(new THREE.SphereGeometry(400,48,24,0,Math.PI*2,Math.PI/2-.02,Math.PI/2+.02),new THREE.MeshBasicMaterial({color:0x2e241b,side:THREE.BackSide})));
 const envTex=pmrem.fromScene(envScene,0,.1,2000).texture;
 scene.environment=envTex;scene.environmentIntensity=.45;
 vmScene.environment=envTex;vmScene.environmentIntensity=.5;
 
-const sun=new THREE.DirectionalLight(0xffa463,3.6);
+const sun=new THREE.DirectionalLight(0xffc08a,3.4);
 sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
 {const c=sun.shadow.camera;c.left=-130;c.right=130;c.top=130;c.bottom=-130;c.near=1;c.far=900}
 sun.shadow.bias=-.00025;sun.shadow.normalBias=.035;sun.shadow.radius=2.5;
@@ -892,36 +895,83 @@ composer.addPass(gtao);
 composer.addPass(new VMPass());
 const gtaoVM=new GTAOPass(vmScene,vmCam,4,4);gtaoVM.updateGtaoMaterial({radius:.018,distanceExponent:1.4,thickness:.02,scale:1.1,samples:16,distanceFallOff:1,screenSpaceRadius:false});gtaoVM.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:4,rings:2,samples:16});gtaoVM.blendIntensity=.9;
 composer.addPass(gtaoVM);
-const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.45,.4,3.5);
+const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.25,.4,.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const smaa=new SMAAPass(4,4);composer.addPass(smaa);
 
 /* ---------- audio ---------- */
-let AC=null,master,rev,noise;
+// Procedural gunfire: pink-noise powder blast with a fast falling filter, a saturated low punch,
+// a short bolt clank and a dark room tail. No tonal oscillators above ~200 Hz, so nothing rings.
+let AC=null,master,white,pink,dirtBus,silBus,revSend,crunch;
+function shaperCurve(drive){const n=1024,c=new Float32Array(n),k=Math.tanh(drive);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*drive)/k}return c}
 function audioInit(){
  if(AC){if(AC.state==='suspended')AC.resume();return}
  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
- master=AC.createGain();master.gain.value=S.vol;master.connect(AC.destination);
- const len=AC.sampleRate*1.8,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
- rev=AC.createConvolver();rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.28;rev.connect(rg);rg.connect(master);
- noise=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const sr=AC.sampleRate;
+ master=AC.createGain();master.gain.value=S.vol;
+ const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.002;comp.release.value=.12;
+ master.connect(comp);comp.connect(AC.destination);
+ white=AC.createBuffer(1,sr,sr);pink=AC.createBuffer(1,sr,sr);
+ {const w=white.getChannelData(0),p=pink.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<sr;i++){const x=Math.random()*2-1;w[i]=x;
+   b0=.99886*b0+x*.0555179;b1=.99332*b1+x*.0750759;b2=.969*b2+x*.153852;b3=.8665*b3+x*.3104856;b4=.55*b4+x*.5329522;b5=-.7616*b5-x*.016898;
+   p[i]=(b0+b1+b2+b3+b4+b5+b6+x*.5362)*.11;b6=x*.115926}}
+ // dark, short room tail (range walls), lowpassed so it never shimmers
+ const len=Math.floor(sr*1.1),ir=AC.createBuffer(2,len,sr);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){lp+=(Math.random()*2-1-lp)*.18;d[i]=lp*Math.pow(1-i/len,4)*(i<sr*.012?0:1)}}
+ const rev=AC.createConvolver();rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(master);
+ revSend=AC.createBiquadFilter();revSend.type='lowpass';revSend.frequency.value=1600;revSend.connect(rev);
+ // open-muzzle bus: soft saturation for a dense, dirty report
+ dirtBus=AC.createGain();const sh=AC.createWaveShaper();sh.curve=shaperCurve(2.2);sh.oversample='4x';const dg=AC.createGain();dg.gain.value=.8;
+ dirtBus.connect(sh);sh.connect(dg);dg.connect(master);dg.connect(revSend);
+ // suppressed bus: no distortion, everything above 900 Hz cut
+ silBus=AC.createBiquadFilter();silBus.type='lowpass';silBus.frequency.value=900;silBus.Q.value=.5;const sg=AC.createGain();sg.gain.value=.9;silBus.connect(sg);sg.connect(master);
+ const ss_=AC.createGain();ss_.gain.value=.25;sg.connect(ss_);ss_.connect(revSend);
+ // headshot crunch: hard clipper
+ crunch=AC.createWaveShaper();crunch.curve=shaperCurve(9);crunch.oversample='4x';const cg=AC.createGain();cg.gain.value=.55;crunch.connect(cg);cg.connect(master);
 }
-function envl(g,t,a,dec){g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0008,t+dec)}
-function nz(t,dur,type,f0,f1,q,gain,dec,wet){const s=AC.createBufferSource();s.buffer=noise;const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dec);f.Q.value=q;const g=AC.createGain();envl(g,t,gain,dec);s.connect(f);f.connect(g);g.connect(master);if(wet)g.connect(rev);s.start(t,Math.random()*.6,dur)}
-function osc(t,type,f0,f1,gain,dec){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);const g=AC.createGain();envl(g,t,gain,dec);o.connect(g);g.connect(master);o.start(t);o.stop(t+dec+.02)}
-let shaper=null;
-function sndShot(){if(!AC)return;const t=AC.currentTime,sil=S.muz==='sil',w=W_();
- if(sil){nz(t,.15,'lowpass',1400,300,.7,.5,.09,false);osc(t,'sine',110,45,.35,.1)}
- else{nz(t,.4,'lowpass',w.tone*2.6,w.tone*.4,.6,1.1,.24,true);nz(t,.05,'highpass',3500,0,.5,.5,.03,false);osc(t,'sine',150,42,.9,.16);osc(t,'triangle',80,35,.4,.22)}
- osc(t+.004,'square',2600,1800,.05,.012)}
+const chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n[n.length-1]};
+function nsrc(buf,t,dur){const s=AC.createBufferSource();s.buffer=buf;s.start(t,Math.random()*(buf.duration-dur-.05),dur+.02);return s}
+function filt(type,f0,f1,t,ramp,q){const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+ramp);f.Q.value=q;return f}
+function genv(t,peak,att,dec){const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);return g}
+function tone(type,f0,f1,t,ramp,dur){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+ramp);o.start(t);o.stop(t+dur+.05);return o}
+// per-model character: punch sweep p0→p1 over pd, blast filter b0→b1 over bd, blast length bl
+const SND={
+ ak:  {p0:140,p1:35,pd:.05, pg:1.25,b0:2500,b1:180,bd:.08, bl:.24,bg:1.05,cl:3300,dr:3.4},
+ lr:  {p0:165,p1:46,pd:.042,pg:1.0, b0:2700,b1:220,bd:.065,bl:.19,bg:.95, cl:3900,dr:2.6},
+ mp5: {p0:185,p1:58,pd:.036,pg:.8,  b0:2900,b1:260,bd:.055,bl:.16,bg:.85, cl:4300,dr:2.2},
+ m249:{p0:130,p1:33,pd:.055,pg:1.35,b0:2300,b1:170,bd:.085,bl:.26,bg:1.1, cl:3100,dr:3.8},
+};
+function sndShot(){if(!AC)return;
+ const t=AC.currentTime+.002,p=SND[W_().model]||SND.lr,sil=S.muz==='sil',brk=S.muz==='brake',bus=sil?silBus:dirtBus,v=rnd(.92,1.06);
+ // 1. powder blast: pink noise, lowpass + bandpass sweeping down fast (2.5 kHz → 180 Hz in ~80 ms)
+ const bl=sil?.13:p.bl,bg=(sil?.75:p.bg*(brk?1.15:1))*v;
+ chain(nsrc(pink,t,bl),filt('lowpass',p.b0*(brk?1.25:1),p.b1,t,p.bd,.8),genv(t,bg,.0015,bl),bus);
+ chain(nsrc(pink,t,bl*.6),filt('bandpass',p.b0*.7,p.b1*1.6,t,p.bd*.8,1.1),genv(t,bg*.55,.001,bl*.55),bus);
+ if(!sil)chain(nsrc(white,t,.012),filt('lowpass',5200,0,t,0,.6),genv(t,.35*v,.0005,.008),bus); // initial snap, 8 ms
+ // 2. low punch: triangle with a hard pitch drop, saturated (clean sine when suppressed)
+ if(sil)chain(tone('sine',p.p0*.8,p.p1,t,p.pd*1.2,.12),genv(t,.55,.002,.1),bus);
+ else{const sh=AC.createWaveShaper();sh.curve=shaperCurve(p.dr);chain(tone('triangle',p.p0*v,p.p1,t,p.pd,.14),genv(t,p.pg,.001,p.pd+.07),sh,bus)}
+ // 3. bolt carrier slam: 25 ms of band-limited high noise, quiet, not filtered by the suppressor
+ const tc=t+.01;chain(nsrc(white,tc,.03),filt('bandpass',p.cl,0,tc,0,1.3),filt('highpass',3000,0,tc,0,.7),genv(tc,sil?.2:.13,.001,.025),master);
+}
 function sndHit(head){if(!AC)return;const t=AC.currentTime;
- if(head){if(!shaper){shaper=AC.createWaveShaper();const c=new Float32Array(256);for(let i=0;i<256;i++)c[i]=Math.tanh((i/128-1)*9);shaper.curve=c;const g=AC.createGain();g.gain.value=.5;shaper.connect(g);g.connect(master)}
-  const s=AC.createBufferSource();s.buffer=noise;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(900,t+.06);f.Q.value=1.4;const g=AC.createGain();envl(g,t,1,.07);s.connect(f);f.connect(g);g.connect(shaper);s.start(t,Math.random()*.5,.09);
-  osc(t,'square',1300,260,.22,.06);osc(t+.028,'square',900,300,.14,.04);osc(t,'sine',220,90,.3,.08)}
- else{osc(t,'triangle',1900,1500,.32,.035);nz(t,.03,'highpass',4500,0,.6,.14,.02,false)}}
-function sndPing(delay){if(!AC)return;const t=AC.currentTime+delay,f=rnd(3800,5200);osc(t,'sine',f,f*.98,.05,.22);osc(t,'sine',f*1.48,f*1.46,.025,.15);osc(t+.09,'sine',f*1.02,f,.025,.15)}
-function sndDry(){if(!AC)return;const t=AC.currentTime;osc(t,'square',1800,900,.08,.02);osc(t+.05,'square',1200,700,.05,.02)}
+ if(!head){ // dry body tick
+  chain(nsrc(white,t,.025),filt('bandpass',2300,0,t,0,.9),genv(t,.6,.0008,.016),master);
+  chain(tone('sine',380,140,t,.02,.04),genv(t,.4,.001,.028),master);
+ }else{ // headshot: three distorted noise cracks over a hard impact
+  for(const [d,g] of [[0,1],[.016,.75],[.031,.5]])chain(nsrc(white,t+d,.05),filt('bandpass',2000,650,t+d,.035,1.2),genv(t+d,g,.0008,.035),crunch);
+  chain(nsrc(pink,t,.07),filt('lowpass',1400,220,t,.05,.8),genv(t,.9,.001,.06),master);
+  chain(tone('sine',200,55,t,.05,.1),genv(t,.85,.001,.08),master);
+ }
+}
+function sndPing(delay){if(!AC)return;const t=AC.currentTime+delay; // brass on dirt: two dull ticks, no ringing tones
+ chain(nsrc(white,t,.03),filt('bandpass',rnd(2200,2900),0,t,0,2),genv(t,.07,.001,.03),master);
+ chain(nsrc(white,t+.07,.02),filt('bandpass',rnd(1800,2400),0,t,0,2),genv(t+.07,.035,.001,.02),master)}
+function sndDry(){if(!AC)return;const t=AC.currentTime; // hammer on empty chamber
+ for(const [d,g] of [[0,.3],[.045,.18]])chain(nsrc(white,t+d,.015),filt('highpass',2500,0,t+d,0,.7),genv(t+d,g,.0005,.01),master);
+ chain(tone('sine',300,150,t,.02,.04),genv(t,.15,.001,.025),master)}
 
 /* ---------- game state ---------- */
 const view={yaw:0,pitch:0},mouse={x:0,y:0},player={x:0,v:0,crouch:false,ctrl:false,eye:1.72,bob:0},keys={};
