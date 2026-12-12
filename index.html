@@ -47,8 +47,14 @@ header p{margin:0;max-width:60ch;color:var(--mut)}
 .bloom i b{display:block;height:100%;width:0;background:#fff}
 .tgt{right:16px;bottom:14px;text-align:right;width:220px;font-size:14px}
 .hp{height:7px;background:#ffffff26;border-radius:4px;overflow:hidden;margin:4px 0 6px}
-.hp b{display:block;height:100%;width:100%;background:var(--acc);transition:width .12s}
+.hp b{display:block;height:100%;width:0;background:var(--acc);transition:width .12s}
 .tgt .num{font-size:26px}
+.tgt .dm{font:700 34px/1 "Chakra Petch",sans-serif;margin:2px 0}
+.hp b.full{background:#ffc83a}
+.dmgs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dmgs i{position:absolute;left:0;top:0;font:700 19px "Chakra Petch",sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;will-change:transform,opacity}
+.dmgs i.h{color:#ffc83a;font-size:26px}
+.dmgs i.l{color:#d9d4cb;font-size:15px}
 #hintc{position:absolute;right:14px;top:14px;pointer-events:none}
 .xh{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;--g:10px}
 .xh i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
@@ -138,7 +144,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <header class="band"><div class="wrap">
 <div>
 <h1>Стрельбище</h1>
-<p>Присядь, прицелься и держи очередь на манекене. Разброс растёт с каждым выстрелом, пуля летит с реальной скоростью и падает на дальних дистанциях.</p>
+<p>Присядь, прицелься и держи очередь на мишени в костюме химзащиты. Мишень не умирает: урон и TTK считаются за каждую серию. Разброс растёт с каждым выстрелом, пуля летит с реальной скоростью и падает на дальних дистанциях.</p>
 </div>
 <div class="keys"><span><kbd>ЛКМ</kbd>огонь</span><span><kbd>ПКМ</kbd>прицел</span><span><kbd>A D</kbd>стрейф</span><span><kbd>C</kbd>присед</span><span><kbd>R</kbd>перезарядка и центр</span><span><kbd>1–5</kbd>оружие</span><span><kbd>Esc</kbd>отпустить мышь</span></div>
 </div></header>
@@ -153,7 +159,8 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <canvas id="hintc" width="116" height="156"></canvas>
 <div class="hud chips" id="chips"><span id="c-st">Стоя</span><span id="c-mv">Стоит</span><span id="c-ads">От бедра</span><span class="bloom">Разброс <i><b id="c-bl"></b></i></span></div>
 <div class="hud ammo"><b id="am">30</b><span id="wn">AK-47</span></div>
-<div class="hud tgt"><div>Цель <span id="t-hp">100</span> HP</div><div class="hp"><b id="t-bar"></b></div><div>Урон за зажим <span class="num" id="t-dmg">0</span></div><div id="t-ttk">TTK —</div></div>
+<div class="dmgs" id="dmgs"></div>
+<div class="hud tgt"><div>Урон за серию · цель бессмертна</div><div class="dm" id="t-dmg">0</div><div class="hp"><b id="t-bar"></b></div><div>Фрагов: <span id="t-k">0</span> · <span id="t-ttk">TTK —</span></div></div>
 <div class="ov" id="ov">Кликни по полю, чтобы захватить мышь</div>
 <div class="load" id="load">Загружаю 3D-движок…</div>
 </section>
@@ -166,6 +173,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <div class="seg"><span>Прицел</span><div id="o-holo"><button type="button" data-v="1">Голо</button><button type="button" data-v="0">Мушка</button></div></div>
 <div class="seg"><span>Лазер</span><div id="o-laser"><button type="button" data-v="1">Есть</button><button type="button" data-v="0">Нет</button></div></div>
 <div class="seg"><span>Дуло</span><div id="o-muz"><button type="button" data-v="none">Нет</button><button type="button" data-v="brake">Тормоз</button><button type="button" data-v="sil">Глушитель</button></div></div>
+<div class="seg"><span>Защита цели</span><div id="o-arm"><button type="button" data-v="0">Нет</button><button type="button" data-v="1">Костюм −30%</button></div></div>
 <div class="seg"><span>Цель</span><div id="o-bot"><button type="button" data-v="0">Стоит</button><button type="button" data-v="1">Стрейфит</button></div></div>
 </div>
 <p class="att" id="att"></p>
@@ -185,10 +193,10 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 </div>
 <div class="kpi">
 <div><span class="num" id="s-dmg">—</span><small>урон за зажим</small></div>
-<div><span class="num" id="s-ttk">—</span><small>TTK до 100 урона</small></div>
+<div><span class="num" id="s-ttk">—</span><small>лучший TTK до 100 урона</small></div>
 </div>
 <dl>
-<dt>Убийств</dt><dd id="s-k">—</dd>
+<dt>Фрагов (каждые 100 урона в серии)</dt><dd id="s-k">—</dd>
 <dt>Первые 8 пуль</dt><dd id="s-f8">—</dd>
 <dt>Остальные пули</dt><dd id="s-rs">—</dd>
 <dt>Рекорд TTK (оружие, дистанция)</dt><dd id="s-bs">—</dd>
@@ -286,7 +294,7 @@ const G={
 };
 const WK=['ak','lr','mp5','m249','custom'],DISTS=[10,25,50,75,100,150,200];
 
-let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,custom:[],hist:[],best:{}};
+let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,armor:true,custom:[],hist:[],best:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.data&&hot.data.w)Object.assign(S,hot.data);
@@ -394,10 +402,10 @@ function clothGen(s,c1,c2,seed,weave=128){return gen(s,(u,v,i,o)=>{
  const t=m*.8+f*.1;o.r=lerp(c1[0],c2[0],t)*(.9+wv*.14);o.g=lerp(c1[1],c2[1],t)*(.9+wv*.14);o.b=lerp(c1[2],c2[2],t)*(.9+wv*.14);
  o.h=.5+wv*.35+m*.15;o.ro=.94;o.me=0;o.ao=.85+wv*.15;
 },2)}
-function vestGen(s){return gen(s,(u,v,i,o)=>{
+function vestGen(s,col=[.31,.30,.23]){return gen(s,(u,v,i,o)=>{
  const m=fbm(NZ[4],u,v,4,4,4)*.5+.5,f=NZ[0](u*96,v*96,96,96),band=(v*8)%1,web=band<.38?1:0,stitch=web&&(Math.abs(band-.03)<.012||Math.abs(band-.35)<.012)?1:0,col=(u*16)%1<.06&&web?1:0;
  const k=(.85+m*.25)*(web?1.08:.92)*(1-stitch*.3)*(1-col*.25);
- o.r=.31*k;o.g=.30*k;o.b=.23*k;o.h=.4+web*.35+f*.08-stitch*.15-col*.1;o.ro=.93;o.me=0;o.ao=web?1:.8;
+ o.r=col[0]*k;o.g=col[1]*k;o.b=col[2]*k;o.h=.4+web*.35+f*.08-stitch*.15-col*.1;o.ro=.93;o.me=0;o.ao=web?1:.8;
 },3)}
 function paintGen(s,col,rust,seed,ro=.55){const r=rng(seed),SC=mask(s);for(let i=0;i<60;i++){const x=r(),y=r(),a=r()*6.28,l=r()*.1+.02;line(SC,s,x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,0,r()*.8+.2)}
  return gen(s,(u,v,i,o)=>{
@@ -471,6 +479,14 @@ function barkGen(s){return gen(s,(u,v,i,o)=>{
  const t=clamp(ridge*.7+m*.3,0,1);o.r=lerp(.14,.42,t);o.g=lerp(.1,.35,t);o.b=lerp(.08,.29,t);
  o.h=ridge*.7+m*.2+f*.08;o.ro=.95;o.ao=.55+ridge*.45;o.me=0;
 },5)}
+function hazmatGen(s){return gen(s,(u,v,i,o)=>{
+ const m=fbm(NZ[0],u,v,4,4,4)*.5+.5,cr=NZ[2](u*6,v*24,6,24),cr2=NZ[3](u*14,v*40,14,40),f=NZ[1](u*128,v*128,128,128),dirt=ss(.6,.88,fbm(NZ[4],u,v,3,3,4)*.5+.5);
+ const crease=Math.abs(cr)*.6+Math.abs(cr2)*.4,k=(.9+m*.14)*(1-crease*.22);
+ o.r=lerp(.86*k,.42,dirt*.45);o.g=lerp(.64*k,.36,dirt*.45);o.b=lerp(.05*k,.14,dirt*.45);
+ o.h=.5-crease*.6+f*.03+m*.1;o.ro=.46+crease*.14+dirt*.3+f*.03;o.me=0;o.ao=1-crease*.3;
+},3.5)}
+function rubberGen(s){const r=rng(21),SC=mask(s);for(let i=0;i<50;i++){const x=r(),y=r(),a=r()*6.28,l=r()*.08+.01;line(SC,s,x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,0,r()*.6+.2)}
+ return gen(s,(u,v,i,o)=>{const m=fbm(NZ[5],u,v,6,6,4),f=NZ[1](u*160,v*160,160,160);const k=.035*(1+m*.25)+SC[i]*.05;o.r=k;o.g=k;o.b=k*1.05;o.h=.5+f*.12+m*.1-SC[i]*.2;o.ro=.6+m*.08+SC[i]*.2;o.me=0},2)}
 function knitGen(s){return gen(s,(u,v,i,o)=>{const rib=Math.abs(Math.sin(u*Math.PI*48)),f=NZ[0](u*64,v*64,64,64);const k=.09*(.8+rib*.4+f*.1);o.r=k;o.g=k;o.b=k*1.05;o.h=rib*.6+f*.1;o.ro=.97;o.me=0;o.ao=.7+rib*.3},3)}
 function leatherGen(s,col){return gen(s,(u,v,i,o)=>{const m=fbm(NZ[1],u,v,8,8,4),c=Math.abs(NZ[4](u*24,v*24,24,24));const k=.88+m*.2;o.r=col[0]*k;o.g=col[1]*k;o.b=col[2]*k;o.h=.5+m*.3-c*.25;o.ro=.62+m*.1;o.me=0;o.ao=1-c*.2},3)}
 
@@ -481,11 +497,11 @@ const steps=[
  ['дерево с лаком',()=>{T.wood=woodGen(1024)}],
  ['полимер и бакелит',()=>{T.poly=polyGen(512,[.06,.06,.065],.68,1);T.bake=bakeGen(512);T.olive=polyGen(256,[.27,.28,.19],.75,2);T.brass=brassGen(256)}],
  ['корпус голо',()=>{T.holo=steelGen(512,false,.16,[1,1,1.03],[.82,.82,.84],4,.46,.55)}],
- ['перчатки и ткань',()=>{T.glove=leatherGen(256,[.13,.12,.11]);T.sleeve=clothGen(512,[.24,.26,.18],[.36,.37,.26],1);T.jacket=clothGen(512,[.26,.28,.19],[.38,.39,.27],2);T.pants=clothGen(512,[.2,.22,.26],[.3,.32,.36],3,96);T.vest=vestGen(512);T.knit=knitGen(256)}],
+ ['перчатки и костюм химзащиты',()=>{T.glove=leatherGen(256,[.13,.12,.11]);T.sleeve=clothGen(512,[.24,.26,.18],[.36,.37,.26],1);T.hazmat=hazmatGen(1024);T.rubber=rubberGen(512);T.vestBlk=vestGen(512,[.075,.075,.08])}],
  ['бетон',()=>{T.concrete=concreteGen(1024)}],
  ['грязь и колеи',()=>{T.lane=laneGen(1024)}],
  ['трава и почва',()=>{T.ground=groundGen(1024)}],
- ['доски, металл, мешки',()=>{T.plank=plankGen(512);T.corr=corrGen(512);T.burlap=burlapGen(512);T.barrel=paintGen(512,[.17,.25,.29],.7,4);T.helmet=paintGen(512,[.31,.33,.23],.05,5,.6);T.plate=paintGen(256,[.24,.25,.2],.12,6,.5);T.rebar=paintGen(256,[.3,.17,.08],1,7,.9)}],
+ ['доски, металл, мешки',()=>{T.plank=plankGen(512);T.corr=corrGen(512);T.burlap=burlapGen(512);T.barrel=paintGen(512,[.17,.25,.29],.7,4);T.tank=paintGen(512,[.58,.6,.58],.2,5,.4);T.plate=paintGen(256,[.24,.25,.2],.12,6,.5);T.rebar=paintGen(256,[.3,.17,.08],1,7,.9)}],
  ['кора и хвоя',()=>{T.bark=barkGen(512)}],
 ];
 for(const [n,f] of steps){setLoad('Генерирую PBR-текстуры: '+n+'…');await tick();f()}
@@ -519,8 +535,9 @@ const MT={
  poly:M(T.poly),dark:M(T.poly,{color:0x555555}),bake:M(T.bake,{phys:true,clearcoat:.35,clearcoatRoughness:.3}),olive:M(T.olive),brass:M(T.brass),
  holo:M(T.holo),glove:M(T.glove),sleeve:M(T.sleeve,{rep:[2,2]}),
  lens:M(T.poly,{emissive:new THREE.Color(1,.1,.05),emissiveIntensity:8}),
- jacket:M(T.jacket,{rep:[2,2]}),pants:M(T.pants,{rep:[2,2]}),vest:M(T.vest),plate:M(T.plate),helmet:M(T.helmet),knit:M(T.knit,{rep:[2,2]}),
- visor:M(T.plate,{phys:true,color:0x2a2c30,clearcoat:1,clearcoatRoughness:.05,roughness:.6}),boot:M(T.glove,{color:0x808080}),
+ suit:M(T.hazmat,{rep:[2,2],phys:true,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color(1,.9,.5)}),rubber:M(T.rubber),vestBlk:M(T.vestBlk,{rep:[2,2]}),plate:M(T.plate),tank:M(T.tank),
+ glass:(()=>{const m=new THREE.MeshPhysicalMaterial({color:0xd8ecea,roughness:.03,metalness:0,transparent:true,opacity:.08,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.3,depthWrite:false,side:THREE.DoubleSide});
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','float fres=pow(1.0-abs(dot(normalize(vViewPosition),normal)),2.5);diffuseColor.a=mix(diffuseColor.a,.6,fres);\n#include <opaque_fragment>')};return m})(),
  concrete:M(T.concrete,{ns:1.2}),plank:M(T.plank),corr:M(T.corr),barrel:M(T.barrel),burlap:M(T.burlap),bark:M(T.bark,{rep:[1,3]}),rebar:M(T.rebar),
  lane:M(T.lane,{rep:[1,25],ns:1.3}),ground:M(T.ground,{rep:[700,700]})
 };
@@ -531,7 +548,7 @@ const su=sky.material.uniforms;
 // visible sky is scaled below the bloom threshold, so only real light sources glow
 sky.material.uniforms.skyGain={value:.5};
 sky.material.fragmentShader=sky.material.fragmentShader.replace('void main() {','uniform float skyGain;\nvoid main() {').replace('gl_FragColor = vec4( retColor, 1.0 );','gl_FragColor = vec4( retColor*skyGain, 1.0 );');su.turbidity.value=4.5;su.rayleigh.value=1.6;su.mieCoefficient.value=.005;su.mieDirectionalG.value=.85;
-const sunDir=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-38),THREE.MathUtils.degToRad(45));
+const sunDir=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-40),THREE.MathUtils.degToRad(50));
 su.sunPosition.value.copy(sunDir);
 const pmrem=new THREE.PMREMGenerator(renderer);
 const envScene=new THREE.Scene(),sky2=new Sky();sky2.scale.setScalar(900);for(const k in su)if(sky2.material.uniforms[k])sky2.material.uniforms[k].value=su[k].value;envScene.add(sky2);
@@ -678,36 +695,91 @@ const wall=new THREE.Group();scene.add(wall);
  for(let r=0;r<2;r++)for(let i=0;i<30;i++){const m=col(MESH(bagGeo,MT.burlap,-13.5+i*.92+(r%2)*.46,.15+r*.29,.7,wall),'sand');m.rotation.y=rnd(-.1,.1)}
 }
 
-/* ---------- dummy ---------- */
-const dummy={root:new THREE.Group(),parts:[],hp:100,dead:0,legs:[],arms:[],flinch:0};
+/* ---------- target: mannequin in a hazmat suit (immortal) ---------- */
+const dummy={root:new THREE.Group(),upper:new THREE.Group(),head:new THREE.Group(),parts:[],legs:[],arms:[],fl:{x:0,vx:0,z:0,vz:0,h:0,vh:0},visor:null};
 scene.add(dummy.root);
+// lathe with rounded closed ends; t=0 at the bottom
+function lathe(len,rf,n=48,seg=32){const pts=[];for(let i=0;i<=n;i++){const t=i/n,cap=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*t-1),14)));pts.push(new THREE.Vector2(Math.max(.0005,rf(t)*cap),t*len))}const g=new THREE.LatheGeometry(pts,seg);g.computeVertexNormals();return g}
+// rubber folds: ring-shaped creases displaced along the normal, stronger near the ends (joints)
+function wrinkle(g,amt,freq,seed,endBoost=1.6){const p=g.attributes.position,n=g.attributes.normal;g.computeBoundingBox();const y0=g.boundingBox.min.y,y1=g.boundingBox.max.y;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),t=(y-y0)/(y1-y0||1),e=1+endBoost*Math.pow(Math.abs(2*t-1),3);
+  const d=amt*.62*e*(.55+.45*Math.sin(a*3+y*13+seed))*(Math.sin(y*freq+Math.sin(a*2+seed)*1.6+Math.sin(a*5+seed*3)*.5)*.7+Math.sin(a*7+y*freq*.37+seed)*.3);
+  p.setXYZ(i,x+n.getX(i)*d,y+n.getY(i)*d,z+n.getZ(i)*d)}
+ g.computeVertexNormals();return g}
+// point on a sphere, ph=0 faces +Z (towards the shooter), th measured from +Y
+const sph=(r,ph,th)=>new THREE.Vector3(r*Math.sin(th)*Math.sin(ph),r*Math.cos(th),r*Math.sin(th)*Math.cos(ph));
+function ovalPatch(r,aw,ah,th0){const R=10,Sg=56,pos=[],nor=[],uv=[],idx=[];
+ const push=(rr,a)=>{const v=sph(r,aw*rr*Math.cos(a),th0-ah*rr*Math.sin(a));pos.push(v.x,v.y,v.z);const nn=v.clone().normalize();nor.push(nn.x,nn.y,nn.z);uv.push(.5+rr*Math.cos(a)*.5,.5+rr*Math.sin(a)*.5)};
+ push(0,0);for(let i=1;i<=R;i++)for(let j=0;j<Sg;j++)push(i/R,j/Sg*Math.PI*2);
+ for(let j=0;j<Sg;j++)idx.push(0,1+j,1+(j+1)%Sg);
+ for(let i=1;i<R;i++)for(let j=0;j<Sg;j++){const a=1+(i-1)*Sg+j,b=1+(i-1)*Sg+(j+1)%Sg,c=a+Sg,d=b+Sg;idx.push(a,c,b,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g}
 {
- const R=dummy.root;
- const add=(geo,mat,zone,armor,x,y,z,par=R)=>{const m=MESH(geo,mat,x,y,z,par);m.userData.zone=zone;m.userData.mat=armor?'armor':'cloth';m.userData.dummy=1;dummy.parts.push(m);return m};
+ const R=dummy.root,U=dummy.upper,H=dummy.head;U.position.y=.95;R.add(U);H.position.y=.67;U.add(H);
+ const add=(geo,mat,zone,type,x,y,z,par=R)=>{const m=MESH(geo,mat,x,y,z,par);m.userData.zone=zone;m.userData.mat=type;m.userData.dummy=1;dummy.parts.push(m);return m};
+ const suit=MT.suit,rub=MT.rubber;
+ // legs: baggy trousers, black boots with a rubber cuff
  for(const sx of [-1,1]){
-  const pv=new THREE.Group();pv.position.set(sx*.1,.9,0);R.add(pv);dummy.legs.push(pv);
-  add(new THREE.CapsuleGeometry(.078,.56,8,16),MT.pants,'l',0,0,-.36,0,pv);
-  add(new THREE.CapsuleGeometry(.07,.2,6,14),MT.pants,'l',0,0,-.7,.01,pv);
-  add(B(.12,.1,.25,.3),MT.boot,'l',0,0,-.84,.04,pv);
-  add(B(.11,.12,.06,.3),MT.plate,'l',1,0,-.5,.075,pv);
+  const pv=new THREE.Group();pv.position.set(sx*.1,.93,0);R.add(pv);dummy.legs.push(pv);
+  const lg=wrinkle(lathe(.8,t=>lerp(.074,.102,t)*(1+.13*Math.sin(Math.PI*t))),.0055,52,sx*2.3);lg.translate(0,-.8,0);add(lg,suit,'l','rubber',0,0,0,pv);
+  add(new THREE.CylinderGeometry(.071,.079,.17,28),rub,'l','rubber',0,-.8,0,pv);
+  const cuff=add(new THREE.TorusGeometry(.074,.013,10,28),rub,'l','rubber',0,-.715,0,pv);cuff.rotation.x=Math.PI/2;
+  add(B(.112,.075,.27,.35),rub,'l','rubber',0,-.893,.045,pv);
+  add(B(.118,.022,.285,.3),MT.dark,'l','rubber',0,-.925,.045,pv);
  }
- add(B(.34,.2,.22,.25),MT.pants,'b',0,0,.97,0);
- add(B(.4,.5,.24,.25),MT.jacket,'b',0,0,1.29,0);
- add(B(.43,.38,.29,.12),MT.vest,'b',1,0,1.3,0);
- add(B(.3,.3,.03,.2),MT.plate,'b',1,0,1.34,.155);
- for(const x of [-.12,0,.12])add(B(.1,.12,.06,.2),MT.vest,'b',1,x,1.17,.17);
- add(B(.08,.05,.05),MT.plate,'b',1,-.17,1.47,.13);add(B(.08,.05,.05),MT.plate,'b',1,.17,1.47,.13);
+ const pel=add(wrinkle(lathe(.24,t=>.168+.022*Math.sin(Math.PI*t)),.004,48,1),suit,'b','rubber',0,.8,0);pel.scale.z=.74;
+ // torso (upper group pivots at the waist for the knock-back)
+ const tRf=t=>.17+.055*ss(0,.62,t)-.06*ss(.86,1,t);
+ const tor=add(wrinkle(lathe(.58,tRf),.0045,44,4,.6),suit,'b','rubber',0,-.04,0,U);tor.scale.z=.66;
+ const cowl=add(wrinkle(lathe(.17,t=>lerp(.17,.11,t)),.004,60,2),suit,'b','rubber',0,.5,0,U);cowl.scale.z=.8;
+ // black load-bearing vest over the chest, pouches, straps, belt
+ const vest=add(lathe(.36,t=>tRf(.28+t*.62)+.017),MT.vestBlk,'b','armor',0,.122,0,U);vest.scale.z=.68;
+ for(const x of [-.085,0,.085])add(B(.07,.11,.042,.25),MT.vestBlk,'b','armor',x,.2,.162,U);
+ add(B(.21,.065,.034,.3),MT.vestBlk,'b','armor',0,.335,.16,U);
+ for(const sx of [-1,1]){add(B(.06,.022,.3,.3),MT.vestBlk,'b','armor',sx*.105,.52,-.01,U)}
+ const belt=add(new THREE.TorusGeometry(.176,.02,10,40),MT.vestBlk,'b','armor',0,-.06,0,U);belt.rotation.x=Math.PI/2;belt.scale.y=.72;
+ add(B(.06,.05,.03,.3),MT.bare,'b','metal',0,-.06,.135,U);
+ // back pack: two air cylinders on a frame
+ add(B(.2,.42,.025,.2),MT.dark,'b','armor',0,.3,-.165,U);
  for(const sx of [-1,1]){
-  const pv=new THREE.Group();pv.position.set(sx*.26,1.48,0);pv.rotation.z=sx*.12;R.add(pv);dummy.arms.push(pv);
-  add(new THREE.CapsuleGeometry(.06,.2,8,14),MT.jacket,'l',0,0,-.16,0,pv);
-  add(new THREE.CapsuleGeometry(.052,.2,8,14),MT.jacket,'l',0,0,-.43,.03,pv);
-  add(new THREE.SphereGeometry(.05,16,12),MT.glove,'l',0,0,-.6,.05,pv);
+  add(new THREE.CylinderGeometry(.056,.056,.36,28),MT.tank,'b','metal',sx*.066,.3,-.215,U);
+  add(new THREE.SphereGeometry(.056,24,12,0,Math.PI*2,0,Math.PI/2),MT.tank,'b','metal',sx*.066,.48,-.215,U);
+  add(new THREE.SphereGeometry(.056,24,12,0,Math.PI*2,Math.PI/2,Math.PI/2),MT.tank,'b','metal',sx*.066,.12,-.215,U);
+  add(new THREE.CylinderGeometry(.014,.014,.04,12),MT.bare,'b','metal',sx*.066,.55,-.215,U);
+  for(const y of [.2,.4]){const r=add(new THREE.TorusGeometry(.058,.006,8,28),MT.vestBlk,'b','armor',sx*.066,y,-.215,U);r.rotation.x=Math.PI/2}
  }
- add(new THREE.CylinderGeometry(.055,.06,.1,16),MT.knit,'h',0,0,1.56,0);
- const head=add(new THREE.SphereGeometry(.105,32,24),MT.knit,'h',0,0,1.67,0);head.scale.set(.95,1.05,1);
- const hel=add(new THREE.SphereGeometry(.128,36,18,0,Math.PI*2,0,Math.PI*.55),MT.helmet,'h',1,0,1.68,-.005);hel.scale.set(1,.92,1.06);
- add(B(.17,.055,.035,.3),MT.visor,'h',1,0,1.67,.095);
- add(B(.03,.03,.05),MT.plate,'h',1,.13,1.69,0);add(B(.03,.03,.05),MT.plate,'h',1,-.13,1.69,0);
+ const hose=new THREE.CatmullRomCurve3([new THREE.Vector3(.066,.57,-.215),new THREE.Vector3(.15,.63,-.12),new THREE.Vector3(.17,.62,.04),new THREE.Vector3(.09,.58,.14),new THREE.Vector3(.02,.55,.17)]);
+ add(new THREE.TubeGeometry(hose,48,.013,10),rub,'b','rubber',0,0,0,U);
+ // arms: baggy sleeves, rubber gauntlets and gloves
+ for(const sx of [-1,1]){
+  const pv=new THREE.Group();pv.position.set(sx*.245,.5,0);pv.rotation.z=sx*.14;U.add(pv);dummy.arms.push(pv);
+  const ua=wrinkle(lathe(.3,t=>lerp(.056,.07,t)*(1+.12*Math.sin(Math.PI*t))),.0045,62,sx);ua.translate(0,-.3,0);add(ua,suit,'l','rubber',0,0,0,pv);
+  const el=new THREE.Group();el.position.y=-.29;el.rotation.x=-.32;pv.add(el);
+  const fa=wrinkle(lathe(.25,t=>lerp(.046,.058,t)*(1+.1*Math.sin(Math.PI*t))),.004,66,sx+5);fa.translate(0,-.25,0);add(fa,suit,'l','rubber',0,0,0,el);
+  add(new THREE.CylinderGeometry(.052,.046,.09,24),rub,'l','rubber',0,-.27,0,el);
+  const c2=add(new THREE.TorusGeometry(.052,.01,8,24),rub,'l','rubber',0,-.226,0,el);c2.rotation.x=Math.PI/2;
+  add(B(.07,.09,.04,.45),rub,'l','rubber',0,-.355,.005,el);
+  for(let i=0;i<4;i++)add(new THREE.CapsuleGeometry(.0105,.035,4,10),rub,'l','rubber',-.025+i*.017,-.415,.008,el);
+  const th=add(new THREE.CapsuleGeometry(.012,.03,4,10),rub,'l','rubber',sx*-.036,-.34,.022,el);th.rotation.z=sx*.6;
+ }
+ // head: hood with a large oval visor, dark mask inside, respirator below
+ // hood material with an oval opening behind the visor glass
+ const hoodMat=MT.suit.clone();hoodMat.side=THREE.DoubleSide;hoodMat.customProgramCacheKey=()=>'hood';
+ hoodMat.onBeforeCompile=sh=>{
+  sh.vertexShader='varying vec3 vHoodP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHoodP=position;');
+  sh.fragmentShader='varying vec3 vHoodP;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+  { vec3 hp=vHoodP-vec3(0.,.165,0.);hp.z*=1.08;float ph=atan(hp.x,hp.z),th=acos(clamp(hp.y/length(hp),-1.,1.));
+    float e=pow(ph/.77,2.)+pow((1.5-th)/.51,2.);if(e<1.&&hp.z>0.)discard; }`)};
+ const hood=add(wrinkle(lathe(.34,t=>t<.5?.142+.03*Math.pow(1-t*2,2):.142*Math.sqrt(Math.max(0,1-Math.pow((t-.5)/.5,2)))),.0035,48,7,.4),hoodMat,'h','rubber',0,-.16,0,H);hood.scale.z=1.08;
+ add(new THREE.SphereGeometry(.12,32,24),rub,'h','rubber',0,.0,.022,H);
+ {const lin=new THREE.Mesh(new THREE.SphereGeometry(.136,32,20),new THREE.MeshStandardMaterial({color:0x0b0b0c,roughness:.9,side:THREE.BackSide}));lin.position.set(0,.01,0);lin.scale.z=1.06;H.add(lin)}
+ const vis=add(ovalPatch(.158,.78,.52,1.5),MT.glass,'h','glass',0,.005,0,H);dummy.visor=vis;vis.renderOrder=3;
+ const rim=[];for(let j=0;j<64;j++){const a=j/64*Math.PI*2;rim.push(sph(.157,.8*Math.cos(a),1.5-.54*Math.sin(a)))}
+ add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim,true),96,.011,8,true),rub,'h','rubber',0,.005,0,H);
+ const mask=add(new THREE.SphereGeometry(.068,28,18),rub,'h','rubber',0,-.105,.112,H);mask.scale.set(1,.78,.85);
+ const can=add(new THREE.CylinderGeometry(.04,.04,.055,28),MT.plate,'h','metal',0,-.142,.17,H);can.rotation.x=Math.PI/2+.45;
+ for(const k of [-.012,.012]){const r=add(new THREE.TorusGeometry(.04,.004,8,28),MT.plate,'h','metal',0,-.142+k*Math.sin(.45),.17+k*Math.cos(.45),H);r.rotation.x=.45}
+ for(const sx of [-1,1]){const v=add(new THREE.CylinderGeometry(.02,.02,.022,18),rub,'h','rubber',sx*.062,-.098,.1,H);v.rotation.z=Math.PI/2}
  colliders.push(...dummy.parts);
 }
 
@@ -882,7 +954,7 @@ const reticle=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMat
 reticle.renderOrder=10;reticle.userData.fx=1;reticle.frustumCulled=false;vmScene.add(reticle);
 
 // every world object casts and receives shadows
-scene.traverse(o=>{if(o.isMesh&&!o.userData.fx){o.castShadow=true;o.receiveShadow=true}});
+scene.traverse(o=>{if(o.isMesh&&!o.userData.fx){o.castShadow=true;o.receiveShadow=true}});dummy.visor.castShadow=false;
 
 /* ---------- post-processing ---------- */
 class VMPass extends Pass{constructor(){super();this.needsSwap=false}
@@ -938,7 +1010,7 @@ function genv(t,peak,att,dec){const g=AC.createGain();g.gain.setValueAtTime(.000
 function tone(type,f0,f1,t,ramp,dur){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+ramp);o.start(t);o.stop(t+dur+.05);return o}
 // per-model character: punch sweep p0→p1 over pd, blast filter b0→b1 over bd, blast length bl
 const SND={
- ak:  {p0:140,p1:35,pd:.05, pg:1.25,b0:2500,b1:180,bd:.08, bl:.24,bg:1.05,cl:3300,dr:3.4},
+ ak:  {p0:140,p1:35,pd:.05, pg:1.25,b0:2400,b1:160,bd:.08, bl:.24,bg:1.05,cl:3300,dr:3.4},
  lr:  {p0:165,p1:46,pd:.042,pg:1.0, b0:2700,b1:220,bd:.065,bl:.19,bg:.95, cl:3900,dr:2.6},
  mp5: {p0:185,p1:58,pd:.036,pg:.8,  b0:2900,b1:260,bd:.055,bl:.16,bg:.85, cl:4300,dr:2.2},
  m249:{p0:130,p1:33,pd:.055,pg:1.35,b0:2300,b1:170,bd:.085,bl:.26,bg:1.1, cl:3100,dr:3.8},
@@ -978,7 +1050,8 @@ const view={yaw:0,pitch:0},mouse={x:0,y:0},player={x:0,v:0,crouch:false,ctrl:fal
 let locked=false,noLock=false,trig=false,ads=false,adsT=0,burstIdx=0,nextT=0,ammo=0,bloomV=0,lastShot=-1e9,reloadUntil=0,flashT=-1e9;
 const tg={x:0,y:0},tgBase={x:0,y:0},recA={x:0,y:0};
 const punch={p:0,y:0},shake={p:0,y:0,r:0},lag={x:0,y:0},vk={k:0,v:0},bot={x:0,v:0,dir:1,next:0,ph:0},sway={p:0,y:0};
-let sess=null;const proj=[];
+let sess=null,series=null;const proj=[];
+const newSeries=()=>({t0:0,dmg:0,frags:0,ttk:0});
 const mods=()=>{const cr=player.crouch||player.ctrl,mv=Math.abs(player.v)>.6,a=adsT>.5;
  return{rec:(cr?.5:1)*(S.muz==='brake'?.6:S.muz==='sil'?.85:1)*S.str,
   cone:(a?1:2.3)*(cr?.6:1)*(mv?2.6:1)*(S.holo?.8:1)*(S.laser?.8:1)*(S.muz==='brake'?1.4:1),
@@ -987,11 +1060,12 @@ function falloff(d){const f=W_().fall;return 1-(1-f[2])*clamp((d-f[0])/(f[1]-f[0
 function placeTargets(){dummy.root.position.set(bot.x,0,-S.dist);wall.position.set(0,0,-S.dist-7)}
 function aimReset(){view.yaw=0;view.pitch=Math.atan2(1.3-(player.eye+.12),S.dist);tg.x=tg.y=tgBase.x=tgBase.y=recA.x=recA.y=0}
 function newSession(t){sess={t0:t,tFirst:0,shots:[],dmg:0,ttk:0,kills:0,m0:{...mouse},tg0:{...tg},maxBurst:0,burst:0,w:S.w,d:S.dist}}
-function reload(full){if(sess&&sess.shots.length)finalize();sess=null;ammo=W_().mag;trig=false;bloomV=0;reloadUntil=full?0:performance.now()+700;hud();msg()}
+function reload(full){series=null;if(sess&&sess.shots.length)finalize();sess=null;ammo=W_().mag;trig=false;bloomV=0;reloadUntil=full?0:performance.now()+700;hud();msg()}
 function fire(t){
  const w=W_(),md=mods(),p=pts();
  if(!sess)newSession(t);
  if(!sess.shots.length)sess.tFirst=t;
+ if(!series)series=newSeries();if(!series.t0)series.t0=t;
  ammo--;lastShot=t;
  const cone=(w.cone+bloomV)*md.cone,r=cone*Math.sqrt(Math.random()),th=Math.random()*Math.PI*2;
  const yaw=view.yaw+sway.y*D2R+r*Math.cos(th)*D2R,pitch=view.pitch+sway.p*D2R+r*Math.sin(th)*D2R;
@@ -1000,7 +1074,7 @@ function fire(t){
  const shot={t,ideal:[-(tg.x-sess.tg0.x),-(tg.y-sess.tg0.y)],me:[mouse.x-sess.m0.x,mouse.y-sess.m0.y],mv:md.mv,cr:md.cr,a:md.a,z:'m',dmg:0,cross:null,botV:Math.sign(bot.v)};
  sess.shots.push(shot);sess.burst++;sess.maxBurst=Math.max(sess.maxBurst,sess.burst);
  const tr=tracers.find(m=>!m.visible&&!m.userData.busy)||null;if(tr)tr.userData.busy=1;
- proj.push({p:o,v:dir.multiplyScalar(w.vel*md.vel),o:o.clone(),shot,tr,life:0,dm:md.dmg,sess});
+ proj.push({p:o,v:dir.multiplyScalar(w.vel*md.vel),o:o.clone(),shot,tr,life:0,dm:md.dmg,sess,ser:series});
  bloomV=Math.min(w.bloomMax,bloomV+w.bloom);
  burstIdx++;const k=Math.min(burstIdx,p.length-1);
  tg.x=tgBase.x+p[k][0]*DEG*md.rec;tg.y=tgBase.y+p[k][1]*DEG*md.rec;
@@ -1041,15 +1115,17 @@ function impact(b,pt,n,obj,t){
  const type=obj?obj.userData.mat:'dirt';
  if(obj&&obj.userData.dummy){
   const z=obj.userData.zone,d=Math.hypot(pt.x-b.o.x,pt.z-b.o.z);
-  if(!dummy.dead&&b.sess===sess&&sess){
-   const dmg=W_().dmg*(z==='h'?2:z==='b'?1:.5)*falloff(d)*b.dm;
-   b.shot.z=z;b.shot.dmg=dmg;sess.dmg+=dmg;dummy.hp-=dmg;
-   if(!sess.ttk&&sess.dmg>=100)sess.ttk=t-sess.tFirst;
-   hitmark(z==='h');sndHit(z==='h');dummy.flinch+=z==='h'?.25:.12;
-   if(dummy.hp<=0){sess.kills++;dummy.dead=t;killToast()}
-  }else if(b.sess===sess&&sess)b.shot.z=z;
-  if(obj.userData.mat==='armor')for(let i=0;i<16;i++)sparks.add(pt.x,pt.y,pt.z,n.x*rnd(1,4)+rnd(-2,2),n.y*rnd(1,4)+rnd(0,3),n.z*rnd(1,4)+rnd(-2,2),.025,rnd(.15,.4),1,.6,.25,1,9,1.5);
-  else for(let i=0;i<7;i++)dust.add(pt.x,pt.y,pt.z,n.x*rnd(.3,1)+rnd(-.3,.3),rnd(0,.6),n.z*rnd(.3,1),.1,rnd(.4,.8),.35,.33,.28,.5,.5,2,.4);
+  const dmg=W_().dmg*(z==='h'?2:z==='b'?1:.5)*falloff(d)*b.dm*(S.armor?.7:1),own=b.sess===sess&&sess,ser=b.ser;
+  if(own){b.shot.z=z;b.shot.dmg=dmg;sess.dmg+=dmg}
+  if(ser){ser.dmg+=dmg;while(ser.dmg>=(ser.frags+1)*100){ser.frags++;if(!ser.ttk)ser.ttk=t-ser.t0;if(own){sess.kills++;if(!sess.ttk||ser.ttk<sess.ttk)sess.ttk=ser.ttk}killToast(ser)}}
+  hitmark(z==='h');sndHit(z==='h');dmgPop(pt,dmg,z,t);
+  {const F=dummy.fl,side=Math.sign(pt.x-dummy.root.position.x)||1;F.vx-=(z==='h'?1:z==='b'?1.7:.8)*rnd(.8,1.15);F.vz+=side*(z==='l'?.5:1.1)*rnd(.6,1.2);if(z==='h')F.vh-=3.8}
+  const mt=obj.userData.mat;
+  if(mt==='armor'||mt==='metal')for(let i=0;i<16;i++)sparks.add(pt.x,pt.y,pt.z,n.x*rnd(1,4)+rnd(-2,2),n.y*rnd(1,4)+rnd(0,3),n.z*rnd(1,4)+rnd(-2,2),.025,rnd(.15,.4),1,.6,.25,1,9,1.5);
+  else if(mt==='glass'){for(let i=0;i<14;i++)sparks.add(pt.x,pt.y,pt.z,n.x*rnd(1,3)+rnd(-1.5,1.5),rnd(0,2.5),n.z*rnd(1,3)+rnd(-1.5,1.5),.02,rnd(.2,.45),.9,.95,1,1,9,1);for(let i=0;i<6;i++)dust.add(pt.x,pt.y,pt.z,n.x*rnd(.5,1.5),rnd(.2,1),n.z*rnd(.5,1.5),.03,rnd(.4,.7),.85,.9,.92,.7,6,1,0)}
+  else{for(let i=0;i<6;i++)sparks.add(pt.x,pt.y,pt.z,n.x*rnd(1,3)+rnd(-1.5,1.5),n.y*rnd(1,3)+rnd(0,2),n.z*rnd(1,3)+rnd(-1.5,1.5),.02,rnd(.1,.25),1,.62,.25,1,9,1.5);
+   for(let i=0;i<9;i++)dust.add(pt.x,pt.y,pt.z,n.x*rnd(.6,1.8)+rnd(-.4,.4),rnd(.3,1.4),n.z*rnd(.6,1.8)+rnd(-.4,.4),.028,rnd(.45,.85),.82,.62,.08,.95,9,.6,0);
+   for(let i=0;i<3;i++)dust.add(pt.x,pt.y,pt.z,n.x*rnd(.2,.6),rnd(0,.4),n.z*rnd(.2,.6),.09,rnd(.4,.7),.5,.47,.4,.35,.3,2,.35)}
   decal(pt,n,obj,.035);
  }else{
   const colr={concrete:[.75,.73,.69],wood:[.55,.4,.26],metal:[.5,.5,.5],sand:[.62,.56,.42],dirt:[.5,.42,.32]}[type]||[.6,.6,.6],k=S.dist>60?1.6:1;
@@ -1060,7 +1136,7 @@ function impact(b,pt,n,obj,t){
  }
 }
 function finalize(){const s=sess;if(!s||!s.shots.length)return;const st=stats(s);
- if(s.shots.length>=10){S.hist.unshift({w:G[s.w].n,d:s.d,a:st.acc,dmg:Math.round(s.dmg),ttk:s.ttk?Math.round(s.ttk):0});S.hist=S.hist.slice(0,10);const k=s.w+'@'+s.d;if(s.ttk&&(!S.best[k]||s.ttk<S.best[k]))S.best[k]=Math.round(s.ttk);save()}
+ if(s.shots.length>=10){S.hist.unshift({w:G[s.w].n,d:s.d,a:st.acc,dmg:Math.round(s.dmg),ttk:s.ttk?Math.round(s.ttk):0});S.hist=S.hist.slice(0,10);const k=s.w+'@'+s.d+(S.armor?'a':'');if(s.ttk&&(!S.best[k]||s.ttk<S.best[k]))S.best[k]=Math.round(s.ttk);save()}
  showStats(st,s);drawChart(s);renderHist()}
 function stats(s){
  const h=s.shots,n=h.length||1,c={h:0,b:0,l:0,m:0};h.forEach(q=>c[q.z]++);
@@ -1073,7 +1149,7 @@ function showStats(st,s){
  $('lw').textContent='Последний зажим · '+G[s.w].n+' · '+s.d+' м';
  $('acc').innerHTML=st.acc+'<small>%</small>';$('sub').textContent='пуль в цель: '+st.hit+' из '+st.n;
  $('z-h').textContent=st.c.h;$('z-b').textContent=st.c.b;$('z-l').textContent=st.c.l;$('z-m').textContent=st.c.m;
- $('s-dmg').textContent=Math.round(s.dmg);$('s-ttk').textContent=s.ttk?Math.round(s.ttk)+' мс':'не убит';
+ $('s-dmg').textContent=Math.round(s.dmg);$('s-ttk').textContent=s.ttk?Math.round(s.ttk)+' мс':'не набрано';
  $('s-k').textContent=s.kills;$('s-f8').textContent=st.f8==null?'—':st.f8+'%';$('s-rs').textContent=st.rs==null?'—':st.rs+'%';best();
  const t=[],th=.25,d=s.d;
  if(st.n<10)t.push('Короткий зажим. Для разбора выпусти хотя бы 10 пуль.');
@@ -1091,13 +1167,18 @@ function showStats(st,s){
  }
  $('tip').textContent=t.slice(0,3).join(' ');
 }
-function best(){const b=S.best[S.w+'@'+S.dist];$('s-bs').textContent=b?b+' мс':'—'}
+function best(){const b=S.best[S.w+'@'+S.dist+(S.armor?'a':'')];$('s-bs').textContent=b?b+' мс':'—'}
 
 /* ---------- HUD ---------- */
 function hud(){$('am').innerHTML=ammo+'<small> / '+W_().mag+'</small>';const a=[S.holo?'голо':'мушка'];if(S.laser)a.push('лазер');if(S.muz!=='none')a.push(S.muz==='brake'?'тормоз':'глушитель');$('wn').textContent=W_().n+' · '+a.join(', ')+' · '+S.dist+' м'}
 function msg(){const o=$('ov');let s='';if(!locked&&!noLock)s='Кликни по полю, чтобы захватить мышь';else if(performance.now()<reloadUntil)s='Перезарядка…';else if(ammo<=0)s='Магазин пуст — нажми R';o.textContent=s;o.hidden=!s}
 function hitmark(head){const h=$('hm');h.classList.remove('on','hd');void h.offsetWidth;h.classList.add('on');if(head)h.classList.add('hd')}
-let killTimer=0;function killToast(){const k=$('kill');k.textContent=sess&&sess.ttk?'Убит · TTK '+Math.round(sess.ttk)+' мс':'Убит';k.classList.add('on');clearTimeout(killTimer);killTimer=setTimeout(()=>k.classList.remove('on'),1600)}
+let killTimer=0;function killToast(ser){const k=$('kill');k.textContent='Фраг'+(ser.frags>1?' ×'+ser.frags:'')+' · TTK '+Math.round(ser.ttk)+' мс';k.classList.add('on');clearTimeout(killTimer);killTimer=setTimeout(()=>k.classList.remove('on'),1600)}
+const pops=[];{const box=$('dmgs');for(let i=0;i<32;i++){const e=document.createElement('i');e.hidden=true;box.appendChild(e);pops.push({e,p:new THREE.Vector3(),t0:-1e9,dx:0})}}
+let popI=0;
+function dmgPop(pt,dmg,z,t){const q=pops[popI];popI=(popI+1)%pops.length;q.p.copy(pt);q.t0=t;q.dx=rnd(-26,26);q.e.textContent='-'+Math.round(dmg);q.e.className=z==='h'?'h':z==='l'?'l':'';q.e.hidden=false}
+function updPops(t){for(const q of pops){if(q.e.hidden)continue;const a=(t-q.t0)/850;if(a>=1){q.e.hidden=true;continue}const v=_v.copy(q.p).project(cam);if(v.z>1){q.e.hidden=true;continue}
+ const x=(v.x*.5+.5)*VW+q.dx*a,y=(-v.y*.5+.5)*VH-16-a*48,sc=a<.12?1.4-a*3.3:1;q.e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%) scale('+sc.toFixed(2)+')';q.e.style.opacity=(1-a*a).toFixed(2)}}
 const hc=$('hintc'),hx=hc.getContext('2d');
 function drawHint(){hc.hidden=!S.hint;if(!S.hint)return;
  const md=mods(),p=pts().slice(0,W_().mag),bw=116,bh=156;hx.clearRect(0,0,bw,bh);hx.fillStyle='rgba(10,11,12,.62)';hx.fillRect(0,0,bw,bh);
@@ -1116,7 +1197,7 @@ host.addEventListener('mousedown',e=>{
  if(e.button!==0)return;
  const t=performance.now();if(t<reloadUntil)return;
  if(ammo<=0){sndDry();msg();return}
- trig=true;burstIdx=0;tgBase.x=tg.x;tgBase.y=tg.y;if(sess)sess.burst=0;
+ trig=true;burstIdx=0;series=newSeries();tgBase.x=tg.x;tgBase.y=tg.y;if(sess)sess.burst=0;
  nextT=Math.max(t,lastShot+60000/W_().rpm);
 });
 document.addEventListener('mouseup',e=>{if(e.button===0)trig=false;if(e.button===2)ads=false});
@@ -1148,17 +1229,18 @@ $('dist').innerHTML=DISTS.map(d=>'<button type="button" data-v="'+d+'">'+d+' м<
 function syncAll(){
  document.querySelectorAll('.wpn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.w));
  const set=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
- set('dist',S.dist);set('o-holo',S.holo?1:0);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);
+ set('dist',S.dist);set('o-holo',S.holo?1:0);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);set('o-arm',S.armor?1:0);
  const md=mods(),w=W_();
- $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+(S.holo?' · голо: разброс −20%, зум ×1.3':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, скорость пули −25%, урон −15%, без вспышки':'');
+ $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+(S.holo?' · голо: разброс −20%, зум ×1.3':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, скорость пули −25%, урон −15%, без вспышки':'')+(S.armor?' · костюм цели: урон −30%':'');
 }
-function changed(rebuild){save();if(rebuild)rebuildGun();sess=null;reload(true);clearDecals();placeTargets();aimReset();dummy.hp=100;dummy.dead=0;dummy.root.rotation.set(0,0,0);syncAll();hud();best();drawChart(null);edStatus()}
+function changed(rebuild){save();if(rebuild)rebuildGun();sess=null;reload(true);clearDecals();placeTargets();aimReset();series=null;syncAll();hud();best();drawChart(null);edStatus()}
 function setW(k){if(!G[k])return;S.w=k;changed(true)}
 $('wpns').addEventListener('click',e=>{const b=e.target.closest('.wpn');if(b)setW(b.dataset.w)});
 $('dist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.dist=+b.dataset.v;changed(false)}});
 $('o-holo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.holo=b.dataset.v==='1';changed(true)}});
 $('o-laser').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.laser=b.dataset.v==='1';changed(true)}});
 $('o-muz').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.muz=b.dataset.v;changed(true)}});
+$('o-arm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.armor=b.dataset.v==='1';changed(false)}});
 $('o-bot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.bot=b.dataset.v==='1';bot.x=0;bot.v=0;changed(false)}});
 const fmt={sens:v=>(+v).toFixed(2),str:v=>'×'+(+v).toFixed(2),fov:v=>v+'°',vol:v=>Math.round(v*100)+'%'};
 for(const k of ['sens','str','fov','vol']){const el=$(k);el.value=S[k];$('o-'+k).textContent=fmt[k](S[k]);el.addEventListener('input',()=>{S[k]=+el.value;$('o-'+k).textContent=fmt[k](el.value);save();if(k==='vol'&&master)master.gain.value=S.vol;if(k==='str')syncAll()})}
@@ -1229,13 +1311,13 @@ function frame(t){
  cam.fov=S.fov/(1+ae*((S.holo?1.3:1.1)-1));cam.updateProjectionMatrix();cam.updateMatrixWorld();
  camQi.copy(cam.quaternion).invert();
  // bot & dummy
- if(S.bot&&!dummy.dead){if(t>bot.next||Math.abs(bot.x)>4.4){bot.dir=Math.abs(bot.x)>4.4?-Math.sign(bot.x):(Math.random()<.5?-1:1);bot.next=t+rnd(250,1100)}bot.v+=(bot.dir*5.5-bot.v)*Math.min(1,dt*14);bot.x=clamp(bot.x+bot.v*dt,-4.6,4.6)}else if(!S.bot)bot.v=0;
+ if(S.bot){if(t>bot.next||Math.abs(bot.x)>4.4){bot.dir=Math.abs(bot.x)>4.4?-Math.sign(bot.x):(Math.random()<.5?-1:1);bot.next=t+rnd(250,1100)}bot.v+=(bot.dir*5.5-bot.v)*Math.min(1,dt*14);bot.x=clamp(bot.x+bot.v*dt,-4.6,4.6)}else if(!S.bot)bot.v=0;
  bot.ph+=dt*Math.abs(bot.v)*2.2;
  dummy.legs.forEach((l,i)=>l.rotation.x=Math.sin(bot.ph+(i?Math.PI:0))*Math.min(.6,Math.abs(bot.v)*.12));
  dummy.arms.forEach((l,i)=>l.rotation.x=-Math.sin(bot.ph+(i?Math.PI:0))*Math.min(.4,Math.abs(bot.v)*.08));
- dummy.flinch*=Math.exp(-dt*10);dummy.root.position.x=bot.x;
- if(dummy.dead){const a=(t-dummy.dead)/450;dummy.root.rotation.x=-(Math.min(1,a)**2)*1.45;if(t-dummy.dead>1500){dummy.dead=0;dummy.hp=100;dummy.root.rotation.x=0}}else dummy.root.rotation.x=-dummy.flinch*.4;
- dummy.root.rotation.z=dummy.flinch*.3*Math.sin(t*.05);
+ dummy.root.position.x=bot.x;
+ {const F=dummy.fl;F.vx+=(-170*F.x-13*F.vx)*dt;F.x+=F.vx*dt;F.vz+=(-170*F.z-13*F.vz)*dt;F.z+=F.vz*dt;F.vh+=(-230*F.h-15*F.vh)*dt;F.h+=F.vh*dt;
+  F.x=clamp(F.x,-.35,.2);F.z=clamp(F.z,-.25,.25);F.h=clamp(F.h,-.5,.3);dummy.upper.rotation.set(F.x,0,F.z);dummy.head.rotation.set(F.h,0,F.z*.6)}
  scene.updateMatrixWorld();
  updateProj(dt,t);sparks.update(dt);dust.update(dt);
  if(sess&&!trig&&!proj.some(b=>b.sess===sess)&&sess.shots.length&&(ammo<=0||t-lastShot>2600)){const wasEmpty=ammo<=0;finalize();sess=null;if(wasEmpty){reloadUntil=t+900;ammo=w.mag;hud()}}
@@ -1276,8 +1358,9 @@ function frame(t){
  const cst=$('c-st');cst.textContent=crouch?'Сидя':'Стоя';cst.className=crouch?'on':'';
  const cmv=$('c-mv');cmv.textContent=moving?'Движение':'Стоит';cmv.className=moving?'on':'';
  const cad=$('c-ads');cad.textContent=ae>.5?'Прицел':'От бедра';cad.className=ae>.5?'on':'';
- $('t-hp').textContent=Math.max(0,Math.round(dummy.hp));$('t-bar').style.width=clamp(dummy.hp,0,100)+'%';
- $('t-dmg').textContent=sess?Math.round(sess.dmg):0;$('t-ttk').textContent=sess&&sess.ttk?'TTK '+Math.round(sess.ttk)+' мс':'TTK —';
+ {const sd=series?series.dmg:0,tb=$('t-bar');$('t-dmg').textContent=Math.round(sd);tb.style.width=clamp(sd,0,100)+'%';tb.classList.toggle('full',sd>=100);
+  $('t-k').textContent=series?series.frags:0;$('t-ttk').textContent=series&&series.ttk?'TTK '+Math.round(series.ttk)+' мс':'TTK —'}
+ updPops(t);
  if(t-uiT>200){uiT=t;msg();drawHint()}
  composer.render(dt);
  requestAnimationFrame(frame);
@@ -1287,7 +1370,7 @@ function frame(t){
 rebuildGun();ammo=W_().mag;placeTargets();aimReset();syncAll();hud();msg();renderHist();edDraw();edStatus();drawChart(null);best();drawHint();
 setLoad('Компилирую шейдеры…');await tick();
 try{renderer.compile(scene,cam);renderer.compile(vmScene,vmCam)}catch(e){}
-$('load').hidden=true;
+$("load").hidden=true;
 if(matchMedia('(pointer: coarse)').matches&&!matchMedia('(pointer: fine)').matches){$('ov').hidden=false;$('ov').textContent='Для тренажёра нужны мышь и клавиатура: открой страницу на компьютере'}
 requestAnimationFrame(frame);
 </script>
