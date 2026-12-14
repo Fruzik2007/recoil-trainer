@@ -247,6 +247,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <label for="kick"><span>Тряска при выстреле <output id="o-kick"></output></span><input id="kick" type="range" min="0" max="2" step="0.05"></label>
 <label for="fov"><span>Поле зрения <output id="o-fov"></output></span><input id="fov" type="range" min="55" max="90" step="1"></label>
 <label for="vol"><span>Громкость <output id="o-vol"></output></span><input id="vol" type="range" min="0" max="1" step="0.05"></label>
+<button type="button" class="b" id="snd-test">Послушать выстрелы текущего оружия</button>
 <div class="seg gfx"><span>Графика</span><div id="o-gfx"><button type="button" data-v="auto">Авто</button><button type="button" data-v="high">Высокая</button><button type="button" data-v="med">Средняя</button><button type="button" data-v="low">Низкая</button></div></div>
 <p class="note" id="gfx-st" style="margin:0"></p>
 <label class="chk" for="hint"><input id="hint" type="checkbox">Подсказка: путь мыши в углу</label>
@@ -1163,7 +1164,7 @@ function audioInit(){
  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  const sr=AC.sampleRate;
  master=AC.createGain();master.gain.value=S.vol;
- const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.002;comp.release.value=.12;
+ const comp=AC.createDynamicsCompressor();comp.threshold.value=-5;comp.knee.value=3;comp.ratio.value=10;comp.attack.value=.002;comp.release.value=.12;
  master.connect(comp);comp.connect(AC.destination);
  white=AC.createBuffer(1,sr,sr);pink=AC.createBuffer(1,sr,sr);
  {const w=white.getChannelData(0),p=pink.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
@@ -1176,8 +1177,8 @@ function audioInit(){
  const rev=AC.createConvolver();rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(master);
  revSend=AC.createBiquadFilter();revSend.type='lowpass';revSend.frequency.value=1600;revSend.connect(rev);
  // open-muzzle bus: soft saturation for a dense, dirty report
- dirtBus=AC.createGain();const sh=AC.createWaveShaper();sh.curve=shaperCurve(2.2);sh.oversample='4x';const dg=AC.createGain();dg.gain.value=.8;
- dirtBus.connect(sh);sh.connect(dg);dg.connect(master);dg.connect(revSend);
+ dirtBus=AC.createGain();const sh=AC.createWaveShaper();sh.curve=shaperCurve(1.4);sh.oversample='4x';const dg=AC.createGain();dg.gain.value=.8;
+ dirtBus.connect(sh);sh.connect(dg);dg.connect(master);
  // suppressed bus: no distortion, everything above 900 Hz cut
  silBus=AC.createBiquadFilter();silBus.type='lowpass';silBus.frequency.value=900;silBus.Q.value=.5;const sg=AC.createGain();sg.gain.value=.9;silBus.connect(sg);sg.connect(master);
  const ss_=AC.createGain();ss_.gain.value=.25;sg.connect(ss_);ss_.connect(revSend);
@@ -1193,16 +1194,19 @@ function filt(type,f0,f1,t,ramp,q){const f=AC.createBiquadFilter();f.type=type;f
 function genv(t,peak,att,dec){const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);return g}
 function tone(type,f0,f1,t,ramp,dur){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+ramp);o.start(t);o.stop(t+dur+.05);return o}
 // per-model character: punch sweep p0→p1 over pd, blast filter b0→b1 over bd, blast length bl
-// bf/bq/bb: mid "bark" resonance; cr: supersonic crack; ec: range echo; mech: action noise
+// Each weapon is its own recipe, not a tweak of one sound:
+// hp: highpass on the whole report (thin vs fat); lp0→lp1 over lpd: how fast the blast darkens; bl: blast length;
+// b0→b1, bd, bgn, dr: the low boom; fm: noise formants [freq, Q, gain, length] that carry the timbre;
+// cr: supersonic crack; rv/ec: room and berm echo; vol: overall loudness
 const SND={
- ak:  {p0:140,p1:35,pd:.05, pg:1.3, b0:2400,b1:160,bd:.08, bl:.26,bg:1.05,dr:3.6,bf:620, bq:1.6,bb:.55,cr:.5, ec:.9, mech:'ak'},
- lr:  {p0:168,p1:48,pd:.04, pg:.95, b0:2900,b1:240,bd:.06, bl:.19,bg:.95, dr:2.4,bf:1150,bq:2.2,bb:.45,cr:.65,ec:.7, mech:'lr'},
- mp5: {p0:185,p1:60,pd:.034,pg:.78, b0:3000,b1:300,bd:.05, bl:.15,bg:.82, dr:2.1,bf:1450,bq:2.6,bb:.5, cr:0,  ec:.45,mech:'roller'},
- thompson:{p0:120,p1:40,pd:.055,pg:1.15,b0:1900,b1:170,bd:.07,bl:.21,bg:1,dr:3, bf:430, bq:1.4,bb:.6, cr:0,  ec:.6, mech:'open'},
- smg: {p0:195,p1:62,pd:.032,pg:.72, b0:3100,b1:300,bd:.05, bl:.14,bg:.8,  dr:2,  bf:1650,bq:2.4,bb:.45,cr:0,  ec:.4, mech:'smg'},
- sar: {p0:142,p1:36,pd:.055,pg:1.2, b0:2500,b1:170,bd:.08, bl:.27,bg:1.05,dr:3.2,bf:720, bq:1.7,bb:.5, cr:.6, ec:1,  mech:'sar'},
- p2:  {p0:210,p1:70,pd:.028,pg:.7,  b0:3400,b1:320,bd:.045,bl:.12,bg:.8,  dr:1.8,bf:1900,bq:2.8,bb:.55,cr:0,  ec:.5, mech:'slide'},
- m249:{p0:125,p1:32,pd:.06, pg:1.4, b0:2300,b1:160,bd:.09, bl:.28,bg:1.12,dr:3.9,bf:540, bq:1.5,bb:.55,cr:.55,ec:1,  mech:'belt'},
+ ak:      {hp:70, lp0:3600,lp1:650, lpd:.12, bl:.30,bg:1,   sn:.5, b0:105,b1:42, bd:.1, bgn:.5, dr:3.4,fm:[[480,2.4,1.1,.12],[1900,3.5,1.25,.07],[3300,4,.5,.03]], cr:1.2, rv:.75,ec:.95,vol:1,   mech:'ak'},
+ lr:      {hp:220,lp0:6500,lp1:1600,lpd:.07, bl:.17,bg:1,   sn:.85,b0:175,b1:70, bd:.05,bgn:.32,dr:1.6,fm:[[1300,4,.8,.06],[3900,4,.9,.04]],              cr:1.35,rv:.45,ec:.6, vol:1.15, mech:'lr'},
+ mp5:     {hp:160,lp0:2400,lp1:700, lpd:.05, bl:.12,bg:.95, sn:.28,b0:200,b1:90, bd:.04,bgn:.32,dr:1.4,fm:[[950,4,1.3,.06],[480,3,.5,.05]],               cr:0,  rv:.3, ec:.35,vol:1.1,  mech:'roller'},
+ m249:    {hp:40, lp0:2800,lp1:360, lpd:.15, bl:.40,bg:1.05,sn:.45,b0:85, b1:30, bd:.2, bgn:1.2,dr:4,  fm:[[300,2.4,1.2,.2],[1500,5,.45,.07]],              cr:.8, rv:.95,ec:1.3, vol:1.05,mech:'belt'},
+ thompson:{hp:55, lp0:1700,lp1:380, lpd:.1,  bl:.24,bg:1,   sn:.22,b0:95, b1:36, bd:.12,bgn:1,  dr:2.8,fm:[[250,2.6,1.3,.15],[700,3.5,.8,.09]],             cr:0,  rv:.6, ec:.7, vol:.95, mech:'open'},
+ smg:     {hp:320,lp0:4600,lp1:1600,lpd:.04, bl:.09,bg:.95, sn:.6, b0:240,b1:120,bd:.03,bgn:.2, dr:1.2,fm:[[2300,5,1.1,.05],[1150,4,.5,.04]],             cr:0,  rv:.25,ec:.3, vol:1.15, mech:'smg'},
+ sar:     {hp:80, lp0:5200,lp1:700, lpd:.14, bl:.34,bg:1,   sn:.7, b0:115,b1:38, bd:.13,bgn:.6, dr:3,  fm:[[620,2.8,.8,.12],[2700,3.5,1.3,.07],[4500,4,.6,.03]], cr:2,rv:.9, ec:1.4, vol:1.02,mech:'sar'},
+ p2:      {hp:260,lp0:7000,lp1:2000,lpd:.04, bl:.09,bg:.95, sn:.9, b0:225,b1:95, bd:.03,bgn:.22,dr:1.3,fm:[[3000,4,1.1,.035],[1600,4,.6,.04]],            cr:.5, rv:.35,ec:.45,vol:1.15, mech:'slide'},
 };
 // one metallic impact: band-passed white noise, highpassed so it stays a click, not a tone
 function clank(t,f,g,d,dst=master){chain(nsrc(white,t,d+.01),filt('bandpass',f,0,t,0,2.4),filt('highpass',900,0,t,0,.7),genv(t,g,.0008,d),dst)}
@@ -1216,22 +1220,22 @@ const MECH={
  slide:t=>{clank(t+.01,3600,.13,.016);clank(t+.034,2800,.11,.02)},
  belt:t=>{clank(t+.012,1500,.16,.035);for(let i=0;i<3;i++)clank(t+.03+i*.016+rnd(0,.006),rnd(3800,5200),.045,.008)}};
 function sndShot(){if(!AC)return;
- const t=AC.currentTime+.002,p=SND[W_().model]||SND.lr,sil=S.muz==='sil',brk=S.muz==='brake',bus=sil?silBus:dirtBus,v=rnd(.92,1.06);
- // 1. powder blast: pink noise, lowpass + bandpass sweeping down fast (2.5 kHz → 180 Hz in ~80 ms)
- const bl=sil?.13:p.bl,bg=(sil?.75:p.bg*(brk?1.15:1))*v;
- chain(nsrc(pink,t,bl),filt('lowpass',p.b0*(brk?1.25:1),p.b1,t,p.bd,.8),genv(t,bg,.0015,bl),bus);
- chain(nsrc(pink,t,bl*.6),filt('bandpass',p.b0*.7,p.b1*1.6,t,p.bd*.8,1.1),genv(t,bg*.55,.001,bl*.55),bus);
- if(!sil)chain(nsrc(white,t,.012),filt('lowpass',5200,0,t,0,.6),genv(t,.35*v,.0005,.008),bus); // initial snap, 8 ms
- // mid bark: what makes an AK sound coarse and an MP5 tight
- chain(nsrc(pink,t,bl*.7),filt('bandpass',p.bf*v,p.bf*.6,t,bl*.6,p.bq),genv(t,p.bb*(sil?.35:1)*v,.0015,bl*.6),bus);
- // supersonic crack: a 3 ms high burst that only full-power rifle rounds have
- if(p.cr&&!sil)chain(nsrc(white,t,.006),filt('highpass',3200,0,t,0,.8),genv(t,p.cr*v,.0003,.004),master);
- // range echo
- chain(nsrc(pink,t,bl),filt('lowpass',1400,350,t,.1,.7),genv(t,p.ec*bg*(sil?.25:1),.002,bl),echoIn);
- // 2. low punch: triangle with a hard pitch drop, saturated (clean sine when suppressed)
- if(sil)chain(tone('sine',p.p0*.8,p.p1,t,p.pd*1.2,.12),genv(t,.55,.002,.1),bus);
- else{const sh=AC.createWaveShaper();sh.curve=shaperCurve(p.dr);chain(tone('triangle',p.p0*v,p.p1,t,p.pd,.14),genv(t,p.pg,.001,p.pd+.07),sh,bus)}
- // 3. action noise, unfiltered by the suppressor (with it on, the action is what you mostly hear)
+ const t=AC.currentTime+.002,p=SND[W_().model]||SND.lr,sil=S.muz==='sil',brk=S.muz==='brake',v=rnd(.94,1.05);
+ const G=AC.createGain();G.gain.value=p.vol*(sil?.75:1);G.connect(sil?silBus:dirtBus);
+ const rs=AC.createGain();rs.gain.value=p.rv*(sil?.3:1);G.connect(rs);rs.connect(revSend);
+ const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=p.hp;hp.Q.value=.6;hp.connect(G);
+ const bl=p.bl*(sil?.6:1)*(brk?1.1:1);
+ // 1. powder blast and its first millisecond
+ chain(nsrc(pink,t,bl),filt('lowpass',p.lp0*(brk?1.3:1)*v,p.lp1,t,p.lpd,.7),genv(t,p.bg*v,.0012,bl),hp);
+ chain(nsrc(white,t,.01),filt('lowpass',sil?1500:p.lp0*1.4,0,t,0,.6),genv(t,(sil?.1:p.sn)*v,.0004,.007),hp);
+ // 2. formants: the part that makes one gun sound coarse and another hollow or sharp
+ for(const [fq,q,g,dl] of p.fm)chain(nsrc(pink,t,dl),filt('bandpass',fq*v,fq*.8,t,dl,q),genv(t,g*(sil?.4:1)*v,.001,dl),hp);
+ // 3. low boom, saturated; goes around the highpass so even thin guns keep a little weight
+ {const sh=AC.createWaveShaper();sh.curve=shaperCurve(sil?1:p.dr);chain(tone(sil?'sine':'triangle',p.b0*v,p.b1,t,p.bd*.6,p.bd+.05),genv(t,p.bgn*(sil?.5:1),.001,p.bd),sh,G)}
+ // 4. supersonic crack (rifle rounds only) and the echo off the berms
+ if(p.cr&&!sil)chain(nsrc(white,t,.008),filt('highpass',3000,0,t,0,.8),genv(t,p.cr*v,.0003,.006),master);
+ chain(nsrc(pink,t,bl),filt('lowpass',1400,350,t,.1,.7),genv(t,p.ec*(sil?.2:1),.002,bl),echoIn);
+ // 5. action noise, unfiltered by the suppressor
  (MECH[p.mech]||MECH.lr)(t);if(sil)clank(t+.012,2400,.1,.02);
 }
 // reload: magazine out, magazine in, bolt or slide; belt-fed opens and slams the lid
@@ -1621,6 +1625,7 @@ $('raw').addEventListener('change',()=>{S.raw=$('raw').checked;save();if(locked)
 for(const id of ['g-rs','g-dpi','g-cm'])$(id).addEventListener('change',()=>{const rs=+$('g-rs').value,dpi=+$('g-dpi').value,cm=+$('g-cm').value;
  if(dpi>=100)S.dpi=Math.round(dpi);if(id==='g-cm'&&cm>0)S.cm=cm;else if(rs>0){S.rs=rs;S.cm=360/(RUST_YAW*rs*S.dpi)*2.54}save();gsSync()});
 gsSync();
+$('snd-test').addEventListener('click',()=>{audioInit();const w=W_(),n=w.semi?3:5,gap=w.semi?380:60000/w.rpm;for(let i=0;i<n;i++)setTimeout(sndShot,120+i*gap)});
 $('hint').checked=S.hint;$('hint').addEventListener('change',()=>{S.hint=$('hint').checked;save()});
 
 /* ---------- chart, history, editor ---------- */
