@@ -4,65 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренажёр отдачи</title>
-<meta name="claude:search" content="3D-тренажёр контроля отдачи на WebGL: закатное стрельбище с бетонными стенами, баррикадами и манекеном в броне. Вид от первого лица с моделью оружия (AK-47, LR-300, MP5, M249), голографическим прицелом, лазером, дульным тормозом и глушителем. Есть разброс с bloom, присед, стрейф, падение пули, трассеры, движущаяся цель, а после очереди — урон, TTK, попадания по зонам, график движения мыши и история. Похож на aim trainer или spray control trainer из шутеров.">
+<meta name="claude:search" content="3D-тренажёр контроля отдачи на WebGL: стрельбище с бетонными стенами, баррикадами и манекеном в костюме химзащиты. Вид от первого лица, девять видов оружия, голографический, простой и 8x прицелы, лазер, тормоз и глушитель. Разброс с bloom, присед, стрейф, падение пули, движущаяся цель, стена для спрея, упражнения, прогресс по дням. После очереди: урон, TTK, попадания по зонам, график движения мыши и история. Похож на aim trainer или spray control trainer из шутеров.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow:wght@600;700&family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#111214;--pan:#1a1c1f;--pan2:#222529;--ln:#2e3238;--ink:#ece8e1;--mut:#9a958c;--acc:#ff4b2b}
+:root{color-scheme:dark;
+ --bg:#0B0D11;--card:#141820;--card2:#1B2029;--seg:#0E1117;--plate:#2A303B;
+ --line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.1);
+ --ink:#E8EAEE;--mut:#8B93A1;--dim:#5D6573;
+ --acc:#E85D3F;--acc2:#F07A60;--accs:rgba(232,93,63,.14);
+ --r:16px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 html{scroll-padding-top:72px}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-.band{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1320px;margin:0 auto}
-h1,h2,.big,.num,.wpn b,.logo,.ammo b{font-family:"Chakra Petch","Arial Narrow",sans-serif;font-weight:700;line-height:1.05}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-left:max(2.4vw,16px,env(safe-area-inset-left,0px));padding-right:max(2.4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1560px;margin:0 auto}
 a{color:inherit}
-nav{position:sticky;top:0;z-index:5;background:#0c0d0f;border-bottom:1px solid var(--ln)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font-family:inherit}
+
+/* ---------- top ---------- */
+nav{position:sticky;top:0;z-index:20;background:rgba(11,13,17,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:20px;min-height:56px;flex-wrap:wrap}
-.logo{font-size:20px;text-decoration:none;display:flex;align-items:center;gap:10px}
-.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
-.links a{flex:none;text-decoration:none;color:var(--mut);font-weight:600;padding:10px 12px;border-radius:4px}
-.links a:hover{color:var(--ink);background:var(--pan)}
-header{padding-block:24px 16px}
-header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
-h1{font-size:clamp(34px,4.4vw,48px);margin:0 0 6px}
-header p{margin:0;max-width:60ch;color:var(--mut)}
-.keys{display:flex;flex-wrap:wrap;gap:6px;color:var(--mut);font-size:14px;max-width:640px;justify-content:flex-end}
-.keys span{border:1px solid var(--ln);border-radius:4px;padding:5px 9px;background:var(--pan)}
-.keys kbd{font:700 13px "Chakra Petch",sans-serif;color:var(--ink);margin-right:6px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding-bottom:16px}
-.range{position:relative;height:clamp(440px,70vh,720px);border-radius:6px 6px 0 0;overflow:hidden;background:#1a1612;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.logo{font:700 16px Inter,sans-serif;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;padding:3px;background:var(--seg);border-radius:12px}
+.links a{flex:none;text-decoration:none;color:var(--mut);font-weight:500;font-size:14px;padding:6px 12px;border-radius:9px;transition:color .18s,background .18s}
+.links a:hover{color:var(--ink);background:var(--card2)}
+header{padding-block:18px 14px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 24px}
+h1{font:700 26px/1.15 Inter,sans-serif;letter-spacing:-.02em;margin:0}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keys{display:flex;flex-wrap:wrap;gap:6px;color:var(--mut);font-size:12.5px;justify-content:flex-end}
+.keys span{border-radius:8px;padding:4px 9px;background:var(--card)}
+.keys kbd{font:600 12px Inter,sans-serif;color:var(--ink);margin-right:5px}
+
+/* ---------- stage ---------- */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding-bottom:16px;align-items:start}
+.stage{display:grid;gap:12px}
+.range{position:relative;height:clamp(400px,calc(100vh - 236px),1000px);height:clamp(400px,calc(100svh - 236px),1000px);border-radius:var(--r);overflow:hidden;background:#12151b;cursor:crosshair;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px var(--line),0 20px 50px -30px #000}
 #cv{display:block;width:100%;height:100%}
 .hud{position:absolute;color:#fff;text-shadow:0 1px 3px #000c;pointer-events:none;font-weight:600}
-.ammo{left:18px;bottom:14px;line-height:1.15}
-.ammo b{font-size:48px}
-.ammo b small{font-size:22px;color:#d2ccc2}
-.ammo span{display:block;font-size:14px;color:#e6e1d8}
-.chips{left:16px;top:14px;display:flex;gap:6px;flex-wrap:wrap;max-width:60%}
-.chips span{background:#0c0d0fb3;border:1px solid #ffffff1f;border-radius:3px;padding:3px 8px;font-size:13px;text-shadow:none}
-.chips span.on{background:var(--acc);border-color:var(--acc)}
+.ammo{left:20px;bottom:16px;line-height:1.1}
+.ammo b{font:700 44px/1 Inter,sans-serif;letter-spacing:-.02em}
+.ammo b small{font-size:20px;color:#cfd3da;font-weight:600}
+.ammo span{display:block;font-size:13px;color:#dfe2e8;margin-top:4px}
+.chips{left:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;max-width:60%}
+.chips span{background:rgba(11,13,17,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:500;text-shadow:none;transition:background .2s,border-color .2s}
+.chips span.on{background:rgba(232,93,63,.88);border-color:transparent}
 .bloom{display:flex;align-items:center;gap:6px}
-.bloom i{display:block;width:70px;height:5px;background:#ffffff26;border-radius:3px;overflow:hidden}
+.bloom i{display:block;width:64px;height:4px;background:#ffffff26;border-radius:2px;overflow:hidden}
 .bloom i b{display:block;height:100%;width:0;background:#fff}
-.tgt{right:16px;bottom:14px;text-align:right;width:220px;font-size:14px}
-.hp{height:7px;background:#ffffff26;border-radius:4px;overflow:hidden;margin:4px 0 6px}
+.tgt{right:18px;bottom:16px;text-align:right;width:220px;font-size:13px}
+.hp{height:5px;background:#ffffff26;border-radius:3px;overflow:hidden;margin:6px 0}
 .hp b{display:block;height:100%;width:0;background:var(--acc);transition:width .12s}
-.tgt .num{font-size:26px}
-.tgt .dm{font:700 34px/1 "Chakra Petch",sans-serif;margin:2px 0}
 .hp b.full{background:#ffc83a}
+.tgt .dm{font:700 32px/1 Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 0}
 .dmgs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.dmgs i{position:absolute;left:0;top:0;font:700 19px "Chakra Petch",sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;will-change:transform,opacity}
-.dmgs i.h{color:#ffc83a;font-size:26px}
-.dmgs i.l{color:#d9d4cb;font-size:15px}
-#hintc{position:absolute;right:14px;top:62px;pointer-events:none}
-.fsb{position:absolute;right:14px;top:14px;z-index:3;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid #ffffff40;border-radius:5px;background:#0c0d0fb3;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
-.fsb:hover{background:var(--acc);border-color:var(--acc)}
-.fsb kbd{font:700 12px "Chakra Petch",sans-serif;padding:1px 6px;border:1px solid #ffffff55;border-radius:3px}
-.fsb svg{width:16px;height:16px}
+.dmgs i{position:absolute;left:0;top:0;font:700 18px Inter,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;will-change:transform,opacity}
+.dmgs i.h{color:#ffc83a;font-size:24px}
+.dmgs i.l{color:#d9dce2;font-size:14px}
+#hintc{position:absolute;right:14px;top:64px;pointer-events:none;border-radius:10px}
+.fsb{position:absolute;right:14px;top:14px;z-index:3;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(11,13,17,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:500 13px Inter,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.fsb:hover{background:rgba(11,13,17,.8);border-color:rgba(255,255,255,.22)}
+.fsb kbd{font:600 11px Inter,sans-serif;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.12)}
+.fsb svg{width:15px;height:15px}
 .range.fs{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;border-radius:0}
 body.fs-on{overflow:hidden}
-.range.fs .chips span,.range.fs .fsb{background:#0c0d0f80}
 .fsonly{display:none}
 .range.fs .fsonly{display:inline-flex}
 .xh{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;--g:10px}
@@ -72,108 +82,179 @@ body.fs-on{overflow:hidden}
 .xh i:nth-child(3){height:2px;width:9px;top:-1px;left:calc(-1 * var(--g) - 9px)}
 .xh i:nth-child(4){height:2px;width:9px;top:-1px;left:var(--g)}
 .xh b{position:absolute;width:3px;height:3px;left:-1.5px;top:-1.5px;background:#fff;border-radius:50%;box-shadow:0 0 2px #000}
-.xh[hidden]{display:none}
 .hm{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;opacity:0}
 .hm::before,.hm::after{content:"";position:absolute;left:14px;top:0;width:2px;height:30px;background:linear-gradient(#fff 0 36%,transparent 36% 64%,#fff 64%)}
 .hm::before{transform:rotate(45deg)}.hm::after{transform:rotate(-45deg)}
 .hm.hd::before,.hm.hd::after{background:linear-gradient(#ff3b2f 0 36%,transparent 36% 64%,#ff3b2f 64%)}
 .hm.on{animation:hm .22s ease-out}
 @keyframes hm{0%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1)}}
-.kill{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:#0c0d0fcc;border:1px solid var(--acc);color:#fff;padding:6px 14px;border-radius:4px;font:700 18px "Chakra Petch",sans-serif;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
-.kill.on{opacity:1}
-.ov{position:absolute;left:50%;top:50%;transform:translate(-50%,40px);background:#0c0d0fd9;color:#fff;padding:9px 16px;border-radius:4px;font-weight:600;pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 32px);border:1px solid #ffffff22}
-.ov[hidden]{display:none}
-.load{position:absolute;inset:0;display:grid;place-items:center;background:#15130f;color:var(--mut);font-weight:600;text-align:center;padding:20px}
-.load[hidden]{display:none}
-.bar{background:var(--pan);border:1px solid var(--ln);border-top:0;border-radius:0 0 6px 6px;padding:14px;display:grid;gap:14px}
-.wpns{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
-.wpn{display:grid;gap:2px;text-align:left;padding:8px 10px 10px;border:1px solid var(--ln);border-radius:5px;background:var(--pan2);color:var(--ink);cursor:pointer;font:inherit;min-height:44px}
-.wpn svg{width:100%;height:auto;display:block;margin-bottom:4px}
-.wpn b{font-size:18px}
-.wpn small{color:var(--mut);font-size:13px}
-.wpn[aria-pressed=true]{border-color:var(--acc);background:#2a1d1a}
-.opts{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
-.seg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.seg>span{color:var(--mut);font-weight:600}
-.seg div{display:flex;flex-wrap:wrap;border:1px solid var(--ln);border-radius:5px;overflow:hidden}
-.seg button{min-height:40px;padding:0 12px;border:0;border-right:1px solid var(--ln);background:var(--pan2);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
-.seg button:last-child{border-right:0}
-.seg.gfx{align-items:flex-start;flex-direction:column;gap:6px}
-.seg.gfx button{min-height:36px;padding:0 10px;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.att{color:var(--mut);font-size:14px;margin:0}
-.drill{left:50%;top:54px;transform:translateX(-50%);background:#0c0d0fcc;border:1px solid var(--ln);border-radius:4px;padding:6px 12px;font-size:14px;text-align:center;max-width:82%;z-index:2}
-.drill b{color:var(--acc)}
+.kill{position:absolute;left:50%;top:22%;transform:translate(-50%,6px);background:rgba(11,13,17,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(232,93,63,.6);color:#fff;padding:7px 16px;border-radius:12px;font:700 16px Inter,sans-serif;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s var(--ease);white-space:nowrap}
+.kill.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:absolute;left:50%;top:50%;transform:translate(-50%,40px);background:rgba(11,13,17,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;padding:9px 16px;border-radius:12px;font-weight:500;font-size:14px;pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 32px);border:1px solid var(--line2)}
+.load{position:absolute;inset:0;display:grid;place-items:center;background:#0f1217;color:var(--mut);font-weight:500;text-align:center;padding:20px}
+.drill{left:50%;top:56px;transform:translateX(-50%);background:rgba(11,13,17,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:12px;padding:6px 14px;font-size:13px;font-weight:500;text-align:center;max-width:82%;z-index:2}
+.drill b{color:var(--acc2)}
 .scope{position:absolute;inset:0;pointer-events:none}
 .scope svg{width:100%;height:100%;display:block;overflow:visible}
-.gsb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.gsb[hidden]{display:none}
-.gsb label{font-size:13px;color:var(--mut)}
-.gsb input{min-height:36px;padding:0 8px;background:var(--pan2);border:1px solid var(--ln);border-radius:4px;color:var(--ink);font:600 15px Barlow,sans-serif;width:100%}
-#pg{width:100%;height:220px;display:block;background:var(--pan2);border-radius:4px}
-.pb:hover path{fill:#ff7a5c}
-.recs div{grid-template-columns:minmax(0,1fr) auto}
-.recs b{font-family:"Chakra Petch",sans-serif}
-aside{display:flex;flex-direction:column;gap:16px}
-.card{background:var(--pan);border:1px solid var(--ln);border-radius:6px;padding:18px}
-.k{color:var(--mut);font-weight:600}
-.big{font-size:72px;color:var(--acc)}
-.big small{font-size:34px}
-.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 12px}
-.zones div{background:var(--pan2);border-radius:4px;padding:8px 4px;text-align:center}
-.zones .num{font-size:24px;display:block}
-.zones small{color:var(--mut);font-size:13px}
-.kpi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
-.kpi div{background:var(--pan2);border-radius:4px;padding:8px 10px}
-.kpi .num{font-size:26px;display:block}
-.kpi small{color:var(--mut);font-size:13px}
-dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:0}
-dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right}
-.tip{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--acc);background:var(--pan2);border-radius:0 4px 4px 0}
-h2{font-size:24px;margin:0 0 12px}
-label{display:grid;gap:2px;font-weight:600}
+
+/* ---------- quick bar ---------- */
+.qbar{display:flex;align-items:center;gap:10px;padding:8px;background:var(--card);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line)}
+.wstrip{flex:1 1 auto;min-width:120px;position:relative}
+.wstrip.fl .wpns{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px);mask-image:linear-gradient(90deg,transparent,#000 32px)}
+.wstrip.fr .wpns{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.wstrip.fl.fr .wpns{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 40px),transparent)}
+.wpns{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;scroll-snap-type:x proximity}
+.wpns::-webkit-scrollbar{display:none}
+.wpn{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--mut);cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s var(--ease)}
+.wpn svg{width:42px;height:auto;display:block;opacity:.7;transition:opacity .18s}
+.wpn b{font:600 13.5px Inter,sans-serif;white-space:nowrap}
+.wpn small{display:none}
+.wpn:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.wpn:hover svg{opacity:1}
+.wpn:active{transform:scale(.97)}
+.wpn[aria-pressed=true]{background:var(--accs);border-color:rgba(232,93,63,.4);color:#fff}
+.wpn[aria-pressed=true] svg{opacity:1}
+.qsep{width:1px;align-self:stretch;margin:6px 0;background:var(--line2);flex:none}
+.qb{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .18s,box-shadow .18s}
+.qb:hover{background:var(--plate)}
+.qb svg{width:17px;height:17px;color:var(--mut)}
+
+/* segmented control */
+.sc{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--seg);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.sc button{flex:1 0 auto;min-height:34px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--mut);font:500 13.5px Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s var(--ease),color .18s,box-shadow .2s}
+.sc button:hover{color:var(--ink)}
+.sc button[aria-pressed=true]{background:var(--plate);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+.qbar .sc{flex:none;flex-wrap:nowrap}
+.qbar .sc button{min-height:38px;padding:0 10px}
+
+/* ---------- bento ---------- */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .2s}
+.tile:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.w2{grid-column:span 2}
+.lab{font-size:12px;font-weight:500;color:var(--mut);letter-spacing:.01em}
+.big{font:800 56px/1 Inter,sans-serif;letter-spacing:-.04em;color:var(--acc);margin:8px 0 4px}
+.big small{font-size:28px;font-weight:700;margin-left:2px;letter-spacing:0}
+.sub{font-size:13px;color:var(--mut)}
+.meter{height:4px;margin-top:12px;background:var(--seg);border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--acc);border-radius:2px;transition:width .5s var(--ease)}
+.num{font:700 26px/1.1 Inter,sans-serif;letter-spacing:-.02em;display:block;margin-top:8px}
+.tile .hint{font-size:12px;color:var(--dim);margin-top:2px;display:block}
+.zones{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+.zones svg{width:62px;height:auto;display:block}
+.zones svg .pt{fill:rgba(255,255,255,.08);transition:fill .4s var(--ease)}
+.zl{display:grid;gap:6px}
+.zl div{display:grid;grid-template-columns:8px minmax(0,1fr) auto 3.2em;align-items:center;gap:8px;font-size:13px}
+.zl i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.zl i.b{opacity:.65}.zl i.l{opacity:.4}.zl i.m{background:var(--dim)}
+.zl span{color:var(--mut)}
+.zl b{font-weight:700;font-size:15px;text-align:right}
+.zl em{font-style:normal;color:var(--dim);text-align:right;font-size:12px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:4px 0 0}
+dt,dd{padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+dt:first-of-type,dd:first-of-type{border-top:0}
+dt{color:var(--mut)}dd{margin:0;font-weight:600;text-align:right;padding-left:12px}
+.tip{margin:0;font-size:13px;color:#c5cad3;display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start}
+.tip::before{content:"";width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--accs) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 5v5M9 12.6v.4' stroke='%23F07A60' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(5,7,10,.42);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:41;top:10px;right:10px;bottom:10px;width:min(420px,calc(100vw - 20px));display:flex;flex-direction:column;background:rgba(20,24,32,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line2),0 30px 80px -20px rgba(0,0,0,.7);transform:translateX(calc(100% + 24px));transition:transform .38s var(--ease);visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.drawer:not(.on){transition:transform .3s var(--ease),visibility 0s .3s}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 16px}
+.dh .sc{flex:1}
+.dh .sc button{min-height:36px;font-size:14px}
+.dx{flex:none;width:38px;height:38px;border:0;border-radius:11px;background:var(--card2);color:var(--mut);cursor:pointer;display:grid;place-items:center;transition:background .18s,color .18s}
+.dx:hover{background:var(--plate);color:#fff}
+.db{flex:1;overflow-y:auto;padding:6px 16px 20px;overscroll-behavior:contain}
+.pane{display:grid;gap:22px}
+.grp{display:grid;gap:12px}
+.grp h3{margin:0;font-size:12px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.fld{display:grid;gap:7px}
+.fld>span,.fld>label>span{font-size:13px;font-weight:500;color:var(--mut)}
+.att{color:var(--mut);font-size:13px;margin:0;padding:12px 14px;background:var(--seg);border-radius:12px}
+.note{font-size:13px;color:var(--mut)}
+label{display:grid;gap:4px;font-weight:500;font-size:14px}
 label span{display:flex;justify-content:space-between;gap:8px}
-label output{color:var(--acc);font-weight:700}
-.set{display:grid;gap:8px}
-input[type=range]{width:100%;min-height:30px;accent-color:var(--acc)}
-.chk{display:flex;align-items:center;gap:10px;min-height:40px}
-.chk input{width:20px;height:20px;accent-color:var(--acc)}
-button.b{min-height:44px;padding:0 16px;border:1px solid var(--ln);background:var(--pan2);color:var(--ink);font:600 16px Barlow,sans-serif;border-radius:4px;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+label output{color:var(--ink);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--plate)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--plate)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#E8EAEE;box-shadow:0 1px 4px rgba(0,0,0,.5);transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#E8EAEE;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
+.chk{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;font-size:14px}
+.chk input{order:2;flex:none;-webkit-appearance:none;appearance:none;width:40px;height:24px;margin:0;border-radius:12px;background:var(--plate);position:relative;cursor:pointer;transition:background .22s var(--ease)}
+.chk input::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .22s var(--ease)}
+.chk input:checked{background:var(--acc)}
+.chk input:checked::before{transform:translateX(16px)}
+.gsb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gsb label{font-size:12px;color:var(--mut)}
+.gsb input{min-height:38px;padding:0 10px;background:var(--seg);border:0;box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;color:var(--ink);font:600 14px Inter,sans-serif;width:100%}
+button.b{min-height:42px;padding:0 16px;border:0;background:var(--card2);color:var(--ink);font:500 14px Inter,sans-serif;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .18s}
+button.b:hover{background:var(--plate)}
+button.pri{background:var(--acc);box-shadow:none;color:#fff}
+button.pri:hover{background:var(--acc2)}
+body.dr-on{overflow:hidden}
+
+/* ---------- lower sections ---------- */
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:inset 0 0 0 1px var(--line)}
+h2{font:600 18px/1.2 Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.low{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;padding-bottom:16px}
-.low p,.ed p{margin:0 0 10px;color:var(--mut)}
-#ch{width:100%;height:290px;display:block;background:var(--pan2);border-radius:4px}
-.hist{display:grid;gap:7px}
-.hist div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-size:15px}
-.hist i{display:block;height:12px;background:var(--acc);border-radius:2px}
-.hist em{font-style:normal;font-weight:700;text-align:right}
-.hist span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ed{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
-#ed{width:100%;max-width:330px;height:auto;display:block;background:var(--pan2);border:1px solid var(--ln);border-radius:4px;cursor:crosshair;touch-action:none;color:var(--ink)}
-.note{font-size:14px;color:var(--mut)}
-footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
-@media(max-width:1060px){.main,.low{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.ed{grid-template-columns:minmax(0,1fr)}.big{font-size:60px}.links{display:none}.tgt{width:150px}}
+.low{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;padding-bottom:14px}
+.low p,.ed p{margin:0 0 12px;color:var(--mut);font-size:14px}
+#ch{width:100%;height:290px;display:block;background:var(--seg);border-radius:12px}
+#pg{width:100%;height:220px;display:block;background:var(--seg);border-radius:12px}
+.pb:hover path{fill:var(--acc2)}
+.hist{display:grid;gap:8px}
+.hist div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:14px}
+.hist i{display:block;height:8px;background:var(--acc);border-radius:4px}
+.hist em{font-style:normal;font-weight:600;text-align:right}
+.hist span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.recs div{grid-template-columns:minmax(0,1fr) auto}
+.recs b{font-weight:700}
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+#ed{width:100%;max-width:330px;height:auto;display:block;background:var(--seg);border-radius:12px;cursor:crosshair;touch-action:none;color:var(--ink)}
+footer{padding-block:22px 34px;color:var(--dim);font-size:13px}
+
+@media(max-width:1360px){.qb span{display:none}.qb{padding:0 13px}}
+@media(max-width:1180px){header .wrap{grid-template-columns:minmax(0,1fr)}.keys{justify-content:flex-start}.range{height:clamp(400px,calc(100vh - 272px),1000px);height:clamp(400px,calc(100svh - 272px),1000px)}}
+@media(max-width:1060px){
+ .main,.low{grid-template-columns:minmax(0,1fr)}
+ .range{height:clamp(360px,62vh,720px)}
+ .bento{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .qb span{display:inline}
+}
+@media(max-width:760px){
+ .qbar{flex-wrap:wrap}
+ .wstrip{flex-basis:100%}
+ .qsep{display:none}
+ .qbar>.sc{flex:1 1 auto;overflow-x:auto}
+ .bento{grid-template-columns:1fr 1fr}
+ .keys{display:none}
+}
+@media(max-width:640px){.ed{grid-template-columns:minmax(0,1fr)}.big{font-size:52px}.links{display:none}.tgt{width:150px}.qb span{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <nav class="band"><div class="wrap">
-<a class="logo" href="#range"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="4" width="22" height="18" rx="3" fill="none" stroke="#ece8e1" stroke-width="2"/><circle cx="13" cy="13" r="5" fill="none" stroke="#ff4b2b" stroke-width="1.6"/><circle cx="13" cy="13" r="1.3" fill="#ff4b2b"/></svg>Тренажёр отдачи</a>
+<a class="logo" href="#range"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="4" width="22" height="18" rx="5" fill="none" stroke="#E8EAEE" stroke-width="2"/><circle cx="13" cy="13" r="5" fill="none" stroke="#E85D3F" stroke-width="1.6"/><circle cx="13" cy="13" r="1.3" fill="#E85D3F"/></svg>Тренажёр отдачи</a>
 <div class="links"><a href="#range">Стрельбище</a><a href="#analysis">Разбор</a><a href="#progress">Прогресс</a><a href="#editor">Свой паттерн</a></div>
 </div></nav>
 
 <header class="band"><div class="wrap">
 <div>
 <h1>Стрельбище</h1>
-<p>Присядь, прицелься и держи очередь на мишени в костюме химзащиты. Мишень не умирает: урон и TTK считаются за каждую серию. Разброс растёт с каждым выстрелом, пуля летит с реальной скоростью и падает на дальних дистанциях.</p>
+<p>Мишень бессмертна: урон и TTK считаются за каждую серию. Пуля летит с реальной скоростью и падает на дальних дистанциях.</p>
 </div>
-<div class="keys"><span><kbd>ЛКМ</kbd>огонь</span><span><kbd>ПКМ</kbd>прицел</span><span><kbd>A D</kbd>стрейф</span><span><kbd>C</kbd>присед</span><span><kbd>R</kbd>перезарядка и центр</span><span><kbd>1–9</kbd>оружие</span><span><kbd>F</kbd>во весь экран</span><span><kbd>Esc</kbd>отпустить мышь</span></div>
+<div class="keys"><span><kbd>ЛКМ</kbd>огонь</span><span><kbd>ПКМ</kbd>прицел</span><span><kbd>A D</kbd>стрейф</span><span><kbd>C</kbd>присед</span><span><kbd>R</kbd>перезарядка</span><span><kbd>1–9</kbd>оружие</span><span><kbd>F</kbd>экран</span><span><kbd>Esc</kbd>мышь</span></div>
 </div></header>
 
 <div class="band" id="range"><div class="wrap main">
-<div>
+<div class="stage">
 <section class="range" id="rg">
 <canvas id="cv"></canvas>
 <div class="xh" id="xh"><i></i><i></i><i></i><i></i><b></b></div>
@@ -190,70 +271,109 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <div class="ov" id="ov">Кликни по полю, чтобы захватить мышь</div>
 <div class="load" id="load">Загружаю 3D-движок…</div>
 </section>
-<div class="bar">
-<div class="wpns" id="wpns"></div>
-<div class="opts">
-<div class="seg"><span>Дистанция</span><div id="dist"></div></div>
-</div>
-<div class="opts">
-<div class="seg"><span>Прицел</span><div id="o-sight"><button type="button" data-v="holo">Голо</button><button type="button" data-v="simple">Простой</button><button type="button" data-v="8x">8x</button><button type="button" data-v="iron">Мушка</button></div></div>
-<div class="seg"><span>Марка голо</span><div id="o-ret"><button type="button" data-v="cyan">Голубая</button><button type="button" data-v="red">Красная</button><button type="button" data-v="green">Зелёная</button></div></div>
-<div class="seg"><span>Лазер</span><div id="o-laser"><button type="button" data-v="1">Есть</button><button type="button" data-v="0">Нет</button></div></div>
-<div class="seg"><span>Дуло</span><div id="o-muz"><button type="button" data-v="none">Нет</button><button type="button" data-v="brake">Тормоз</button><button type="button" data-v="sil">Глушитель</button></div></div>
-<div class="seg"><span>Патроны</span><div id="o-inf"><button type="button" data-v="0">Обычные</button><button type="button" data-v="1">Бесконечные</button></div></div>
-<div class="seg"><span>Защита цели</span><div id="o-arm"><button type="button" data-v="0">Нет</button><button type="button" data-v="1">Костюм −30%</button></div></div>
-<div class="seg"><span>Цель</span><div id="o-bot"><button type="button" data-v="0">Стоит</button><button type="button" data-v="1">Стрейфит</button><button type="button" data-v="w">Стена</button></div></div>
-</div>
-<div class="opts">
-<div class="seg"><span>Упражнение</span><div id="o-drill"><button type="button" data-v="free">Свободно</button><button type="button" data-v="f8">Первые 8 в голову</button><button type="button" data-v="strafe">Стрейф</button><button type="button" data-v="react">Реакция</button><button type="button" data-v="sw">Перевод</button></div></div>
-<div class="seg"><span>Карта</span><div id="o-map"><button type="button" data-v="summer">Лето</button><button type="button" data-v="winter">Зима</button></div></div>
-<div class="seg"><span>Время</span><div id="o-tod"><button type="button" data-v="day">День</button><button type="button" data-v="eve">Вечер</button><button type="button" data-v="cloud">Пасмурно</button></div></div>
-</div>
-<p class="att" id="att"></p>
+
+<div class="qbar" role="toolbar" aria-label="Быстрый выбор">
+<div class="wstrip" id="wstrip"><div class="wpns" id="wpns" role="group" aria-label="Оружие"></div></div>
+<div class="qsep"></div>
+<div class="sc" id="dist" role="group" aria-label="Дистанция" title="Дистанция до цели"></div>
+<button type="button" class="qb" data-open="poly" aria-haspopup="dialog"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2.2"/><path d="M9 .8v3M9 14.2v3M.8 9h3M14.2 9h3"/></svg><span>Полигон</span></button>
+<button type="button" class="qb" data-open="set" aria-haspopup="dialog" aria-label="Параметры"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h8M14 4.5h2M2 13.5h2M8 13.5h8"/><circle cx="12" cy="4.5" r="2"/><circle cx="6" cy="13.5" r="2"/></svg><span>Параметры</span></button>
 </div>
 </div>
 
-<aside>
-<section class="card">
-<div class="k" id="lw">Последний зажим</div>
+<aside class="bento" aria-label="Телеметрия">
+<section class="tile w2">
+<div class="lab" id="lw">Последний зажим</div>
 <div class="big" id="acc">—</div>
-<div class="k" id="sub">пуль в цель</div>
+<div class="sub" id="sub">пуль в цель</div>
+<div class="meter"><i id="acc-bar"></i></div>
+</section>
+<section class="tile">
+<div class="lab">Лучший TTK</div>
+<span class="num" id="s-ttk">—</span>
+<span class="hint">до 100 урона</span>
+</section>
+<section class="tile">
+<div class="lab">Урон за серию</div>
+<span class="num" id="s-dmg">—</span>
+<span class="hint">за последний зажим</span>
+</section>
+<section class="tile w2">
+<div class="lab">Попадания</div>
 <div class="zones">
-<div><span class="num" id="z-h">0</span><small>голова</small></div>
-<div><span class="num" id="z-b">0</span><small>тело</small></div>
-<div><span class="num" id="z-l">0</span><small>руки, ноги</small></div>
-<div><span class="num" id="z-m">0</span><small>мимо</small></div>
+<svg viewBox="0 0 60 110" aria-hidden="true"><circle class="pt" id="zs-h" cx="30" cy="11" r="9"/><rect class="pt" id="zs-b" x="18" y="23" width="24" height="38" rx="7"/><g class="pt" id="zs-l"><rect x="6" y="25" width="9" height="34" rx="4.5"/><rect x="45" y="25" width="9" height="34" rx="4.5"/><rect x="18.5" y="63" width="10.5" height="44" rx="5"/><rect x="31" y="63" width="10.5" height="44" rx="5"/></g></svg>
+<div class="zl">
+<div><i></i><span>Голова</span><b id="z-h">0</b><em id="zp-h"></em></div>
+<div><i class="b"></i><span>Тело</span><b id="z-b">0</b><em id="zp-b"></em></div>
+<div><i class="l"></i><span>Руки, ноги</span><b id="z-l">0</b><em id="zp-l"></em></div>
+<div><i class="m"></i><span>Мимо</span><b id="z-m">0</b><em id="zp-m"></em></div>
 </div>
-<div class="kpi">
-<div><span class="num" id="s-dmg">—</span><small>урон за зажим</small></div>
-<div><span class="num" id="s-ttk">—</span><small>лучший TTK до 100 урона</small></div>
 </div>
+</section>
+<section class="tile w2">
+<div class="lab">Серия</div>
 <dl>
-<dt>Фрагов (каждые 100 урона в серии)</dt><dd id="s-k">—</dd>
+<dt>Фрагов (каждые 100 урона)</dt><dd id="s-k">—</dd>
 <dt>Первые 8 пуль</dt><dd id="s-f8">—</dd>
 <dt>Остальные пули</dt><dd id="s-rs">—</dd>
 <dt>Рекорд TTK (оружие, дистанция)</dt><dd id="s-bs">—</dd>
 </dl>
-<p class="tip" id="tip">Отстреляй магазин или нажми R, и здесь появится разбор.</p>
 </section>
-<section class="card set">
-<h2>Настройки</h2>
+<section class="tile w2"><p class="tip" id="tip">Отстреляй магазин или нажми R, и здесь появится разбор.</p></section>
+</aside>
+</div></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drw" role="dialog" aria-modal="true" aria-label="Настройки" inert>
+<div class="dh">
+<div class="sc" role="tablist" aria-label="Разделы"><button type="button" role="tab" data-tab="poly" aria-pressed="true">Полигон</button><button type="button" role="tab" data-tab="set" aria-pressed="false">Параметры</button></div>
+<button type="button" class="dx" id="dx" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+</div>
+<div class="db">
+<div class="pane" data-pane="poly" role="tabpanel">
+<div class="grp"><h3>Обвес</h3>
+<div class="fld"><span>Прицел</span><div class="sc" id="o-sight"><button type="button" data-v="holo">Голо</button><button type="button" data-v="simple">Простой</button><button type="button" data-v="8x">8x</button><button type="button" data-v="iron">Мушка</button></div></div>
+<div class="fld"><span>Марка голо</span><div class="sc" id="o-ret"><button type="button" data-v="cyan">Голубая</button><button type="button" data-v="red">Красная</button><button type="button" data-v="green">Зелёная</button></div></div>
+<div class="fld"><span>Дуло</span><div class="sc" id="o-muz"><button type="button" data-v="none">Нет</button><button type="button" data-v="brake">Тормоз</button><button type="button" data-v="sil">Глушитель</button></div></div>
+<div class="fld"><span>Лазер</span><div class="sc" id="o-laser"><button type="button" data-v="1">Есть</button><button type="button" data-v="0">Нет</button></div></div>
+<p class="att" id="att"></p>
+</div>
+<div class="grp"><h3>Цель</h3>
+<div class="fld"><span>Движение</span><div class="sc" id="o-bot"><button type="button" data-v="0">Стоит</button><button type="button" data-v="1">Стрейфит</button><button type="button" data-v="w">Стена</button></div></div>
+<div class="fld"><span>Защита</span><div class="sc" id="o-arm"><button type="button" data-v="0">Нет</button><button type="button" data-v="1">Костюм −30%</button></div></div>
+<div class="fld"><span>Патроны</span><div class="sc" id="o-inf"><button type="button" data-v="0">Обычные</button><button type="button" data-v="1">Бесконечные</button></div></div>
+</div>
+<div class="grp"><h3>Режим</h3>
+<div class="fld"><span>Упражнение</span><div class="sc" id="o-drill"><button type="button" data-v="free">Свободно</button><button type="button" data-v="f8">Первые 8 в голову</button><button type="button" data-v="strafe">Стрейф</button><button type="button" data-v="react">Реакция</button><button type="button" data-v="sw">Перевод</button></div></div>
+<div class="fld"><span>Карта</span><div class="sc" id="o-map"><button type="button" data-v="summer">Лето</button><button type="button" data-v="winter">Зима</button></div></div>
+<div class="fld"><span>Время</span><div class="sc" id="o-tod"><button type="button" data-v="day">День</button><button type="button" data-v="eve">Вечер</button><button type="button" data-v="cloud">Пасмурно</button></div></div>
+</div>
+</div>
+<div class="pane" data-pane="set" role="tabpanel" hidden>
+<div class="grp"><h3>Мышь</h3>
 <label for="sens"><span>Чувствительность <output id="o-sens"></output></span><input id="sens" type="range" min="0.1" max="3" step="0.05"></label>
 <label class="chk" for="gs"><input id="gs" type="checkbox">Чувствительность как в игре</label>
 <div class="gsb" id="gsb"><label for="g-rs">Сенса в Rust<input id="g-rs" type="number" min="0.01" max="10" step="0.01"></label><label for="g-dpi">DPI мыши<input id="g-dpi" type="number" min="100" max="32000" step="50"></label><label for="g-cm">См на 360°<input id="g-cm" type="number" min="3" max="300" step="0.1"></label></div>
 <p class="note" id="gs-st" style="margin:0"></p>
-<label class="chk" for="raw"><input id="raw" type="checkbox">Сырой ввод мыши, без ускорения Windows</label>
+<label class="chk" for="raw"><input id="raw" type="checkbox">Сырой ввод, без ускорения Windows</label>
+</div>
+<div class="grp"><h3>Отдача</h3>
 <label for="str"><span>Сила отдачи <output id="o-str"></output></span><input id="str" type="range" min="0.3" max="1.8" step="0.05"></label>
 <label for="kick"><span>Тряска при выстреле <output id="o-kick"></output></span><input id="kick" type="range" min="0" max="2" step="0.05"></label>
+</div>
+<div class="grp"><h3>Экран</h3>
 <label for="fov"><span>Поле зрения <output id="o-fov"></output></span><input id="fov" type="range" min="55" max="90" step="1"></label>
-<label for="vol"><span>Громкость <output id="o-vol"></output></span><input id="vol" type="range" min="0" max="1" step="0.05"></label>
-<button type="button" class="b" id="snd-test">Послушать выстрелы текущего оружия</button>
-<div class="seg gfx"><span>Графика</span><div id="o-gfx"><button type="button" data-v="auto">Авто</button><button type="button" data-v="high">Высокая</button><button type="button" data-v="med">Средняя</button><button type="button" data-v="low">Низкая</button></div></div>
+<div class="fld"><span>Графика</span><div class="sc" id="o-gfx"><button type="button" data-v="auto">Авто</button><button type="button" data-v="high">Высокая</button><button type="button" data-v="med">Средняя</button><button type="button" data-v="low">Низкая</button></div></div>
 <p class="note" id="gfx-st" style="margin:0"></p>
 <label class="chk" for="hint"><input id="hint" type="checkbox">Подсказка: путь мыши в углу</label>
-</section>
-</aside>
-</div></div>
+</div>
+<div class="grp"><h3>Звук</h3>
+<label for="vol"><span>Громкость <output id="o-vol"></output></span><input id="vol" type="range" min="0" max="1" step="0.05"></label>
+<button type="button" class="b" id="snd-test">Послушать выстрелы текущего оружия</button>
+</div>
+</div>
+</div>
+</div>
 
 <div class="band" id="analysis"><div class="wrap low">
 <section class="card">
@@ -282,7 +402,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 </section>
 </div></div>
 
-<div class="band" id="editor"><div class="wrap" style="padding-bottom:16px">
+<div class="band" id="editor"><div class="wrap" style="padding-bottom:14px">
 <section class="card">
 <h2>Свой паттерн</h2>
 <div class="ed">
@@ -306,6 +426,32 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 
 <script>
 setTimeout(()=>{if(!window.__rt3){const l=document.getElementById('load');l.textContent='Не удалось загрузить 3D-движок. Проверь интернет и обнови страницу.'}},20000);
+// UI shell: drawer, weapon strip, telemetry visuals. Reads what the trainer writes; never changes its state.
+(()=>{const $=id=>document.getElementById(id);
+ const drw=$('drw'),scrim=$('scrim'),tabs=[...drw.querySelectorAll('[role=tab]')];let opener=null;
+ function tab(t){tabs.forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-pressed',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});drw.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==t);drw.querySelector('.db').scrollTop=0}
+ function open(t,from){tab(t);opener=from;drw.inert=false;drw.classList.add('on');scrim.classList.add('on');document.body.classList.add('dr-on');setTimeout(()=>drw.querySelector('[role=tab][aria-selected=true]').focus({preventScroll:true}),60)}
+ function close(){if(!drw.classList.contains('on'))return;drw.classList.remove('on');scrim.classList.remove('on');drw.inert=true;document.body.classList.remove('dr-on');if(opener)opener.focus({preventScroll:true})}
+ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.open,b)));
+ tabs.forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+ drw.querySelector('[role=tablist]').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const i=tabs.findIndex(b=>b.tabIndex===0),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];tab(n.dataset.tab);n.focus()});
+ scrim.addEventListener('click',close);$('dx').addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drw.classList.contains('on')){e.stopPropagation();close()}},true);
+ // weapon strip: fades at the scrollable edges, wheel scrolls sideways, the active weapon stays in view
+ const ws=$('wstrip'),wp=$('wpns');
+ const fades=()=>{ws.classList.toggle('fl',wp.scrollLeft>2);ws.classList.toggle('fr',wp.scrollLeft+wp.clientWidth<wp.scrollWidth-2)};
+ wp.addEventListener('scroll',fades,{passive:true});new ResizeObserver(fades).observe(wp);
+ wp.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&wp.scrollWidth>wp.clientWidth){e.preventDefault();wp.scrollLeft+=e.deltaY}},{passive:false});
+ let last=null;new MutationObserver(()=>{wp.querySelectorAll('.wpn').forEach(b=>{const s=b.querySelector('small');if(s&&!b.title)b.title=s.textContent});
+  const a=wp.querySelector('.wpn[aria-pressed=true]');fades();if(!a||a===last)return;last=a;
+  const l=a.offsetLeft-wp.offsetLeft,r=l+a.offsetWidth;if(l<wp.scrollLeft+8||r>wp.scrollLeft+wp.clientWidth-8)wp.scrollLeft=l-(wp.clientWidth-a.offsetWidth)/2}).observe(wp,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+ // telemetry: accuracy meter and silhouette shading follow the numbers the trainer writes
+ const setT=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+ function viz(){const v=parseFloat($('acc').textContent);$('acc-bar').style.width=(isFinite(v)?Math.max(0,Math.min(100,v)):0)+'%';
+  const n={};let tot=0;for(const k of 'hblm'){n[k]=parseInt($('z-'+k).textContent)||0;tot+=n[k]}
+  for(const k of 'hblm'){const s=tot?n[k]/tot:0;setT($('zp-'+k),tot?Math.round(s*100)+'%':'');if(k!=='m')$('zs-'+k).style.fill=n[k]?'rgba(232,93,63,'+(.3+.7*s).toFixed(2)+')':''}}
+ const mo=new MutationObserver(viz);for(const id of ['acc','z-h','z-b','z-l','z-m'])mo.observe($(id),{childList:true,characterData:true,subtree:true});
+})();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -358,7 +504,7 @@ const G={
   p:build(10,()=>[.3,-11]),
   svg:`<rect x="62" y="14" width="80" height="13" rx="2" fill="${SM}"/><path fill="${SM}" d="M66 27H112L110 32H80L72 58H56L64 30Z"/>`},
  custom:{n:'Свой',mag:30,rpm:500,cone:.25,bloom:.045,bloomMax:.8,vel:375,dmg:45,fall:[50,200,.6],tone:1700,model:'lr',p:null,
-  svg:`<path fill="none" stroke="${SM}" stroke-width="3" stroke-dasharray="6 5" d="M30 56L44 40L60 44L76 28L96 30L112 14L134 18L150 6"/><circle cx="30" cy="56" r="5" fill="#ff4b2b"/>`}
+  svg:`<path fill="none" stroke="${SM}" stroke-width="3" stroke-dasharray="6 5" d="M30 56L44 40L60 44L76 28L96 30L112 14L134 18L150 6"/><circle cx="30" cy="56" r="5" fill="#E85D3F"/>`}
 };
 const WK=['ak','lr','mp5','m249','thompson','smg','sar','p2','custom'],DISTS=[10,25,50,75,100,150,200];
 
@@ -1420,7 +1566,7 @@ function drawHint(){hc.hidden=!S.hint;if(!S.hint)return;
  hx.fillStyle='#fff';hx.font='600 13px Barlow,sans-serif';hx.fillText('путь мыши',10,19);
  hx.fillStyle='rgba(255,255,255,.6)';hx.font='12px Barlow,sans-serif';hx.fillText(((d-c)*DEG*md.rec).toFixed(1)+'° вниз',10,bh-8);
  hx.strokeStyle='rgba(255,255,255,.75)';hx.lineWidth=1.5;hx.beginPath();p.forEach((q,i)=>i?hx.lineTo(tx(q[0]),ty(q[1])):hx.moveTo(tx(q[0]),ty(q[1])));hx.stroke();
- const i=Math.min(p.length-1,trig?burstIdx:0);hx.beginPath();hx.arc(tx(p[i][0]),ty(p[i][1]),4,0,7);hx.fillStyle='#ff4b2b';hx.fill()}
+ const i=Math.min(p.length-1,trig?burstIdx:0);hx.beginPath();hx.arc(tx(p[i][0]),ty(p[i][1]),4,0,7);hx.fillStyle='#E85D3F';hx.fill()}
 
 /* ---------- spray wall ---------- */
 // angular-sized plywood board: one grid cell is 1°, grey dots show where an uncontrolled spray goes
@@ -1488,13 +1634,13 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMont
 function dayRec(){const k=dayKey();return S.days[k]||(S.days[k]={n:0,sh:0,hit:0,hd:0,ttk:0})}
 function renderProg(){const sv=$('pg');if(!sv)return;const ks=Object.keys(S.days||{}).sort().slice(-14),w=sv.clientWidth||600,h=220;sv.setAttribute('viewBox','0 0 '+w+' '+h);
  const acc=k=>{const d=S.days[k];return Math.round(d.hit/Math.max(1,d.sh)*100)};
- if(!ks.length){sv.innerHTML='<text x="16" y="34" fill="#9a958c" font-size="15">Пока нет данных: отстреляй несколько зажимов от 10 пуль.</text>';$('pg-sum').textContent=''}
+ if(!ks.length){sv.innerHTML='<text x="16" y="34" fill="#8B93A1" font-size="15">Пока нет данных: отстреляй несколько зажимов от 10 пуль.</text>';$('pg-sum').textContent=''}
  else{const L=44,Rr=12,T=22,Bt=30,pw=w-L-Rr,ph=h-T-Bt,slot=pw/ks.length,bw=Math.max(6,Math.min(46,slot-8)),Y=v=>T+ph*(1-v/100);let o='';
-  for(const g of [0,25,50,75,100])o+='<line x1="'+L+'" x2="'+(w-Rr)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#fff" stroke-opacity="'+(g?.06:.2)+'"/><text x="'+(L-8)+'" y="'+(Y(g)+4)+'" text-anchor="end" fill="#6e6a63" font-size="12">'+g+'%</text>';
+  for(const g of [0,25,50,75,100])o+='<line x1="'+L+'" x2="'+(w-Rr)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#fff" stroke-opacity="'+(g?.06:.2)+'"/><text x="'+(L-8)+'" y="'+(Y(g)+4)+'" text-anchor="end" fill="#4A5160" font-size="12">'+g+'%</text>';
   ks.forEach((k,i)=>{const d=S.days[k],a=acc(k),x=L+i*slot+(slot-bw)/2,y=Math.min(Y(a),Y(0)-4),lab=k.slice(8)+'.'+k.slice(5,7),r=Math.min(4,bw/2);
-   o+='<g class="pb"><rect x="'+(L+i*slot)+'" y="'+T+'" width="'+slot+'" height="'+ph+'" fill="transparent"/><path d="M'+x+' '+Y(0)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'H'+(x+bw-r)+'Q'+(x+bw)+' '+y+' '+(x+bw)+' '+(y+r)+'V'+Y(0)+'Z" fill="#ff4b2b"/><title>'+lab+': точность '+a+'%, в голову '+Math.round(d.hd/Math.max(1,d.sh)*100)+'%, зажимов '+d.n+(d.ttk?', лучший TTK '+d.ttk+' мс':'')+'</title></g>';
-   if(ks.length<=14&&(slot>34||i===ks.length-1))o+='<text x="'+(x+bw/2)+'" y="'+(h-10)+'" text-anchor="middle" fill="#9a958c" font-size="12">'+lab+'</text>';
-   if(i===ks.length-1)o+='<text x="'+(x+bw/2)+'" y="'+(y-7)+'" text-anchor="middle" fill="#ece8e1" font-size="13" font-weight="700">'+a+'%</text>'});
+   o+='<g class="pb"><rect x="'+(L+i*slot)+'" y="'+T+'" width="'+slot+'" height="'+ph+'" fill="transparent"/><path d="M'+x+' '+Y(0)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'H'+(x+bw-r)+'Q'+(x+bw)+' '+y+' '+(x+bw)+' '+(y+r)+'V'+Y(0)+'Z" fill="#E85D3F"/><title>'+lab+': точность '+a+'%, в голову '+Math.round(d.hd/Math.max(1,d.sh)*100)+'%, зажимов '+d.n+(d.ttk?', лучший TTK '+d.ttk+' мс':'')+'</title></g>';
+   if(ks.length<=14&&(slot>34||i===ks.length-1))o+='<text x="'+(x+bw/2)+'" y="'+(h-10)+'" text-anchor="middle" fill="#8B93A1" font-size="12">'+lab+'</text>';
+   if(i===ks.length-1)o+='<text x="'+(x+bw/2)+'" y="'+(y-7)+'" text-anchor="middle" fill="#E8EAEE" font-size="13" font-weight="700">'+a+'%</text>'});
   sv.innerHTML=o;const last=ks[ks.length-1],prev=ks[ks.length-2],today=last===dayKey();
   $('pg-sum').textContent=(today?'Сегодня':'Последняя тренировка')+': '+acc(last)+'% попаданий, зажимов: '+S.days[last].n+(prev?(acc(last)>=acc(prev)?', на '+(acc(last)-acc(prev))+' п. п. лучше':', на '+(acc(prev)-acc(last))+' п. п. хуже')+', чем в прошлый раз ('+acc(prev)+'%).':'.')}
  const rows=[];for(const dk of ['f8','strafe','react','sw'])for(const wk of WK){const v=S.best['d:'+dk+':'+wk];if(v!=null)rows.push('<div><span>'+esc(DRILL[dk].n)+' · '+esc(G[wk].n)+'</span><b>'+esc(v)+esc(DRILL[dk].unit)+'</b></div>')}
@@ -1639,11 +1785,11 @@ function drawChart(s){
  const pad=30,sc=Math.min((w-2*pad-60)/Math.max(.8,b-a),(h-2*pad)/Math.max(.8,d-c)),offx=(w-60-(b-a)*sc)/2,X=v=>offx+(v-a)*sc,Y=v=>pad+(v-c)*sc;
  const line=arr=>arr.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
  let o='';
- for(let g=Math.ceil(c);g<=d;g++)o+='<line x1="0" x2="'+w+'" y1="'+Y(g).toFixed(1)+'" y2="'+Y(g).toFixed(1)+'" stroke="#ffffff" stroke-opacity=".06"/><text x="6" y="'+(Y(g)-4).toFixed(1)+'" fill="#6e6a63" font-size="12">'+g+'°</text>';
- o+='<polyline points="'+line(ideal)+'" fill="none" stroke="#9a958c" stroke-width="2" stroke-dasharray="6 5"/>';
- const li=ideal[ideal.length-1];o+='<text x="'+(X(li[0])+8)+'" y="'+(Y(li[1])+5)+'" fill="#9a958c" font-size="14" font-weight="600">нужно</text>';
- if(me.length){o+='<polyline points="'+line(me)+'" fill="none" stroke="#ff4b2b" stroke-width="2.5"/>'+me.map((q,i)=>'<circle cx="'+X(q[0]).toFixed(1)+'" cy="'+Y(q[1]).toFixed(1)+'" r="2.4" fill="'+(s.shots[i].z==='m'?'#6e6a63':'#ff4b2b')+'"/>').join('');const lm=me[me.length-1];o+='<text x="'+(X(lm[0])+8)+'" y="'+(Y(lm[1])-6)+'" fill="#ff4b2b" font-size="14" font-weight="700">ты</text>'}
- o+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="4" fill="#ece8e1"/>';sv.innerHTML=o;
+ for(let g=Math.ceil(c);g<=d;g++)o+='<line x1="0" x2="'+w+'" y1="'+Y(g).toFixed(1)+'" y2="'+Y(g).toFixed(1)+'" stroke="#ffffff" stroke-opacity=".06"/><text x="6" y="'+(Y(g)-4).toFixed(1)+'" fill="#4A5160" font-size="12">'+g+'°</text>';
+ o+='<polyline points="'+line(ideal)+'" fill="none" stroke="#8B93A1" stroke-width="2" stroke-dasharray="6 5"/>';
+ const li=ideal[ideal.length-1];o+='<text x="'+(X(li[0])+8)+'" y="'+(Y(li[1])+5)+'" fill="#8B93A1" font-size="14" font-weight="600">нужно</text>';
+ if(me.length){o+='<polyline points="'+line(me)+'" fill="none" stroke="#E85D3F" stroke-width="2.5"/>'+me.map((q,i)=>'<circle cx="'+X(q[0]).toFixed(1)+'" cy="'+Y(q[1]).toFixed(1)+'" r="2.4" fill="'+(s.shots[i].z==='m'?'#4A5160':'#E85D3F')+'"/>').join('');const lm=me[me.length-1];o+='<text x="'+(X(lm[0])+8)+'" y="'+(Y(lm[1])-6)+'" fill="#E85D3F" font-size="14" font-weight="700">ты</text>'}
+ o+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="4" fill="#E8EAEE"/>';sv.innerHTML=o;
 }
 const roc=new ResizeObserver(()=>drawChart());roc.observe($('ch'));
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -1654,7 +1800,7 @@ function edDraw(){let s='';
  for(let y=0;y>=-200;y-=20)s+='<line x1="-110" x2="110" y1="'+y+'" y2="'+y+'" stroke="currentColor" stroke-opacity=".1"/>';
  for(let x=-100;x<=100;x+=20)s+='<line y1="-200" y2="20" x1="'+x+'" x2="'+x+'" stroke="currentColor" stroke-opacity="'+(x?'.1':'.28')+'"/>';
  const a=[[0,0]].concat(S.custom||[]);s+='<polyline points="'+a.map(q=>q.join(',')).join(' ')+'" fill="none" stroke="currentColor" stroke-width="1.5"/>';
- s+=a.map((q,i)=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(i?3:4.5)+'" fill="'+(i?'currentColor':'#ff4b2b')+'"/>').join('');ed.innerHTML=s}
+ s+=a.map((q,i)=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(i?3:4.5)+'" fill="'+(i?'currentColor':'#E85D3F')+'"/>').join('');ed.innerHTML=s}
 function edStatus(){const n=(S.custom||[]).length;$('e-st').textContent=n<2?'Поставь хотя бы 2 точки.':'Точек: '+n+'. '+(S.w==='custom'?'Сейчас тренируешь свой паттерн.':'Нажми «Тренировать свой», чтобы стрелять с ним.')}
 function edChanged(){save();edDraw();edStatus();if(S.w==='custom')drawChart(null)}
 ed.addEventListener('pointerdown',e=>{const m=ed.getScreenCTM();if(!m||S.custom.length>=29)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());S.custom.push([Math.round(clamp(pt.x,-108,108)),Math.round(clamp(pt.y,-198,18))]);edChanged()});
