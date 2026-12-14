@@ -183,6 +183,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 </div>
 <div class="opts">
 <div class="seg"><span>Прицел</span><div id="o-holo"><button type="button" data-v="1">Голо</button><button type="button" data-v="0">Мушка</button></div></div>
+<div class="seg"><span>Марка голо</span><div id="o-ret"><button type="button" data-v="cyan">Голубая</button><button type="button" data-v="red">Красная</button><button type="button" data-v="green">Зелёная</button></div></div>
 <div class="seg"><span>Лазер</span><div id="o-laser"><button type="button" data-v="1">Есть</button><button type="button" data-v="0">Нет</button></div></div>
 <div class="seg"><span>Дуло</span><div id="o-muz"><button type="button" data-v="none">Нет</button><button type="button" data-v="brake">Тормоз</button><button type="button" data-v="sil">Глушитель</button></div></div>
 <div class="seg"><span>Патроны</span><div id="o-inf"><button type="button" data-v="0">Обычные</button><button type="button" data-v="1">Бесконечные</button></div></div>
@@ -220,6 +221,7 @@ footer{padding-block:24px 36px;color:var(--mut);font-size:14px;border-top:1px so
 <h2>Настройки</h2>
 <label for="sens"><span>Чувствительность <output id="o-sens"></output></span><input id="sens" type="range" min="0.1" max="3" step="0.05"></label>
 <label for="str"><span>Сила отдачи <output id="o-str"></output></span><input id="str" type="range" min="0.3" max="1.8" step="0.05"></label>
+<label for="kick"><span>Тряска при выстреле <output id="o-kick"></output></span><input id="kick" type="range" min="0" max="2" step="0.05"></label>
 <label for="fov"><span>Поле зрения <output id="o-fov"></output></span><input id="fov" type="range" min="55" max="90" step="1"></label>
 <label for="vol"><span>Громкость <output id="o-vol"></output></span><input id="vol" type="range" min="0" max="1" step="0.05"></label>
 <div class="seg gfx"><span>Графика</span><div id="o-gfx"><button type="button" data-v="auto">Авто</button><button type="button" data-v="high">Высокая</button><button type="button" data-v="med">Средняя</button><button type="button" data-v="low">Низкая</button></div></div>
@@ -280,6 +282,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {Pass} from 'three/addons/postprocessing/Pass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 
 const $=id=>document.getElementById(id);
 const D2R=Math.PI/180,DEG=0.055,KEY='recoil-trainer-v3';
@@ -309,7 +312,7 @@ const G={
 };
 const WK=['ak','lr','mp5','m249','custom'],DISTS=[10,25,50,75,100,150,200];
 
-let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,armor:true,inf:false,gfx:'auto',custom:[],hist:[],best:{}};
+let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,armor:true,inf:false,gfx:'auto',ret:'cyan',kick:1,custom:[],hist:[],best:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.data&&hot.data.w)Object.assign(S,hot.data);
@@ -335,7 +338,7 @@ const ANISO=renderer.capabilities.getMaxAnisotropy();
 const scene=new THREE.Scene(),vmScene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(72,1,.05,3000);cam.rotation.order='YXZ';
 const vmCam=new THREE.PerspectiveCamera(58,1,.01,25);
-scene.fog=new THREE.FogExp2(0xa9b3b8,.0011);
+scene.fog=new THREE.FogExp2(0xa9b3b8,.0007);
 
 /* ---------- procedural noise & PBR texture generator ---------- */
 function rng(seed){let s=seed>>>0||1;return()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)}
@@ -532,7 +535,10 @@ T.hole=ctex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,30);r.addCo
 T.soft=ctex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});T.soft.colorSpace=THREE.NoColorSpace;
 T.smoke=ctex(128,128,(g)=>{for(let i=0;i<40;i++){const x=rnd(30,98),y=rnd(30,98),rr=rnd(10,34);const r=g.createRadialGradient(x,y,0,x,y,rr);r.addColorStop(0,'rgba(255,255,255,.22)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}});T.smoke.colorSpace=THREE.NoColorSpace;
 T.flash=ctex(128,128,(g)=>{g.translate(64,64);for(let i=0;i<7;i++){g.rotate(Math.PI*2/7+rnd(-.2,.2));const gr=g.createLinearGradient(0,0,60,0);gr.addColorStop(0,'rgba(255,240,200,1)');gr.addColorStop(1,'rgba(255,140,40,0)');g.fillStyle=gr;g.beginPath();g.moveTo(0,-7);g.lineTo(rnd(42,62),0);g.lineTo(0,7);g.fill()}const r=g.createRadialGradient(0,0,0,0,0,34);r.addColorStop(0,'rgba(255,250,230,1)');r.addColorStop(.5,'rgba(255,180,80,.6)');r.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=r;g.fillRect(-64,-64,128,128)});
+const RETC={cyan:['#46e3ff','rgba(30,190,255,.95)'],red:['#ff3a2a','rgba(255,40,20,.95)'],green:['#62ff4c','rgba(60,255,40,.95)']};
+function drawRet(){const g=T.reticle.image.getContext('2d'),[c,sh]=RETC[S.ret]||RETC.cyan;g.clearRect(0,0,256,256);g.shadowColor=sh;g.shadowBlur=6;g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.arc(128,128,76,0,7);g.stroke();g.fillStyle=c;g.beginPath();g.arc(128,128,5.5,0,7);g.fill();T.reticle.needsUpdate=true}
 T.reticle=ctex(256,256,(g)=>{g.shadowColor='rgba(255,40,20,.9)';g.shadowBlur=8;g.strokeStyle='#ff3426';g.lineWidth=6;g.beginPath();g.arc(128,128,92,0,7);g.stroke();g.fillStyle='#ff3426';g.beginPath();g.arc(128,128,7,0,7);g.fill()});
+drawRet();
 T.glint=ctex(128,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.4,'rgba(255,255,255,0)');gr.addColorStop(.45,'rgba(255,240,220,.5)');gr.addColorStop(.5,'rgba(255,255,255,.06)');gr.addColorStop(.6,'rgba(255,230,210,.2)');gr.addColorStop(.64,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
 function signTex(txt){return ctex(256,128,(g,w,h)=>{g.fillStyle='#e6dfcc';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(${120+Math.random()*60|0},${100+Math.random()*50|0},70,${Math.random()*.3})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.strokeStyle='#2a2520';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#1d1a16';g.font='700 70px "Chakra Petch",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+4)})}
 
@@ -937,20 +943,29 @@ function gun(model){
  if(S.laser){P_(B(.022,.024,.055,.2),MT.poly,.042,-.004,o.hand,g);P_(CZ(.006,.006,.006),MT.lens,.042,-.004,o.hand-.03,g)}
  o.glass=null;
  if(S.holo){
-  const h=new THREE.Group();h.position.set(0,o.railY,o.railZ);g.add(h);const m=MT.holo;
-  P_(B(.04,.012,.075,.2),m,0,.006,0,h);P_(CX(.0055,.012),MT.bare,-.026,.006,.01,h);P_(B(.004,.014,.022,.3),m,-.031,.006,.01,h);
-  P_(B(.078,.014,.078,.2),m,0,.019,0,h);
-  P_(B(.009,.056,.078,.25),m,-.0345,.054,0,h);P_(B(.009,.056,.078,.25),m,.0345,.054,0,h);
-  P_(B(.082,.013,.084,.3),m,0,.0885,0,h);
-  P_(CX(.009,.016),m,.046,.036,.01,h);P_(CX(.0095,.003),MT.bare,.055,.036,.01,h);
-  P_(B(.008,.006,.008,.3),MT.poly,-.012,.017,.042,h);P_(B(.008,.006,.008,.3),MT.poly,.004,.017,.042,h);
-  P_(B(.003,.054,.003),MT.bare,-.0298,.054,-.039,h);P_(B(.003,.054,.003),MT.bare,.0298,.054,-.039,h);
+  const h=new THREE.Group();h.position.set(0,o.railY,o.railZ);g.add(h);
+  const m=MT.holoBox||(MT.holoBox=(()=>{const q=MT.holo.clone();q.color=new THREE.Color(.42,.37,.33);q.roughness=.85;q.metalness=.35;q.envMapIntensity=.3;return q})());
+  const brass=MT.brass||(MT.brass=new THREE.MeshStandardMaterial({color:0x6e5d38,metalness:.5,roughness:.7}));
+  const rr=(p,w,hh,r)=>{const x=-w/2,y=-hh/2;p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.quadraticCurveTo(x+w,y,x+w,y+r);p.lineTo(x+w,y+hh-r);p.quadraticCurveTo(x+w,y+hh,x+w-r,y+hh);p.lineTo(x+r,y+hh);p.quadraticCurveTo(x,y+hh,x,y+hh-r);p.lineTo(x,y+r);p.quadraticCurveTo(x,y,x+r,y);return p};
+  const fsh=rr(new THREE.Shape(),.072,.046,.008);fsh.holes.push(rr(new THREE.Path(),.062,.035,.005));
+  const fg=new THREE.ExtrudeGeometry(fsh,{depth:.036,bevelEnabled:true,bevelThickness:.0015,bevelSize:.0012,bevelSegments:2,curveSegments:8});
+  fg.translate(0,0,-.018);{const uv=fg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8)}
+  P_(fg,m,0,.075,.012,h);                                         // window frame
+  P_(B(.072,.042,.07,.06),m,0,.031,-.005,h);                       // housing under the window
+  P_(B(.052,.01,.06,.2),MT.bare,0,.005,-.005,h);                  // rail clamp
+  P_(B(.006,.014,.026,.3),m,.031,.008,-.005,h);P_(CX(.006,.008),MT.bare,.037,.008,-.005,h);
+  const zr=.0305;                                                 // rear face details
+  for(const x of [-.017,.017])P_(B(.017,.009,.003,.25),brass,x,.037,zr,h);
+  P_(CZ(.0055,.0055,.004),brass,0,.044,zr,h);P_(CZ(.0032,.0032,.005),MT.bare,0,.044,zr,h);
+  for(const x of [-.022,.022]){P_(CZ(.0068,.0068,.003),MT.bare,x,.018,zr,h);P_(B(.0095,.0013,.0012,.2),m,x,.018,zr+.002,h,0,0,Math.PI/4);P_(B(.0095,.0013,.0012,.2),m,x,.018,zr+.002,h,0,0,-Math.PI/4)}
+  for(const x of [-.027,.027])P_(CZ(.0028,.0028,.003),MT.bare,x*1.04,.045,zr,h);
+  P_(B(.05,.004,.004,.3),MT.bare,0,.0005,.024,h);                 // clamp bar
   const gm=new THREE.MeshPhysicalMaterial({color:0x9fe0cf,roughness:.03,metalness:0,transparent:true,opacity:.07,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:2.5,depthWrite:false,
    stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});
   gm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','float fres=pow(1.0-abs(dot(normalize(vViewPosition),normal)),3.0);diffuseColor.a=mix(diffuseColor.a,.55,fres);\n#include <opaque_fragment>')};
-  o.glass=P_(new THREE.PlaneGeometry(.06,.056),gm,0,.054,0,h);o.glass.renderOrder=5;o.glass.userData.fx=1;
-  const gl=P_(new THREE.PlaneGeometry(.06,.056),new THREE.MeshBasicMaterial({map:T.glint,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false}),0,.054,.001,h);gl.renderOrder=6;gl.userData.fx=1;
-  o.sight=[0,o.railY+.054,o.railZ];o.adsD=.235;
+  o.glass=P_(new THREE.PlaneGeometry(.06,.034),gm,0,.075,.012,h);o.glass.renderOrder=5;o.glass.userData.fx=1;
+  const gl=P_(new THREE.PlaneGeometry(.06,.034),new THREE.MeshBasicMaterial({map:T.glint,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false}),0,.075,.013,h);gl.renderOrder=6;gl.userData.fx=1;
+  o.sight=[0,o.railY+.075,o.railZ+.012];o.adsD=.2;
  }else{o.sight=[0,o.ironY,o.ironZ];o.adsD=o.ironD}
  const fg=new THREE.Group();fg.position.set(0,0,o.muz);g.add(fg);
  const fm=new THREE.MeshBasicMaterial({map:T.flash,color:new THREE.Color(5,3.4,1.8),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
@@ -987,6 +1002,14 @@ composer.addPass(new VMPass());
 const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.25,.4,.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},res:{value:new THREE.Vector2(1,1)},sat:{value:1.22},con:{value:1.08},sharp:{value:.35}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 res;uniform float sat,con,sharp;varying vec2 vUv;
+void main(){vec2 px=1./res;vec3 c=texture2D(tDiffuse,vUv).rgb;
+vec3 b=(texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb)*.25;
+c+=(c-b)*sharp;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c*=vec3(1.02,1.,.97);
+gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});
+composer.addPass(grade);
 const smaa=new SMAAPass(4,4);composer.addPass(smaa);
 
 /* ---------- graphics quality ---------- */
@@ -1096,7 +1119,7 @@ function sndDry(){if(!AC)return;const t=AC.currentTime; // hammer on empty chamb
 const view={yaw:0,pitch:0},mouse={x:0,y:0},player={x:0,v:0,crouch:false,ctrl:false,eye:1.72,bob:0},keys={};
 let locked=false,noLock=false,trig=false,ads=false,adsT=0,burstIdx=0,nextT=0,ammo=0,bloomV=0,lastShot=-1e9,reloadUntil=0,flashT=-1e9;
 const tg={x:0,y:0},tgBase={x:0,y:0},recA={x:0,y:0};
-const punch={p:0,y:0},shake={p:0,y:0,r:0},lag={x:0,y:0},vk={k:0,v:0},bot={x:0,v:0,dir:1,next:0,ph:0},sway={p:0,y:0};
+const vj={x:0,y:0,z:0},punch={p:0,y:0},shake={p:0,y:0,r:0},lag={x:0,y:0},vk={k:0,v:0},bot={x:0,v:0,dir:1,next:0,ph:0},sway={p:0,y:0};
 let sess=null,series=null;const tail={x:0,y:0};const proj=[];
 const newSeries=()=>({t0:0,dmg:0,frags:0,ttk:0});
 const mods=()=>{const cr=player.crouch||player.ctrl,mv=Math.abs(player.v)>.6,a=adsT>.5;
@@ -1127,9 +1150,10 @@ function fire(t){
  // past the end of the pattern (infinite ammo): hold the last point and let it wander sideways
  if(burstIdx>p.length-1){tail.x=clamp(tail.x+rnd(-1.8,1.8)-tail.x*.08,-7,7);tail.y=rnd(-.8,.8)}else{tail.x=0;tail.y=0}
  tg.x=tgBase.x+(p[k][0]+tail.x)*DEG*md.rec;tg.y=tgBase.y+(p[k][1]+tail.y)*DEG*md.rec;
- punch.p+=.45*md.rec;punch.y+=rnd(-.15,.15)*md.rec;
- shake.p+=rnd(-.08,.08);shake.y+=rnd(-.08,.08);shake.r+=rnd(-.4,.4)*D2R*(md.mv?2:1);
- vk.v+=md.a?1.6:2.4;
+ {const K=S.kick,P=.6+.6*K,J=1+2*K;
+ punch.p+=.45*md.rec*P;punch.y+=rnd(-.15,.15)*md.rec*P;
+ shake.p+=rnd(-.08,.08)*J;shake.y+=rnd(-.08,.08)*J;shake.r+=rnd(-.4,.4)*D2R*(md.mv?2:1)*(1+1.2*K);
+ vk.v+=(md.a?1.6:2.4)*P;vj.x+=rnd(.006,.012)*K;vj.y+=rnd(-.008,.008)*K;vj.z+=rnd(-.022,.022)*K}
  GUN.flash.visible=S.muz!=='sil';GUN.flash.rotation.z=rnd(0,6.28);GUN.flash.scale.setScalar(rnd(.8,1.2)*(S.muz==='brake'?1.4:1));flashT=t;
  vmFlash.intensity=S.muz==='sil'?.4:9;camFlash.intensity=S.muz==='sil'?1:40;
  const mWorld=cam.localToWorld(gunRoot.localToWorld(new THREE.Vector3(0,0,GUN.muz)));
@@ -1290,7 +1314,7 @@ function toggleFS(){
  host.requestFullscreen({navigationUI:'hide'}).then(()=>{clearTimeout(fb);if(!done){done=true;setFS('native');lockMouse()}},()=>{clearTimeout(fb);if(!done){done=true;css()}});
 }
 function fitView(){VW=host.clientWidth;VH=host.clientHeight;if(!VW||!VH)return;
- const L=curLevel();let pr=Math.min(devicePixelRatio,2)*L.scale;pr=Math.min(pr,Math.sqrt(L.pix/(VW*VH)));renderer.setPixelRatio(Math.max(.4,pr));renderer.setSize(VW,VH,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(VW,VH);cam.aspect=vmCam.aspect=VW/VH;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
+ const L=curLevel();let pr=Math.min(devicePixelRatio,2)*L.scale;pr=Math.min(pr,Math.sqrt(L.pix/(VW*VH)));renderer.setPixelRatio(Math.max(.4,pr));renderer.setSize(VW,VH,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(VW,VH);renderer.getDrawingBufferSize(grade.uniforms.res.value);cam.aspect=vmCam.aspect=VW/VH;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement===host){if(fsMode!=='native')setFS('native')}else if(fsMode==='native')setFS(null)});
 document.addEventListener('keydown',e=>{if(e.code==='Escape'&&fsMode==='css'&&!locked)setFS(null)});
 $('fsb').addEventListener('mousedown',e=>e.stopPropagation());
@@ -1302,7 +1326,7 @@ $('dist').innerHTML=DISTS.map(d=>'<button type="button" data-v="'+d+'">'+d+' м<
 function syncAll(){
  document.querySelectorAll('.wpn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.w));
  const set=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
- set('dist',S.dist);set('o-holo',S.holo?1:0);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);set('o-arm',S.armor?1:0);set('o-inf',S.inf?1:0);set('o-gfx',S.gfx);
+ set('dist',S.dist);set('o-holo',S.holo?1:0);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);set('o-arm',S.armor?1:0);set('o-inf',S.inf?1:0);set('o-gfx',S.gfx);set('o-ret',S.ret);
  const md=mods(),w=W_();
  $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+(S.holo?' · голо: разброс −20%, зум ×1.3':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, скорость пули −25%, урон −15%, без вспышки':'')+(S.armor?' · костюм цели: урон −30%':'')+(S.inf?' · бесконечные патроны: после конца паттерна прицел держится на последней точке и плавает по горизонтали':'');
 }
@@ -1310,6 +1334,7 @@ function changed(rebuild){sun.shadow.needsUpdate=true;save();if(rebuild)rebuildG
 function setW(k){if(!G[k])return;S.w=k;changed(true)}
 $('wpns').addEventListener('click',e=>{const b=e.target.closest('.wpn');if(b)setW(b.dataset.w)});
 $('dist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.dist=+b.dataset.v;changed(false)}});
+$('o-ret').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.ret=b.dataset.v;save();drawRet();syncAll()}});
 $('o-holo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.holo=b.dataset.v==='1';changed(true)}});
 $('o-laser').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.laser=b.dataset.v==='1';changed(true)}});
 $('o-muz').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.muz=b.dataset.v;changed(true)}});
@@ -1317,8 +1342,8 @@ $('o-gfx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('o-inf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.inf=b.dataset.v==='1';changed(false)}});
 $('o-arm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.armor=b.dataset.v==='1';changed(false)}});
 $('o-bot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.bot=b.dataset.v==='1';bot.x=0;bot.v=0;changed(false)}});
-const fmt={sens:v=>(+v).toFixed(2),str:v=>'×'+(+v).toFixed(2),fov:v=>v+'°',vol:v=>Math.round(v*100)+'%'};
-for(const k of ['sens','str','fov','vol']){const el=$(k);el.value=S[k];$('o-'+k).textContent=fmt[k](S[k]);el.addEventListener('input',()=>{S[k]=+el.value;$('o-'+k).textContent=fmt[k](el.value);save();if(k==='vol'&&master)master.gain.value=S.vol;if(k==='str')syncAll()})}
+const fmt={sens:v=>(+v).toFixed(2),str:v=>'×'+(+v).toFixed(2),fov:v=>v+'°',kick:v=>'×'+(+v).toFixed(2),vol:v=>Math.round(v*100)+'%'};
+for(const k of ['sens','str','kick','fov','vol']){const el=$(k);el.value=S[k];$('o-'+k).textContent=fmt[k](S[k]);el.addEventListener('input',()=>{S[k]=+el.value;$('o-'+k).textContent=fmt[k](el.value);save();if(k==='vol'&&master)master.gain.value=S.vol;if(k==='str')syncAll()})}
 $('hint').checked=S.hint;$('hint').addEventListener('change',()=>{S.hint=$('hint').checked;save()});
 
 /* ---------- chart, history, editor ---------- */
@@ -1400,12 +1425,12 @@ function frame(t){
  const g=GUN;
  hipPose.set(g.hip[0],g.hip[1],g.hip[2]);adsPose.set(-g.sight[0],-g.sight[1],-g.adsD-g.sight[2]);
  gunRoot.position.lerpVectors(hipPose,adsPose,ae);
- vk.v+=(-vk.k*220-vk.v*18)*dt;vk.k+=vk.v*dt;const kk=vk.k*(ae>.5?.6:1);
+ vk.v+=(-vk.k*220-vk.v*18)*dt;vk.k+=vk.v*dt;const kk=vk.k*(ae>.5?.9:1);const vjd=Math.exp(-dt*20);vj.x*=vjd;vj.y*=vjd;vj.z*=vjd;
  gunRoot.position.z+=kk*.035;gunRoot.position.y+=kk*.006;
  lag.x*=Math.exp(-dt*9);lag.y*=Math.exp(-dt*9);
  const bx=moving?Math.sin(player.bob)*.008*(1-ae*.7):0,by=moving?Math.abs(Math.cos(player.bob))*.006*(1-ae*.7):0;
  gunRoot.position.x+=bx+lag.x*.15*(1-ae*.6);gunRoot.position.y+=by-lag.y*.1*(1-ae*.6)+Math.sin(clock*1.4)*.0012*(1-ae);
- gunRoot.rotation.set(kk*.05+lag.y*.4,lag.x*.6+(1-ae)*.03,(1-ae)*.02+lag.x*.3);
+ gunRoot.position.x+=vj.y*.12;gunRoot.rotation.set(kk*.05+lag.y*.4+vj.x,lag.x*.6+(1-ae)*.03+vj.y,(1-ae)*.02+lag.x*.3+vj.z);
  gunRoot.updateMatrix();gunRoot.updateMatrixWorld(true);
  if(g.bolt){const bt=(t-flashT)/1000;g.bolt.position.z=(bt<.018?bt/.018:bt<.075?1-(bt-.018)/.057:0)*.048}
  if(t-flashT>32)g.flash.visible=false;
