@@ -219,6 +219,23 @@ h2{font:600 18px/1.2 Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px}
 #ed{width:100%;max-width:330px;height:auto;display:block;background:var(--seg);border-radius:12px;cursor:crosshair;touch-action:none;color:var(--ink)}
 footer{padding-block:22px 34px;color:var(--dim);font-size:13px}
 
+/* ---------- modes ---------- */
+body:not(.m-track) [data-m=track],body.m-track [data-m=rust]{display:none!important}
+.mode{flex:none}
+.mode button{min-height:30px;padding:0 12px;font-size:13px}
+body.st-on{overflow:hidden}
+.start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;overflow:auto;background:rgba(11,13,17,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.st-box{width:min(780px,100%)}
+.st-box h2{font:700 24px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:0 0 4px;text-align:center}
+.st-box>p{margin:0 0 18px;text-align:center;color:var(--mut);font-size:14px}
+.st-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.st-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 12px 16px;border:0;border-radius:var(--r);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,box-shadow .2s,transform .2s var(--ease)}
+.st-card:hover,.st-card:focus-visible{background:var(--card2);box-shadow:inset 0 0 0 1px var(--acc);transform:translateY(-2px);outline:none}
+.st-card svg{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:8px}
+.st-card b{font-size:18px;font-weight:700;padding:0 4px}
+.st-card span{font-size:13.5px;color:var(--mut);padding:0 4px}
+.st-card.last::after{content:"в прошлый раз";position:absolute;top:20px;right:20px;font-size:11.5px;font-weight:600;color:var(--acc2);background:rgba(11,13,17,.8);padding:3px 8px;border-radius:8px}
+@media(max-width:640px){.st-cards{grid-template-columns:minmax(0,1fr)}.mode button{padding:0 9px}}
 @media(max-width:1360px){.qb span{display:none}.qb{padding:0 13px}}
 @media(max-width:1180px){header .wrap{grid-template-columns:minmax(0,1fr)}.keys{justify-content:flex-start}.range{height:clamp(400px,calc(100vh - 272px),1000px);height:clamp(400px,calc(100svh - 272px),1000px)}}
 @media(max-width:1060px){
@@ -239,18 +256,29 @@ footer{padding-block:22px 34px;color:var(--dim);font-size:13px}
 @media(prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
-<body>
+<body class="st-on">
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="st-h">
+<div class="st-box">
+<h2 id="st-h">Выбери режим</h2>
+<p>Сменить можно в шапке в любой момент.</p>
+<div class="st-cards">
+<button type="button" class="st-card" data-v="rust"><svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#0E1117"/><path d="M0 118H320" stroke="#2A303B"/><g fill="none" stroke-linecap="round"><path d="M160 112L158 98L162 84L155 70L166 58L150 48L168 38L156 30" stroke="#5D6573" stroke-width="2" stroke-dasharray="5 5"/><path d="M160 112L162 100L158 88L164 77L155 66L165 57" stroke="#E85D3F" stroke-width="2.5"/></g><g fill="#E85D3F"><circle cx="160" cy="112" r="4"/><circle cx="162" cy="100" r="3"/><circle cx="158" cy="88" r="3"/><circle cx="164" cy="77" r="3"/><circle cx="155" cy="66" r="3"/><circle cx="165" cy="57" r="3"/></g><g stroke="#E8EAEE" stroke-width="2"><path d="M160 122v10M160 92v-4M144 112h-8M184 112h-8" opacity=".5"/></g><g fill="#2A303B"><rect x="232" y="46" width="22" height="58" rx="9"/><circle cx="243" cy="34" r="10"/><rect x="66" y="74" width="40" height="30" rx="4"/></g></svg><b>Контроль отдачи</b><span>Полигон в стиле Rust: манекен, стена для спрея, упражнения.</span></button>
+<button type="button" class="st-card" data-v="track"><svg viewBox="0 0 320 150" aria-hidden="true"><defs><radialGradient id="stg" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#FFB49E"/><stop offset=".45" stop-color="#E85D3F"/><stop offset="1" stop-color="#7A2A18"/></radialGradient></defs><rect width="320" height="150" fill="#14171c"/><g stroke="#2d323a"><path d="M0 30H320M0 60H320M0 90H320M0 120H320M40 0V150M80 0V150M120 0V150M160 0V150M200 0V150M240 0V150M280 0V150"/></g><path d="M40 98C90 60 130 112 176 76S260 50 286 70" fill="none" stroke="#5D6573" stroke-width="2" stroke-dasharray="5 6"/><circle cx="176" cy="76" r="17" fill="url(#stg)"/><g stroke="#E8EAEE" stroke-width="2" stroke-linecap="round"><path d="M176 50v8M176 94v8M150 76h8M194 76h8"/></g></svg><b>Трекинг по шару</b><span>Арена с сеткой: веди прицел за шаром. Отдача ствола работает.</span></button>
+</div>
+</div>
+</div>
 <nav class="band"><div class="wrap">
 <a class="logo" href="#range"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="4" width="22" height="18" rx="5" fill="none" stroke="#E8EAEE" stroke-width="2"/><circle cx="13" cy="13" r="5" fill="none" stroke="#E85D3F" stroke-width="1.6"/><circle cx="13" cy="13" r="1.3" fill="#E85D3F"/></svg>Тренажёр отдачи</a>
+<div class="sc mode" id="mode" role="group" aria-label="Режим"><button type="button" data-v="rust" aria-pressed="true">Отдача</button><button type="button" data-v="track" aria-pressed="false">Трекинг</button></div>
 <div class="links"><a href="#range">Стрельбище</a><a href="#analysis">Разбор</a><a href="#progress">Прогресс</a><a href="#editor">Свой паттерн</a></div>
 </div></nav>
 
 <header class="band"><div class="wrap">
 <div>
-<h1>Стрельбище</h1>
-<p>Тренировка контроля отдачи.</p>
+<h1><span data-m="rust">Стрельбище</span><span data-m="track">Арена</span></h1>
+<p><span data-m="rust">Тренировка контроля отдачи.</span><span data-m="track">Трекинг по шару с отдачей ствола.</span></p>
 </div>
-<div class="keys"><span><kbd>ЛКМ</kbd>огонь</span><span><kbd>ПКМ</kbd>прицел</span><span><kbd>A D</kbd>стрейф</span><span><kbd>C</kbd>присед</span><span><kbd>R</kbd>перезарядка</span><span><kbd>1–9</kbd>оружие</span><span><kbd>F</kbd>экран</span><span><kbd>Esc</kbd>мышь</span></div>
+<div class="keys"><span><kbd>ЛКМ</kbd>огонь</span><span><kbd>ПКМ</kbd>прицел</span><span><kbd>A D</kbd>стрейф</span><span><kbd>C</kbd>присед</span><span data-m="rust"><kbd>R</kbd>перезарядка</span><span data-m="track"><kbd>R</kbd>заново</span><span><kbd>1–9</kbd>оружие</span><span><kbd>F</kbd>экран</span><span><kbd>Esc</kbd>мышь</span></div>
 </div></header>
 
 <div class="band" id="range"><div class="wrap main">
@@ -267,38 +295,38 @@ footer{padding-block:22px 34px;color:var(--dim);font-size:13px}
 <div class="hud chips" id="chips"><span id="c-st">Стоя</span><span id="c-mv">Стоит</span><span id="c-ads">От бедра</span><span class="bloom">Разброс <i><b id="c-bl"></b></i></span><span class="fsonly" id="c-acc">Точность —</span><span id="c-fps">FPS —</span></div>
 <div class="hud ammo"><b id="am">30</b><span id="wn">AK-47</span></div>
 <div class="dmgs" id="dmgs"></div>
-<div class="hud tgt"><div>Урон за серию</div><div class="dm" id="t-dmg">0</div><div class="hp"><b id="t-bar"></b></div><div>Фрагов: <span id="t-k">0</span> · <span id="t-ttk">TTK —</span></div></div>
+<div class="hud tgt" data-m="rust"><div>Урон за серию</div><div class="dm" id="t-dmg">0</div><div class="hp"><b id="t-bar"></b></div><div>Фрагов: <span id="t-k">0</span> · <span id="t-ttk">TTK —</span></div></div>
 <div class="ov" id="ov">Кликни по полю, чтобы захватить мышь</div>
 <div class="load" id="load">Загружаю 3D-движок…</div>
 </section>
 
 <div class="qbar" role="toolbar" aria-label="Быстрый выбор">
 <div class="wstrip" id="wstrip"><div class="wpns" id="wpns" role="group" aria-label="Оружие"></div></div>
-<div class="qsep"></div>
-<div class="sc" id="dist" role="group" aria-label="Дистанция" title="Дистанция до цели"></div>
+<div class="qsep" data-m="rust"></div>
+<div class="sc" id="dist" data-m="rust" role="group" aria-label="Дистанция" title="Дистанция до цели"></div>
 <button type="button" class="qb" data-open="poly" aria-haspopup="dialog"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2.2"/><path d="M9 .8v3M9 14.2v3M.8 9h3M14.2 9h3"/></svg><span>Полигон</span></button>
 <button type="button" class="qb" data-open="set" aria-haspopup="dialog" aria-label="Параметры"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h8M14 4.5h2M2 13.5h2M8 13.5h8"/><circle cx="12" cy="4.5" r="2"/><circle cx="6" cy="13.5" r="2"/></svg><span>Параметры</span></button>
 </div>
 </div>
 
 <aside class="bento" aria-label="Телеметрия">
-<section class="tile w2">
+<section data-m="rust" class="tile w2">
 <div class="lab" id="lw">Последний зажим</div>
 <div class="big" id="acc">—</div>
 <div class="sub" id="sub">пуль в цель</div>
 <div class="meter"><i id="acc-bar"></i></div>
 </section>
-<section class="tile">
+<section data-m="rust" class="tile">
 <div class="lab">Лучший TTK</div>
 <span class="num" id="s-ttk">—</span>
 <span class="hint">до 100 урона</span>
 </section>
-<section class="tile">
+<section data-m="rust" class="tile">
 <div class="lab">Урон за серию</div>
 <span class="num" id="s-dmg">—</span>
 <span class="hint">последний зажим</span>
 </section>
-<section class="tile w2">
+<section data-m="rust" class="tile w2">
 <div class="lab">Попадания</div>
 <div class="zones">
 <svg viewBox="0 0 60 110" aria-hidden="true"><circle class="pt" id="zs-h" cx="30" cy="11" r="9"/><rect class="pt" id="zs-b" x="18" y="23" width="24" height="38" rx="7"/><g class="pt" id="zs-l"><rect x="6" y="25" width="9" height="34" rx="4.5"/><rect x="45" y="25" width="9" height="34" rx="4.5"/><rect x="18.5" y="63" width="10.5" height="44" rx="5"/><rect x="31" y="63" width="10.5" height="44" rx="5"/></g></svg>
@@ -310,7 +338,7 @@ footer{padding-block:22px 34px;color:var(--dim);font-size:13px}
 </div>
 </div>
 </section>
-<section class="tile w2">
+<section data-m="rust" class="tile w2">
 <div class="lab">Серия</div>
 <dl>
 <dt>Фраги</dt><dd id="s-k">—</dd>
@@ -319,7 +347,29 @@ footer{padding-block:22px 34px;color:var(--dim);font-size:13px}
 <dt>Рекорд TTK</dt><dd id="s-bs">—</dd>
 </dl>
 </section>
-<section class="tile w2"><p class="tip" id="tip">Отстреляй очередь — здесь будет разбор.</p></section>
+<section data-m="rust" class="tile w2"><p class="tip" id="tip">Отстреляй очередь — здесь будет разбор.</p></section>
+<section data-m="track" class="tile w2">
+<div class="lab" id="tr-lw">Трекинг</div>
+<div class="big" id="tr-on">—</div>
+<div class="sub" id="tr-sub">времени на шаре</div>
+<div class="meter"><i id="tr-bar"></i></div>
+</section>
+<section data-m="track" class="tile">
+<div class="lab">Урон</div>
+<span class="num" id="tr-sc">—</span>
+<span class="hint">за раунд</span>
+</section>
+<section data-m="track" class="tile">
+<div class="lab">Попадания</div>
+<span class="num" id="tr-hit">—</span>
+<span class="hint" id="tr-hn">пуль в шар</span>
+</section>
+<section data-m="track" class="tile w2">
+<div class="lab" id="tr-rl">Рекорды урона</div>
+<dl id="tr-rec"></dl>
+<span class="hint">30 с / 60 с</span>
+</section>
+<section data-m="track" class="tile w2"><p class="tip" id="tr-tip">Зажми ЛКМ и веди прицел за шаром.</p></section>
 </aside>
 </div></div>
 
@@ -338,12 +388,17 @@ footer{padding-block:22px 34px;color:var(--dim);font-size:13px}
 <div class="fld"><span>Лазер</span><div class="sc" id="o-laser"><button type="button" data-v="1">Есть</button><button type="button" data-v="0">Нет</button></div></div>
 <p class="att" id="att"></p>
 </div>
-<div class="grp"><h3>Цель</h3>
+<div class="grp" data-m="track"><h3>Трекинг</h3>
+<div class="fld"><span>Движение</span><div class="sc" id="o-tm"><button type="button" data-v="smooth">Плавный</button><button type="button" data-v="reactive">Резкий AD</button><button type="button" data-v="sphere">Объёмный</button><button type="button" data-v="speed">Ускорение</button></div></div>
+<div class="fld"><span>Раунд</span><div class="sc" id="o-tlen"><button type="button" data-v="30">30 с</button><button type="button" data-v="60">60 с</button><button type="button" data-v="0">Без лимита</button></div></div>
+<div class="fld"><span>Патроны</span><div class="sc" id="o-tinf"><button type="button" data-v="0">Обычные</button><button type="button" data-v="1">Бесконечные</button></div></div>
+</div>
+<div class="grp" data-m="rust"><h3>Цель</h3>
 <div class="fld"><span>Движение</span><div class="sc" id="o-bot"><button type="button" data-v="0">Стоит</button><button type="button" data-v="1">Стрейфит</button><button type="button" data-v="w">Стена</button></div></div>
 <div class="fld"><span>Защита</span><div class="sc" id="o-arm"><button type="button" data-v="0">Нет</button><button type="button" data-v="1">Костюм −30%</button></div></div>
 <div class="fld"><span>Патроны</span><div class="sc" id="o-inf"><button type="button" data-v="0">Обычные</button><button type="button" data-v="1">Бесконечные</button></div></div>
 </div>
-<div class="grp"><h3>Режим</h3>
+<div class="grp" data-m="rust"><h3>Режим</h3>
 <div class="fld"><span>Упражнение</span><div class="sc" id="o-drill"><button type="button" data-v="free">Свободно</button><button type="button" data-v="f8">Первые 8 в голову</button><button type="button" data-v="strafe">Стрейф</button><button type="button" data-v="react">Реакция</button><button type="button" data-v="sw">Перевод</button></div></div>
 <div class="fld"><span>Карта</span><div class="sc" id="o-map"><button type="button" data-v="summer">Лето</button><button type="button" data-v="winter">Зима</button></div></div>
 <div class="fld"><span>Время</span><div class="sc" id="o-tod"><button type="button" data-v="day">День</button><button type="button" data-v="eve">Вечер</button><button type="button" data-v="cloud">Пасмурно</button></div></div>
@@ -444,6 +499,13 @@ setTimeout(()=>{if(!window.__rt3){const l=document.getElementById('load');l.text
  let last=null;new MutationObserver(()=>{wp.querySelectorAll('.wpn').forEach(b=>{const s=b.querySelector('small');if(s&&!b.title)b.title=s.textContent});
   const a=wp.querySelector('.wpn[aria-pressed=true]');fades();if(!a||a===last)return;last=a;
   const l=a.offsetLeft-wp.offsetLeft,r=l+a.offsetWidth;if(l<wp.scrollLeft+8||r>wp.scrollLeft+wp.clientWidth-8)wp.scrollLeft=l-(wp.clientWidth-a.offsetWidth)/2}).observe(wp,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+ // mode: the start screen and the header switch announce the choice; the trainer may still be loading
+ const st=$('start');
+ try{const o=JSON.parse(localStorage.getItem('recoil-trainer-v3')||'null');st.querySelector('[data-v="'+(o&&o.mode==='track'?'track':'rust')+'"]').classList.add('last')}catch(e){}
+ function pick(v){if(v!=='rust'&&v!=='track')return;window.__mode=v;document.body.classList.toggle('m-track',v==='track');document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));window.dispatchEvent(new CustomEvent('rt-mode',{detail:v}))}
+ st.addEventListener('click',e=>{const b=e.target.closest('.st-card');if(!b)return;pick(b.dataset.v);st.hidden=true;document.body.classList.remove('st-on')});
+ $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.v)});
+ setTimeout(()=>{const c=st.querySelector('.st-card.last');if(c&&!st.hidden)c.focus({preventScroll:true})},60);
  // telemetry: accuracy meter and silhouette shading follow the numbers the trainer writes
  const setT=(el,v)=>{if(el.textContent!==v)el.textContent=v};
  function viz(){const v=parseFloat($('acc').textContent);$('acc-bar').style.width=(isFinite(v)?Math.max(0,Math.min(100,v)):0)+'%';
