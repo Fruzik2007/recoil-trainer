@@ -1156,7 +1156,7 @@ function gfxReset(){if(S.gfx==='auto'){gLevel=0;perf.slow=0;perf.warm=0;applyGfx
 /* ---------- audio ---------- */
 // Procedural gunfire: pink-noise powder blast with a fast falling filter, a saturated low punch,
 // a short bolt clank and a dark room tail. No tonal oscillators above ~200 Hz, so nothing rings.
-let AC=null,master,white,pink,dirtBus,silBus,revSend,crunch;
+let AC=null,master,white,pink,dirtBus,silBus,revSend,crunch,echoIn;
 function shaperCurve(drive){const n=1024,c=new Float32Array(n),k=Math.tanh(drive);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*drive)/k}return c}
 function audioInit(){
  if(AC){if(AC.state==='suspended')AC.resume();return}
@@ -1181,6 +1181,9 @@ function audioInit(){
  // suppressed bus: no distortion, everything above 900 Hz cut
  silBus=AC.createBiquadFilter();silBus.type='lowpass';silBus.frequency.value=900;silBus.Q.value=.5;const sg=AC.createGain();sg.gain.value=.9;silBus.connect(sg);sg.connect(master);
  const ss_=AC.createGain();ss_.gain.value=.25;sg.connect(ss_);ss_.connect(revSend);
+ // range echo: two dark slapbacks off the berms (110 ms and 280 ms)
+ echoIn=AC.createBiquadFilter();echoIn.type='lowpass';echoIn.frequency.value=1100;
+ for(const [d,g] of [[.11,.32],[.28,.17]]){const dl=AC.createDelay(1);dl.delayTime.value=d;const eg=AC.createGain();eg.gain.value=g;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=d>.2?600:850;echoIn.connect(dl);dl.connect(lp);lp.connect(eg);eg.connect(master)}
  // headshot crunch: hard clipper
  crunch=AC.createWaveShaper();crunch.curve=shaperCurve(9);crunch.oversample='4x';const cg=AC.createGain();cg.gain.value=.55;crunch.connect(cg);cg.connect(master);
 }
@@ -1190,16 +1193,28 @@ function filt(type,f0,f1,t,ramp,q){const f=AC.createBiquadFilter();f.type=type;f
 function genv(t,peak,att,dec){const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);return g}
 function tone(type,f0,f1,t,ramp,dur){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+ramp);o.start(t);o.stop(t+dur+.05);return o}
 // per-model character: punch sweep p0→p1 over pd, blast filter b0→b1 over bd, blast length bl
+// bf/bq/bb: mid "bark" resonance; cr: supersonic crack; ec: range echo; mech: action noise
 const SND={
- ak:  {p0:140,p1:35,pd:.05, pg:1.25,b0:2400,b1:160,bd:.08, bl:.24,bg:1.05,cl:3300,dr:3.4},
- lr:  {p0:165,p1:46,pd:.042,pg:1.0, b0:2700,b1:220,bd:.065,bl:.19,bg:.95, cl:3900,dr:2.6},
- mp5: {p0:185,p1:58,pd:.036,pg:.8,  b0:2900,b1:260,bd:.055,bl:.16,bg:.85, cl:4300,dr:2.2},
- thompson:{p0:150,p1:42,pd:.045,pg:1.05,b0:2500,b1:200,bd:.07,bl:.2,bg:1,cl:3600,dr:2.8},
- smg: {p0:190,p1:60,pd:.034,pg:.78, b0:3000,b1:270,bd:.052,bl:.15,bg:.82, cl:4400,dr:2.1},
- sar: {p0:145,p1:38,pd:.05, pg:1.15,b0:2450,b1:170,bd:.075,bl:.22,bg:1,   cl:3400,dr:3.1},
- p2:  {p0:205,p1:64,pd:.03, pg:.72, b0:3200,b1:290,bd:.048,bl:.13,bg:.78, cl:4600,dr:1.9},
- m249:{p0:130,p1:33,pd:.055,pg:1.35,b0:2300,b1:170,bd:.085,bl:.26,bg:1.1, cl:3100,dr:3.8},
+ ak:  {p0:140,p1:35,pd:.05, pg:1.3, b0:2400,b1:160,bd:.08, bl:.26,bg:1.05,dr:3.6,bf:620, bq:1.6,bb:.55,cr:.5, ec:.9, mech:'ak'},
+ lr:  {p0:168,p1:48,pd:.04, pg:.95, b0:2900,b1:240,bd:.06, bl:.19,bg:.95, dr:2.4,bf:1150,bq:2.2,bb:.45,cr:.65,ec:.7, mech:'lr'},
+ mp5: {p0:185,p1:60,pd:.034,pg:.78, b0:3000,b1:300,bd:.05, bl:.15,bg:.82, dr:2.1,bf:1450,bq:2.6,bb:.5, cr:0,  ec:.45,mech:'roller'},
+ thompson:{p0:120,p1:40,pd:.055,pg:1.15,b0:1900,b1:170,bd:.07,bl:.21,bg:1,dr:3, bf:430, bq:1.4,bb:.6, cr:0,  ec:.6, mech:'open'},
+ smg: {p0:195,p1:62,pd:.032,pg:.72, b0:3100,b1:300,bd:.05, bl:.14,bg:.8,  dr:2,  bf:1650,bq:2.4,bb:.45,cr:0,  ec:.4, mech:'smg'},
+ sar: {p0:142,p1:36,pd:.055,pg:1.2, b0:2500,b1:170,bd:.08, bl:.27,bg:1.05,dr:3.2,bf:720, bq:1.7,bb:.5, cr:.6, ec:1,  mech:'sar'},
+ p2:  {p0:210,p1:70,pd:.028,pg:.7,  b0:3400,b1:320,bd:.045,bl:.12,bg:.8,  dr:1.8,bf:1900,bq:2.8,bb:.55,cr:0,  ec:.5, mech:'slide'},
+ m249:{p0:125,p1:32,pd:.06, pg:1.4, b0:2300,b1:160,bd:.09, bl:.28,bg:1.12,dr:3.9,bf:540, bq:1.5,bb:.55,cr:.55,ec:1,  mech:'belt'},
 };
+// one metallic impact: band-passed white noise, highpassed so it stays a click, not a tone
+function clank(t,f,g,d,dst=master){chain(nsrc(white,t,d+.01),filt('bandpass',f,0,t,0,2.4),filt('highpass',900,0,t,0,.7),genv(t,g,.0008,d),dst)}
+const MECH={
+ ak:t=>{clank(t+.012,1700,.17,.032);clank(t+.05,1250,.13,.036)},
+ lr:t=>{clank(t+.01,3300,.08,.018);clank(t+.038,2600,.07,.02)},
+ roller:t=>{clank(t+.007,2900,.15,.014);clank(t+.03,3600,.05,.01)},
+ open:t=>{clank(t-.004,1050,.16,.04);clank(t+.03,1600,.07,.025)},
+ smg:t=>{clank(t-.003,1800,.12,.022);clank(t+.025,2500,.05,.012)},
+ sar:t=>{clank(t+.012,2100,.13,.03);clank(t+.056,1500,.11,.032)},
+ slide:t=>{clank(t+.01,3600,.13,.016);clank(t+.034,2800,.11,.02)},
+ belt:t=>{clank(t+.012,1500,.16,.035);for(let i=0;i<3;i++)clank(t+.03+i*.016+rnd(0,.006),rnd(3800,5200),.045,.008)}};
 function sndShot(){if(!AC)return;
  const t=AC.currentTime+.002,p=SND[W_().model]||SND.lr,sil=S.muz==='sil',brk=S.muz==='brake',bus=sil?silBus:dirtBus,v=rnd(.92,1.06);
  // 1. powder blast: pink noise, lowpass + bandpass sweeping down fast (2.5 kHz → 180 Hz in ~80 ms)
@@ -1207,12 +1222,25 @@ function sndShot(){if(!AC)return;
  chain(nsrc(pink,t,bl),filt('lowpass',p.b0*(brk?1.25:1),p.b1,t,p.bd,.8),genv(t,bg,.0015,bl),bus);
  chain(nsrc(pink,t,bl*.6),filt('bandpass',p.b0*.7,p.b1*1.6,t,p.bd*.8,1.1),genv(t,bg*.55,.001,bl*.55),bus);
  if(!sil)chain(nsrc(white,t,.012),filt('lowpass',5200,0,t,0,.6),genv(t,.35*v,.0005,.008),bus); // initial snap, 8 ms
+ // mid bark: what makes an AK sound coarse and an MP5 tight
+ chain(nsrc(pink,t,bl*.7),filt('bandpass',p.bf*v,p.bf*.6,t,bl*.6,p.bq),genv(t,p.bb*(sil?.35:1)*v,.0015,bl*.6),bus);
+ // supersonic crack: a 3 ms high burst that only full-power rifle rounds have
+ if(p.cr&&!sil)chain(nsrc(white,t,.006),filt('highpass',3200,0,t,0,.8),genv(t,p.cr*v,.0003,.004),master);
+ // range echo
+ chain(nsrc(pink,t,bl),filt('lowpass',1400,350,t,.1,.7),genv(t,p.ec*bg*(sil?.25:1),.002,bl),echoIn);
  // 2. low punch: triangle with a hard pitch drop, saturated (clean sine when suppressed)
  if(sil)chain(tone('sine',p.p0*.8,p.p1,t,p.pd*1.2,.12),genv(t,.55,.002,.1),bus);
  else{const sh=AC.createWaveShaper();sh.curve=shaperCurve(p.dr);chain(tone('triangle',p.p0*v,p.p1,t,p.pd,.14),genv(t,p.pg,.001,p.pd+.07),sh,bus)}
- // 3. bolt carrier slam: 25 ms of band-limited high noise, quiet, not filtered by the suppressor
- const tc=t+.01;chain(nsrc(white,tc,.03),filt('bandpass',p.cl,0,tc,0,1.3),filt('highpass',3000,0,tc,0,.7),genv(tc,sil?.2:.13,.001,.025),master);
+ // 3. action noise, unfiltered by the suppressor (with it on, the action is what you mostly hear)
+ (MECH[p.mech]||MECH.lr)(t);if(sil)clank(t+.012,2400,.1,.02);
 }
+// reload: magazine out, magazine in, bolt or slide; belt-fed opens and slams the lid
+function sndReload(){if(!AC)return;const t=AC.currentTime+.02,m=W_().model;
+ if(m==='m249'){clank(t+.05,1400,.16,.04);clank(t+.32,4200,.06,.02);clank(t+.42,3800,.06,.02);clank(t+.62,1100,.2,.05);return}
+ clank(t+.05,1300,.13,.035);clank(t+.09,2400,.05,.015);
+ clank(t+.36,900,.2,.04);clank(t+.38,3200,.09,.012);
+ if(m==='p2'){clank(t+.6,3400,.16,.02);return}
+ clank(t+.56,1900,.13,.03);clank(t+.64,1300,.17,.035)}
 function sndHit(head){if(!AC)return;const t=AC.currentTime;
  if(!head){ // dry body tick
   chain(nsrc(white,t,.025),filt('bandpass',2300,0,t,0,.9),genv(t,.6,.0008,.016),master);
@@ -1246,7 +1274,7 @@ function falloff(d){const f=W_().fall;return 1-(1-f[2])*clamp((d-f[0])/(f[1]-f[0
 function placeTargets(){dummy.root.position.set(bot.x,S.drill==='sw'?-200:S.drill==='react'?-2.3:0,-S.dist);dummy.root.visible=!S.board;wall.position.set(0,0,S.drill==='sw'?-70:-S.dist-7);PLATES.root.position.y=S.drill==='sw'?0:-200;boardLayout()}
 function aimReset(){view.yaw=0;view.pitch=Math.atan2(1.3-(player.eye+.12),S.dist);tg.x=tg.y=tgBase.x=tgBase.y=recA.x=recA.y=0}
 function newSession(t){sess={t0:t,tFirst:0,shots:[],dmg:0,ttk:0,kills:0,m0:{...mouse},tg0:{...tg},maxBurst:0,burst:0,w:S.w,d:S.dist}}
-function reload(full){series=null;if(sess&&sess.shots.length)finalize();sess=null;ammo=W_().mag;trig=false;bloomV=0;reloadUntil=full?0:performance.now()+700;hud();msg()}
+function reload(full){if(!full)sndReload();series=null;if(sess&&sess.shots.length)finalize();sess=null;ammo=W_().mag;trig=false;bloomV=0;reloadUntil=full?0:performance.now()+700;hud();msg()}
 function fire(t){
  const w=W_(),md=mods(),p=pts();
  if(!sess)newSession(t);
@@ -1504,7 +1532,8 @@ host.addEventListener('mousedown',e=>{
  if(S.board&&!cont)boardStart();
  nextT=Math.max(t,lastShot+60000/W_().rpm);
 });
-document.addEventListener('mouseup',e=>{if(e.button===0)trig=false;if(e.button===2)ads=false});
+document.addEventListener('mouseup',e=>{if(e.button===0&&!W_().semi)trig=false; // semi-auto: the click stays queued until its shot fires
+if(e.button===2)ads=false});
 host.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('mousemove',e=>{
  if(!(locked||(noLock&&(trig||ads))))return;
@@ -1533,7 +1562,9 @@ window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;trig=false
 let fsMode=null;const isFS=()=>fsMode!==null;
 function lockMouse(){if(locked)return;reqLock().catch(()=>{})}
 // raw input: unadjustedMovement skips Windows pointer acceleration; fall back to a plain lock where unsupported
-function reqLock(){const plain=()=>{try{const r=canvas.requestPointerLock();return r&&r.then?r:Promise.resolve()}catch(e){return Promise.reject(e)}};
+// some embedded viewers never settle the request: treat 800 ms without a lock as a refusal
+function reqLock(){return Promise.race([reqLock0(),new Promise((_,no)=>setTimeout(()=>locked?0:no(new Error('timeout')),800))])}
+function reqLock0(){const plain=()=>{try{const r=canvas.requestPointerLock();return r&&r.then?r:Promise.resolve()}catch(e){return Promise.reject(e)}};
  if(!S.raw)return plain();try{const r=canvas.requestPointerLock({unadjustedMovement:true});return r&&r.then?r.catch(()=>plain()):Promise.resolve()}catch(e){return plain()}}
 function setFS(mode){fsMode=mode;const on=mode!==null;host.classList.toggle('fs',on);document.body.classList.toggle('fs-on',on);
  $('fsl').textContent=on?'Выйти':'На весь экран';$('fsb').setAttribute('aria-label',on?'Выйти из полноэкранного режима':'На весь экран');
@@ -1666,7 +1697,7 @@ function frame(t){
   F.x=clamp(F.x,-.35,.2);F.z=clamp(F.z,-.25,.25);F.h=clamp(F.h,-.5,.3);dummy.upper.rotation.set(F.x,0,F.z);dummy.head.rotation.set(F.h,0,F.z*.6)}
  scene.updateMatrixWorld();
  updateProj(dt,t);sparks.update(dt);dust.update(dt);drillTick(t,dt);snowTick(dt);
- if(sess&&!trig&&!proj.some(b=>b.sess===sess)&&sess.shots.length&&(S.inf||ammo<=0||t-lastShot>2600)){const wasEmpty=ammo<=0;finalize();sess=null;if(wasEmpty){reloadUntil=t+900;ammo=w.mag;hud()}}
+ if(sess&&!trig&&!proj.some(b=>b.sess===sess)&&sess.shots.length&&(S.inf||ammo<=0||t-lastShot>2600)){const wasEmpty=ammo<=0;finalize();sess=null;if(wasEmpty){reloadUntil=t+900;ammo=w.mag;hud();sndReload()}}
  // viewmodel pose
  const g=GUN;
  hipPose.set(g.hip[0],g.hip[1],g.hip[2]);adsPose.set(-g.sight[0],-g.sight[1],-g.adsD-g.sight[2]);
