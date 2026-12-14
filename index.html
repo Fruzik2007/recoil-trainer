@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-UB7WhDLZeTCONx/V2bMXvpWYWYQHLn/By+kZim/bnmE=' 'sha256-aR/9TvQProN6eeOXsCUHkV6hHysj1wxt7dt7anXyL/Y=' 'sha256-sGzn+sMAhZmGJ91+EC1ryPteSMps7vrujPTGJXHTKoo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренажёр отдачи</title>
 <meta name="claude:search" content="3D-тренажёр контроля отдачи на WebGL: стрельбище с бетонными стенами, баррикадами и манекеном в костюме химзащиты. Вид от первого лица, девять видов оружия, голографический, простой и 8x прицелы, лазер, тормоз и глушитель. Разброс с bloom, присед, стрейф, падение пули, движущаяся цель, стена для спрея, упражнения, прогресс по дням. После очереди: урон, TTK, попадания по зонам, график движения мыши и история. Похож на aim trainer или spray control trainer из шутеров.">
@@ -453,7 +455,7 @@ setTimeout(()=>{if(!window.__rt3){const l=document.getElementById('load');l.text
  const mo=new MutationObserver(viz);for(const id of ['acc','z-h','z-b','z-l','z-m'])mo.observe($(id),{childList:true,characterData:true,subtree:true});
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js":"sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js":"sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/math/SimplexNoise.js":"sha384-oIjfHQjy3zQoYUu3Y1vAmxY/ctwrSlPYUHMXC2gS8TZrPBepAFWa/YQ1C6skFznv","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js":"sha384-wuDrkXs4/6ZP+utdQQ7XggxDVg1Lt50OuvF4p/Ac5chibUcyJqnBdJqACclm1Hea","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js":"sha384-L+Ns9skCAqjab7aG8LH5VLknBCoENW7p37sOj39jnITwlWZFabWc29JwzgYf6ygy","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js":"sha384-edLjyhB5F43zh4EO7rUkxkUzFoT3qa42ZVLqK8JwDeieeOEua8z1tTiAQF5fmly3","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js":"sha384-SDM80tiGflO8UDV/QzR/mASjcc/+wF7KfRVFNHJUIPcTctwoPI8GoWVTlccZw7V4","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js":"sha384-pAQ55aG4oXjA92n2goVLMWU14Ik/bNUs29MfxOM6meGyGzTJoFm7WxEU0D0SqsNI","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js":"sha384-gSqIFh8vMmp1veyOysIS3KPVUl/A5JPefYvW4b89OeYeW0bwkrjN7qcC1h0XJK/K","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js":"sha384-JBzMcXwTgF2e9tw3AU4+jg+nVDdl7hTHlT0C5qZVa/1DUUe/KIm4L3e2jorIH28/","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SMAAPass.js":"sha384-KMSgC3atgu0arTMGveWOKuCxZdEbhymfjmW5QAg5Mocen0rPsHjqeHzl+YvV5HzJ","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js":"sha384-zetU6HhR/vTtgSvnS9DE+GQPZhVT/ZOSLa/1+DSM6rkM9hvBgQWr9bCEosZt93ch","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js":"sha384-NLbvCtTvm5zjFCKW1mFWUjcnFLVOn258z3hKOAoYCXJ1DtQO54I+x5LPquFbIig+","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js":"sha384-kzVlcj2amFaRNIWZ5zE0PmIN+QTNWWvrgKk31S8N/7w0nf7Qq3xqxHRLbD2UPPSl","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/GTAOShader.js":"sha384-MeCX0JF6U49Em8+Vfk2HF1RUz9bbhxG4wu4j7HGVeiozSSYvpfRgFEE6MbPFuz2M","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js":"sha384-a6qrIDfNt1Ss7Z4VtgMalz9gq8H/Up3lSSf1Agc4HRaDMvNd9eP9k7DckAv5JxQF","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js":"sha384-CdpJL3xlIkjJQAbzgyazSoOx+/oBcwUCsBVSU25SKy8/PEdYEn24U+4mnmx3R4YX","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/PoissonDenoiseShader.js":"sha384-HG2Z3MfIRgZp03Kun8oE6+/yL4nDXDoYV06b9eYYwLeTEkMaWmBuFCq3Ll1drtF0","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/SMAAShader.js":"sha384-gKkT3VUEC3lcM7aeYOfRRpYwB11FQYcpoV7hTu9c8E+Trmmzd1oOO5iwFoGFMKv/","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {Sky} from 'three/addons/objects/Sky.js';
@@ -509,13 +511,31 @@ const G={
 const WK=['ak','lr','mp5','m249','thompson','smg','sar','p2','custom'],DISTS=[10,25,50,75,100,150,200];
 
 let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,armor:true,inf:false,gfx:'auto',ret:'cyan',kick:1,sight:'holo',board:false,drill:'free',map:'summer',tod:'day',gs:false,rs:.5,dpi:800,cm:20.3,raw:true,days:{},custom:[],hist:[],best:{}};
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
+const DEF=JSON.parse(JSON.stringify(S));
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.data&&hot.data.w)Object.assign(S,hot.data);
 if(hot&&hot.snapshot)hot.snapshot(()=>S);
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&!o.sight&&o.holo===false)S.sight='iron'}catch(e){}
+sanitize();
 if(!['holo','simple','8x','iron'].includes(S.sight))S.sight='holo';if(!S.days)S.days={};
 if(!G[S.w])S.w='ak';if(!DISTS.includes(S.dist))S.dist=25;
+// Saved data is checked field by field: anything with the wrong type or out of range falls back to the default,
+// so a damaged or tampered record cannot break the page or put markup into it.
+function sanitize(){
+ const D=DEF,num=(v,d,a,b)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d,pick=(v,l,d)=>l.includes(v)?v:d,isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ for(const k of Object.keys(S))if(!(k in D))delete S[k];
+ S.sens=num(S.sens,D.sens,.1,3);S.str=num(S.str,D.str,.3,1.8);S.fov=num(S.fov,D.fov,55,90);S.vol=num(S.vol,D.vol,0,1);S.kick=num(S.kick,D.kick,0,2);
+ S.rs=num(S.rs,D.rs,.01,10);S.dpi=num(S.dpi,D.dpi,100,32000);S.cm=num(S.cm,D.cm,3,300);
+ S.muz=pick(S.muz,['none','brake','sil'],D.muz);S.gfx=pick(S.gfx,['auto','high','med','low'],D.gfx);S.ret=pick(S.ret,['cyan','red','green'],D.ret);
+ S.drill=pick(S.drill,['free','f8','strafe','react','sw'],D.drill);S.map=pick(S.map,['summer','winter'],D.map);S.tod=pick(S.tod,['day','eve','cloud'],D.tod);
+ S.w=pick(S.w,WK,D.w);S.dist=pick(S.dist,DISTS,D.dist);S.sight=pick(S.sight,['holo','simple','8x','iron'],D.sight);
+ for(const k of ['holo','laser','bot','hint','armor','inf','board','gs','raw'])if(typeof S[k]!=='boolean')S[k]=D[k];
+ const days={};if(isObj(S.days))for(const [k,v] of Object.entries(S.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&isObj(v))days[k]={n:num(v.n,0,0,1e6),sh:num(v.sh,0,0,1e7),hit:num(v.hit,0,0,1e7),hd:num(v.hd,0,0,1e7),ttk:Math.round(num(v.ttk,0,0,1e5))};S.days=days;
+ S.custom=Array.isArray(S.custom)?S.custom.filter(q=>Array.isArray(q)&&q.length===2&&q.every(x=>typeof x==='number'&&isFinite(x))).slice(0,60).map(([x,y])=>[Math.min(110,Math.max(-110,x)),Math.min(20,Math.max(-200,y))]):[];
+ S.hist=Array.isArray(S.hist)?S.hist.filter(isObj).slice(0,50):[];
+ const best={};if(isObj(S.best))for(const [k,v] of Object.entries(S.best))if(/^[\w:.@-]{1,40}$/.test(k)&&typeof v==='number'&&isFinite(v))best[k]=v;S.best=best;
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function resample(c,n){const a=[[0,0]].concat(c),m=a.length-1,o=[];for(let i=0;i<n;i++){const t=i/(n-1)*m,j=Math.min(m-1,Math.floor(t)),f=t-j;o.push([a[j][0]+(a[j+1][0]-a[j][0])*f,a[j][1]+(a[j+1][1]-a[j][1])*f])}return o}
 const hasCustom=()=>S.custom&&S.custom.length>=2;
