@@ -977,6 +977,9 @@ const vj={x:0,y:0,z:0},punch={p:0,y:0},shake={p:0,y:0,r:0},lag={x:0,y:0},vk={k:0
 let sess=null,series=null;const tail={x:0,y:0};const proj=[];
 const newSeries=()=>({t0:0,dmg:0,frags:0,ttk:0});
 const ZOOM={holo:1.3,simple:1.15,'8x':8,iron:1.1},zoomOf=()=>ZOOM[S.sight]||1.1;
+// aim-in speed (1/s) and scoped sway per sight: the 8x is slow to raise and drifts more
+const ADSR={holo:7,simple:7.5,'8x':3.6,iron:8},SWAYK={holo:1,simple:1,'8x':1.7,iron:1};
+const pullOf=()=>1+(zoomOf()-1)*.6; // how much farther the mouse must travel when aimed, vs hip
 const mods=()=>{const cr=player.crouch||player.ctrl,mv=Math.abs(player.v)>.6,a=adsT>.5;
  return{rec:(cr?.5:1)*(S.muz==='brake'?.6:S.muz==='sil'?.85:1)*S.str,
   cone:(a?1:2.3)*(cr?.6:1)*(mv?2.6:1)*({holo:.8,simple:.9,'8x':.75}[S.sight]||1)*(S.laser?.8:1)*(S.muz==='brake'?1.4:1),
@@ -1248,7 +1251,7 @@ if(e.button===2)ads=false});
 host.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('mousemove',e=>{
  if(!(locked||(noLock&&(trig||ads))))return;
- const k=(S.gs?360/(S.cm/2.54*S.dpi):.022*S.sens)/(1+adsT*(zoomOf()-1)*.6),dx=e.movementX*k,dy=e.movementY*k;
+ const k=(S.gs?360/(S.cm/2.54*S.dpi):.022*S.sens)/(1+adsT*(pullOf()-1)),dx=e.movementX*k,dy=e.movementY*k;
  view.yaw-=dx*D2R;view.pitch=clamp(view.pitch-dy*D2R,-1.2,1.2);mouse.x+=dx;mouse.y+=dy;
  lag.x=clamp(lag.x-dx*.012,-.06,.06);lag.y=clamp(lag.y-dy*.012,-.06,.06);
 });
@@ -1304,7 +1307,7 @@ function syncAll(){
  const set=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
  set('dist',S.dist);set('o-sight',S.sight);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.board?'w':S.bot?1:0);set('o-drill',S.drill);set('o-map',S.map);set('o-tod',S.tod);set('o-arm',S.armor?1:0);set('o-inf',S.inf?1:0);set('o-gfx',S.gfx);set('o-ret',S.ret);
  const md=mods(),w=W_();
- $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+({holo:' · голо: разброс −20%, зум ×1.3',simple:' · простой прицел: разброс −10%, зум ×1.15','8x':' · 8x: разброс −25%, зум ×8',iron:''}[S.sight])+(w.semi?' · полуавтомат':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, скорость пули −25%, урон −15%, без вспышки':'')+(S.armor?' · костюм цели: урон −30%':'')+(S.inf?' · бесконечные патроны':'');
+ $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+({holo:' · голо: разброс −20%, зум ×1.3',simple:' · простой: разброс −10%, зум ×1.15','8x':' · 8x: разброс −25%, зум ×8, мышь тянуть ×'+pullOf().toFixed(1)+', отдача на экране ×8, прицеливание ×2 дольше, качание +70%',iron:''}[S.sight])+(w.semi?' · полуавтомат':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, пуля −25% (больше падение и упреждение), урон −15%, без вспышки':'')+(S.armor?' · костюм цели: урон −30%':'')+(S.inf?' · бесконечные патроны':'');
 }
 function changed(rebuild){sun.shadow.needsUpdate=true;drillReset();save();if(rebuild)rebuildGun();sess=null;reload(true);clearDecals();placeTargets();aimReset();series=null;syncAll();hud();best();drawChart(null);edStatus()}
 function setW(k){if(!G[k])return;S.w=k;changed(true)}
@@ -1389,8 +1392,8 @@ function frame(t){
  player.v+=(want-player.v)*Math.min(1,dt*12);player.x=clamp(player.x+player.v*dt,-4,4);if(Math.abs(player.x)>=4)player.v*=.5;
  player.eye=lerp(player.eye,crouch?1.12:1.72,Math.min(1,dt*12));
  const moving=Math.abs(player.v)>.6;if(moving)player.bob+=dt*(crouch?7:10);
- adsT=clamp(adsT+(ads?1:-1)*dt*7,0,1);const ae=adsT*adsT*(3-2*adsT);
- const sa=(ae>.5?.05:.12)*(S.laser?.5:1)*(crouch?.6:1)*(moving?2.2:1);
+ adsT=clamp(adsT+(ads?1:-1)*dt*(ADSR[S.sight]||7),0,1);const ae=adsT*adsT*(3-2*adsT);
+ const sa=(ae>.5?.05*(SWAYK[S.sight]||1):.12)*(S.laser?.5:1)*(crouch?.6:1)*(moving?2.2:1);
  sway.p=sa*(Math.sin(clock*1.1)*.7+Math.sin(clock*2.3)*.3);sway.y=sa*(Math.cos(clock*.8)*.7+Math.sin(clock*1.9)*.3);
  punch.p*=Math.exp(-dt*16);punch.y*=Math.exp(-dt*16);shake.p*=Math.exp(-dt*22);shake.y*=Math.exp(-dt*22);shake.r*=Math.exp(-dt*14);
  if(moving){shake.p+=rnd(-.02,.02);shake.y+=rnd(-.02,.02)}
