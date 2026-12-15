@@ -94,6 +94,9 @@ body.fs-on{overflow:hidden}
 .load{position:absolute;inset:0;display:grid;place-items:center;background:#0f1217;color:var(--mut);font-weight:500;text-align:center;padding:20px}
 .drill{left:50%;top:56px;transform:translateX(-50%);background:rgba(11,13,17,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:12px;padding:6px 14px;font-size:13px;font-weight:500;text-align:center;max-width:82%;z-index:2}
 .drill b{color:var(--acc2)}
+.ghost{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(90,220,255,.95);background:rgba(90,220,255,.22);box-shadow:0 0 8px rgba(90,220,255,.6);pointer-events:none;z-index:2}
+.again{position:absolute;left:50%;top:36%;transform:translateX(-50%);background:rgba(11,13,17,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(232,93,63,.6);border-radius:16px;padding:14px 26px;text-align:center;pointer-events:none;z-index:3;color:#fff}
+.again b{display:block;font:700 22px Inter,sans-serif;margin-bottom:4px}.again span{color:var(--mut);font-size:14px}
 .scope{position:absolute;inset:0;pointer-events:none}
 .scope svg{width:100%;height:100%;display:block;overflow:visible}
 
@@ -289,6 +292,8 @@ body.st-on{overflow:hidden}
 <div class="hm" id="hm"></div>
 <div class="kill" id="kill"></div>
 <div class="hud drill" id="drill" hidden></div>
+<div class="ghost" id="ghost" hidden></div>
+<div class="again" id="again" hidden><b id="ag-t"></b><span>R или ЛКМ — ещё раз</span></div>
 <div class="scope" id="scope" hidden><svg viewBox="-50 -50 100 100" aria-hidden="true"><defs><mask id="scm"><rect x="-3000" y="-3000" width="6000" height="6000" fill="#fff"/><circle r="47" fill="#000"/></mask><radialGradient id="scv"><stop offset=".84" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient></defs><circle r="47.2" fill="url(#scv)"/><rect x="-3000" y="-3000" width="6000" height="6000" fill="#000" mask="url(#scm)"/><g stroke="#000" fill="none"><path stroke-width="1.5" d="M-47 0H-13M13 0H47M0 47V13"/><path stroke-width=".22" d="M-13 0H13M0 -47V13"/><path stroke-width=".25" d="M-1.5 3H1.5M-2 5.5H2M-2.5 8H2.5"/></g></svg></div>
 <canvas id="hintc" width="116" height="156"></canvas>
 <button type="button" class="fsb" id="fsb" aria-label="На весь экран"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span id="fsl">На весь экран</span><kbd>F</kbd></button>
@@ -389,7 +394,7 @@ body.st-on{overflow:hidden}
 <p class="att" id="att"></p>
 </div>
 <div class="grp" data-m="track"><h3>Трекинг</h3>
-<div class="fld"><span>Движение</span><div class="sc" id="o-tm"><button type="button" data-v="smooth">Плавный</button><button type="button" data-v="reactive">Резкий AD</button><button type="button" data-v="sphere">Объёмный</button><button type="button" data-v="speed">Ускорение</button></div></div>
+<div class="fld"><span>Движение</span><div class="sc" id="o-tm"><button type="button" data-v="smooth">Плавный</button><button type="button" data-v="reactive">Резкий AD</button><button type="button" data-v="sphere">Объёмный</button><button type="button" data-v="speed">Ускорение</button><button type="button" data-v="flick">Флики</button></div></div>
 <div class="fld"><span>Арена</span><div class="sc" id="o-tar"><button type="button" data-v="grid">Тёмная сетка</button><button type="button" data-v="studio">Светлая студия</button><button type="button" data-v="open">Открытый полигон</button></div></div>
 <div class="fld"><span>Шар</span><div class="sc" id="o-tball"><button type="button" data-v="std">Стандартный</button><button type="button" data-v="micro">Мелкий</button><button type="button" data-v="jump">Прыгающий</button></div></div>
 <div class="fld"><span>Раунд</span><div class="sc" id="o-tlen"><button type="button" data-v="30">30 с</button><button type="button" data-v="60">60 с</button><button type="button" data-v="0">Без лимита</button></div></div>
@@ -401,7 +406,7 @@ body.st-on{overflow:hidden}
 <div class="fld"><span>Патроны</span><div class="sc" id="o-inf"><button type="button" data-v="0">Обычные</button><button type="button" data-v="1">Бесконечные</button></div></div>
 </div>
 <div class="grp" data-m="rust"><h3>Режим</h3>
-<div class="fld"><span>Упражнение</span><div class="sc" id="o-drill"><button type="button" data-v="free">Свободно</button><button type="button" data-v="f8">Первые 8 в голову</button><button type="button" data-v="strafe">Стрейф</button><button type="button" data-v="react">Реакция</button><button type="button" data-v="sw">Перевод</button></div></div>
+<div class="fld"><span>Упражнение</span><div class="sc" id="o-drill"><button type="button" data-v="free">Свободно</button><button type="button" data-v="f8">Первые 8 в голову</button><button type="button" data-v="strafe">Стрейф</button><button type="button" data-v="react">Реакция</button><button type="button" data-v="sw">Тарелки</button><button type="button" data-v="tr">Перевод зажима</button><button type="button" data-v="burst">Бёрст 150 м</button></div></div>
 <div class="fld"><span>Карта</span><div class="sc" id="o-map"><button type="button" data-v="summer">Лето</button><button type="button" data-v="winter">Зима</button><button type="button" data-v="desert">Пустыня</button><button type="button" data-v="monument">Промзона</button><button type="button" data-v="forest">Лес</button><button type="button" data-v="beach">Пляж</button></div></div>
 <div class="fld"><span>Время</span><div class="sc" id="o-tod"><button type="button" data-v="day">День</button><button type="button" data-v="eve">Вечер</button><button type="button" data-v="cloud">Пасмурно</button></div></div>
 </div>
@@ -423,6 +428,7 @@ body.st-on{overflow:hidden}
 <div class="fld"><span>Графика</span><div class="sc" id="o-gfx"><button type="button" data-v="auto">Авто</button><button type="button" data-v="high">Высокая</button><button type="button" data-v="med">Средняя</button><button type="button" data-v="low">Низкая</button></div></div>
 <p class="note" id="gfx-st" style="margin:0"></p>
 <label class="chk" for="hint"><input id="hint" type="checkbox">Путь мыши в углу</label>
+<label class="chk" for="ghost"><input id="ghost" type="checkbox">Подсказка паттерна: держи прицел на точке</label>
 </div>
 <div class="grp"><h3>Звук</h3>
 <label for="vol"><span>Громкость <output id="o-vol"></output></span><input id="vol" type="range" min="0" max="1" step="0.05"></label>
@@ -437,6 +443,7 @@ body.st-on{overflow:hidden}
 <h2>Движение мыши</h2>
 <p>Пунктир — нужно, линия — ты. В градусах.</p>
 <svg id="ch" role="img" aria-label="График компенсации отдачи"></svg>
+<button type="button" class="b" id="share">Карточка результата</button>
 </section>
 <section class="card">
 <h2>История</h2>
