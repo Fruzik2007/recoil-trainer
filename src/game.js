@@ -1663,6 +1663,19 @@ function gridTex(base,minor,major,rx,ry){const t=ctex(512,512,(g,w,h)=>{g.fillSt
  for(const [w,d,x,z] of [[9,.06,0,1.3],[9,.06,0,-1.3],[14,.05,0,BALL_Z+3.2],[14,.05,0,BALL_Z-3.2]]){const m=MESH(new THREE.PlaneGeometry(w,d),mk,x,.01,z,ARENA);m.rotation.x=-Math.PI/2}
 }
 const OPENG=MESH(new THREE.PlaneGeometry(3000,3000),M(T.ground,{rep:[650,650]}),0,0,-200,ARENA);OPENG.rotation.x=-Math.PI/2;OPENG.receiveShadow=true;OPENG.userData.mat='dirt';OPENG.visible=false;
+// open range backdrop: calm gradient sky, low hills, pines, perimeter fence (visual only, no colliders)
+const OPENX=new THREE.Group();OPENX.visible=false;ARENA.add(OPENX);for(const o of ARP)o.userData.th.studio.color.set(0xaeb9c4);
+{const R=(a,b)=>a+Math.random()*(b-a),mx=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3();
+ const sky=MESH(new THREE.SphereGeometry(1500,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying float h;void main(){gl_FragColor=vec4(mix(vec3(.36,.45,.53),vec3(.1,.2,.38),pow(clamp(h,0.,1.),.55)),1.);}'}),0,0,0,OPENX);sky.renderOrder=-1;
+ const inst=(g,m,n,f,sh)=>{const o=new THREE.InstancedMesh(g,m,n);for(let i=0;i<n;i++){const [x,y,z,a,b,c]=f(i);o.setMatrixAt(i,mx.compose(v.set(x,y,z),q,s.set(a,b,c)))}o.castShadow=!!sh;o.receiveShadow=true;OPENX.add(o)};
+ inst(new THREE.SphereGeometry(1,24,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x5f6e52,roughness:1}),40,i=>{const a=(i+R(0,.6))/40*Math.PI*2,r=R(230,330);return[Math.sin(a)*r,-3,Math.cos(a)*r-60,R(40,85),R(10,28),R(30,55)]});
+ inst(new THREE.ConeGeometry(2.4,10,7).translate(0,5,0),new THREE.MeshStandardMaterial({color:0x2f4229,roughness:.95}),110,i=>{const a=R(0,Math.PI*2),r=R(80,200),k=R(.7,1.5);return[Math.sin(a)*r,0,Math.cos(a)*r-40,k,k*R(.9,1.3),k]});
+ const wd=new THREE.MeshStandardMaterial({color:0x7a6248,roughness:.9}),P=[];
+ for(let x=-24;x<=24;x+=3)P.push([x,-40],[x,6]);for(let z=-37;z<6;z+=3)P.push([-24,z],[24,z]);
+ inst(new THREE.BoxGeometry(.14,1.3,.14).translate(0,.65,0),wd,P.length,i=>[P[i][0],0,P[i][1],1,1,1],1);
+ for(const y of [.5,1.1])for(const [w,d,x,z] of [[48,.07,0,-40],[48,.07,0,6],[.07,46,-24,-17],[.07,46,24,-17]])MESH(new THREE.BoxGeometry(w,.09,d),wd,x,y,z,OPENX).castShadow=true}
 const TAR={grid:'Тёмная сетка',studio:'Светлая студия',open:'Открытый полигон'},TBALL={std:'Стандартный',micro:'Мелкий',jump:'Прыгающий'},BR=()=>S.tball==='micro'?.2:BALL_R;
 const C_BALL=new THREE.Color(0xE85D3F),C_HOV=new THREE.Color(0xffb49e);
 const BALLM=new THREE.MeshStandardMaterial({color:0xE85D3F,emissive:0xE85D3F,emissiveIntensity:.3,roughness:.3,metalness:0});
@@ -1733,12 +1746,12 @@ function applyArena(){sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(9
  sun.color.set(0xffffff);sun.intensity=1.9;sun.shadow.radius=4;sun.position.copy(sun.target.position).addScaledVector(sunDir,400);sun.shadow.needsUpdate=true;
  hemi.color.set(0xe3e9f2);hemi.groundColor.set(0x3a3f48);hemi.intensity=1.5;vmSun.color.set(0xffffff);vmSun.intensity=2;
  renderer.toneMappingExposure=1;scene.fog.color.set(0x14171c);scene.fog.density=.0022;scene.background=new THREE.Color(0x14171c);SNOW.visible=false;
- const th=S.tar,op=th==='open';for(const o of ARP){o.visible=!op;o.material=o.userData.th[th==='studio'?'studio':'grid']}OPENG.visible=op;ACOL.length=0;ACOL.push(ball,...(op?[OPENG]:ARP));
- if(op){ARENA.add(sky);su.sunPosition.value.copy(sunDir);scene.background=null;scene.fog.color.set(0xb4c0c8);scene.fog.density=.0012;hemi.color.set(0xc9d6e2);hemi.groundColor.set(0x4a4232);hemi.intensity=1.1;sun.intensity=2.6;renderer.toneMappingExposure=1.05}
- else if(sky.parent===ARENA)RW.add(sky);
- if(th==='studio'){hemi.color.set(0xffffff);hemi.groundColor.set(0xd3d6db);hemi.intensity=1.05;sun.intensity=.85;sun.shadow.radius=10;scene.background=new THREE.Color(0xdfe2e6);scene.fog.color.set(0xdfe2e6);scene.fog.density=.003;renderer.toneMappingExposure=.8}}
+ const th=S.tar,op=th==='open';for(const o of ARP){o.visible=!op;o.material=o.userData.th[th==='studio'?'studio':'grid']}OPENG.visible=OPENX.visible=op;ACOL.length=0;ACOL.push(ball,...(op?[OPENG]:ARP));
+ bloom.strength=th==='grid'?.25:.06;bloom.threshold=th==='grid'?.92:.98;
+ if(op){scene.background=null;scene.fog.color.set(0x9fb0c0);scene.fog.density=.0014;hemi.color.set(0xb8c8d8);hemi.groundColor.set(0x4a4232);hemi.intensity=.9;sun.color.set(0xfff1dc);sun.intensity=1.8;renderer.toneMappingExposure=.85}
+ if(th==='studio'){hemi.color.set(0xe8edf3);hemi.groundColor.set(0xaab2bc);hemi.intensity=.9;sun.intensity=.7;sun.shadow.radius=10;scene.background=new THREE.Color(0xaebbc7);scene.fog.color.set(0xaebbc7);scene.fog.density=.003;renderer.toneMappingExposure=.7}}
 function setMode(m,boot){if(m!=='rust'&&m!=='track')return;S.mode=m;const tr=m==='track';
- document.body.classList.toggle('m-track',tr);RW.visible=!tr;ARENA.visible=tr;ballReset();if(!tr&&sky.parent===ARENA)RW.add(sky);
+ document.body.classList.toggle('m-track',tr);RW.visible=!tr;ARENA.visible=tr;ballReset();if(!tr){bloom.strength=.25;bloom.threshold=.92}
  if(tr)applyArena();else if(!boot)applyWorld();
  if(boot){save();return}changed(false)}
 
