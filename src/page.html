@@ -193,7 +193,7 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
 .chk input::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .22s var(--ease)}
 .chk input:checked{background:var(--acc)}
 .chk input:checked::before{transform:translateX(16px)}
-.gsb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gsb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .gsb label{font-size:12px;color:var(--mut)}
 .gsb input{min-height:38px;padding:0 10px;background:var(--seg);border:0;box-shadow:inset 0 0 0 1px var(--line2);border-radius:10px;color:var(--ink);font:600 14px Inter,sans-serif;width:100%}
 button.b{min-height:42px;padding:0 16px;border:0;background:var(--card2);color:var(--ink);font:500 14px Inter,sans-serif;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .18s}
@@ -415,7 +415,7 @@ body.st-on{overflow:hidden}
 <div class="grp"><h3>Мышь</h3>
 <label for="sens"><span>Чувствительность <output id="o-sens"></output></span><input id="sens" type="range" min="0.1" max="3" step="0.05"></label>
 <label class="chk" for="gs"><input id="gs" type="checkbox">Чувствительность как в игре</label>
-<div class="gsb" id="gsb"><label for="g-rs">Сенса в Rust<input id="g-rs" type="number" min="0.01" max="10" step="0.01"></label><label for="g-dpi">DPI мыши<input id="g-dpi" type="number" min="100" max="32000" step="50"></label><label for="g-cm">См на 360°<input id="g-cm" type="number" min="3" max="300" step="0.1"></label></div>
+<div class="gsb" id="gsb"><label for="g-rs">Сенса в Rust<input id="g-rs" type="number" min="0.01" max="10" step="0.01"></label><label for="g-ads">Сенса в прицеле<input id="g-ads" type="number" min="0.1" max="3" step="0.05"></label><label for="g-dpi">DPI мыши<input id="g-dpi" type="number" min="100" max="32000" step="50"></label><label for="g-cm">См на 360°<input id="g-cm" type="number" min="3" max="300" step="0.1"></label></div>
 <p class="note" id="gs-st" style="margin:0"></p>
 <label class="chk" for="raw"><input id="raw" type="checkbox">Сырой ввод</label>
 </div>

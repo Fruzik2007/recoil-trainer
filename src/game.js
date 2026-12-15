@@ -20,27 +20,31 @@ const setLoad=s=>{$('load').textContent=s};
 
 /* ---------- weapons & state ---------- */
 function build(n,f){const p=[[0,0]];let x=0,y=0;for(let i=0;i<n-1;i++){const d=f(i);x+=d[0];y+=d[1];p.push([x,y])}return p}
+// smooth spray path through [shot,x,y] points (cumulative, in pattern units): no corners between segments
+function curve(n,c){const m=c.map((q,k)=>{const a=c[Math.max(0,k-1)],b=c[Math.min(c.length-1,k+1)];return[(b[1]-a[1])/(b[0]-a[0]),(b[2]-a[2])/(b[0]-a[0])]}),p=[];
+ for(let i=0,j=0;i<n;i++){while(j<c.length-2&&c[j+1][0]<=i)j++;const A=c[j],B=c[j+1],h=B[0]-A[0],u=(i-A[0])/h,u2=u*u,u3=u2*u;
+  p.push([1,2].map(d=>(2*u3-3*u2+1)*A[d]+(u3-2*u2+u)*h*m[j][d-1]+(3*u2-2*u3)*B[d]+(u3-u2)*h*m[j+1][d-1]))}return p}
 const SM='#cfcac1',WD='#9b6434';
 const G={
  ak:{n:'AK-47',mag:30,rpm:450,cone:.25,bloom:.05,bloomMax:.9,vel:375,dmg:50,fall:[50,200,.6],tone:1500,model:'ak',
-  p:build(30,i=>i<6?[1.2,-(12-i*.5)]:i<17?[-3.4,-5]:[3.8,-3.6]),
+  p:curve(30,[[0,0,0],[3,3,-40],[6,5,-72],[11,-7,-102],[16,-27,-126],[21,-22,-144],[26,4,-158],[29,17,-167]]),
   svg:`<path fill="${WD}" d="M2 24L40 19V33L8 44Z"/><rect x="40" y="18" width="58" height="15" fill="${SM}"/><path fill="${SM}" d="M78 33H88L84 50H75Z"/><path fill="${SM}" d="M88 33H98Q106 46 112 58L102 61Q96 48 88 33Z"/><rect x="98" y="20" width="34" height="11" fill="${WD}"/><rect x="98" y="15" width="40" height="4" fill="${SM}"/><rect x="132" y="23" width="62" height="4" fill="${SM}"/><rect x="180" y="15" width="4" height="9" fill="${SM}"/>`},
- lr:{n:'LR-300',mag:30,rpm:500,cone:.2,bloom:.04,bloomMax:.7,vel:375,dmg:40,fall:[50,200,.6],tone:1900,model:'lr',
-  p:build(30,i=>i<5?[.4,-8.5]:[2.4*Math.sin((i-5)/3.5),-3.4]),
+ lr:{n:'LR-300',mag:30,rpm:500,cone:.2,bloom:.04,bloomMax:.7,vel:562.5,dmg:40,fall:[50,200,.6],tone:1900,model:'lr',
+  p:curve(30,[[0,0,0],[4,2,-34],[8,4,-50],[14,-5,-70],[20,4,-88],[25,-2,-100],[29,3,-110]]),
   svg:`<path fill="none" stroke="${SM}" stroke-width="4" d="M4 20H40M4 18V38L40 30"/><rect x="40" y="16" width="62" height="16" fill="${SM}"/><path fill="${SM}" d="M74 32H84L80 50H71Z"/><path fill="${SM}" d="M90 32H102L106 56L94 57Z"/><rect x="102" y="16" width="52" height="14" fill="${SM}"/><rect x="154" y="21" width="40" height="4" fill="${SM}"/><rect x="44" y="11" width="8" height="5" fill="${SM}"/><rect x="150" y="10" width="4" height="6" fill="${SM}"/>`},
- mp5:{n:'MP5',mag:30,rpm:600,cone:.45,bloom:.035,bloomMax:.8,vel:240,dmg:35,fall:[20,100,.45],tone:2400,model:'mp5',
-  p:build(30,i=>i<4?[0,-6.5]:[1.5*Math.sin(i*.9)+.3,-2.6]),
+ mp5:{n:'MP5',mag:30,rpm:600,cone:.45,bloom:.035,bloomMax:.8,vel:270,dmg:37.5,fall:[20,100,.45],tone:2400,model:'mp5',
+  p:curve(30,[[0,0,0],[3,0,-20],[8,4,-33],[14,-3,-48],[20,4,-63],[25,-2,-75],[29,3,-86]]),
   svg:`<path fill="none" stroke="${SM}" stroke-width="3" d="M14 18H46M14 32H46"/><rect x="10" y="14" width="6" height="24" fill="${SM}"/><rect x="46" y="15" width="80" height="15" rx="6" fill="${SM}"/><path fill="${SM}" d="M70 30H80L76 48H67Z"/><path fill="${SM}" d="M96 30H104Q110 42 118 52L111 56Q102 44 96 30Z"/><path fill="${SM}" d="M126 17L154 19V29L126 30Z"/><rect x="154" y="21" width="22" height="6" fill="${SM}"/><circle cx="148" cy="13" r="4" fill="none" stroke="${SM}" stroke-width="2"/><circle cx="54" cy="12" r="4" fill="${SM}"/>`},
- m249:{n:'M249',mag:100,rpm:500,cone:.35,bloom:.03,bloomMax:1,vel:420,dmg:65,fall:[60,250,.65],tone:1300,model:'m249',
-  p:build(100,i=>i<8?[.6,-9]:i<30?[-1.3,-3]:[2.4*Math.sin((i-30)/9),-.9]),
+ m249:{n:'M249',mag:100,rpm:500,cone:.35,bloom:.03,bloomMax:1,vel:487.5,dmg:65,fall:[60,250,.65],tone:1300,model:'m249',
+  p:curve(100,[[0,0,0],[7,4,-63],[15,-6,-86],[30,-26,-128],[50,-6,-146],[70,18,-164],[99,-10,-190]]),
   svg:`<path fill="${SM}" d="M2 20L40 16V34L2 40Z"/><rect x="40" y="12" width="74" height="22" fill="${SM}"/><path fill="${SM}" d="M70 34H80L76 50H67Z"/><rect x="84" y="34" width="28" height="22" rx="2" fill="${SM}"/><path fill="none" stroke="${SM}" stroke-width="3" d="M100 12Q110 2 124 12"/><rect x="114" y="14" width="40" height="10" fill="${SM}"/><rect x="114" y="24" width="80" height="5" fill="${SM}"/><path fill="none" stroke="${SM}" stroke-width="2.5" d="M160 29L150 58M164 29L176 58"/>`},
- thompson:{n:'Thompson',mag:20,rpm:460,cone:.3,bloom:.04,bloomMax:.8,vel:300,dmg:37,fall:[20,100,.45],tone:2000,model:'thompson',
-  p:build(20,i=>i<4?[.5,-6.2]:[1.3*Math.sin(i*.7)+.4,-2.6]),
+ thompson:{n:'Thompson',mag:20,rpm:462,cone:.3,bloom:.04,bloomMax:.8,vel:300,dmg:37.5,fall:[20,100,.45],tone:2000,model:'thompson',
+  p:curve(20,[[0,0,0],[3,1.5,-19],[8,5,-32],[13,2,-45],[19,8,-61]]),
   svg:`<rect x="2" y="20" width="40" height="14" fill="${WD}"/><rect x="40" y="16" width="64" height="16" fill="${SM}"/><rect x="104" y="21" width="60" height="5" fill="${SM}"/><path fill="${SM}" d="M72 32H82L80 58H71Z"/><path fill="${WD}" d="M44 32H55L50 50H41Z"/><path fill="${WD}" d="M118 26H128L126 48H117Z"/>`},
  smg:{n:'Custom SMG',mag:24,rpm:600,cone:.45,bloom:.035,bloomMax:.8,vel:240,dmg:30,fall:[20,100,.45],tone:2500,model:'smg',
-  p:build(24,i=>i<4?[-.3,-6]:[1.6*Math.sin(i*.8)-.2,-2.3]),
+  p:curve(24,[[0,0,0],[3,-1,-18],[8,-4,-30],[14,2,-44],[19,-3,-56],[23,1,-65]]),
   svg:`<path fill="none" stroke="${SM}" stroke-width="3" d="M6 20H44M6 34H44M6 18V36"/><rect x="44" y="16" width="86" height="16" fill="${SM}"/><rect x="130" y="21" width="30" height="5" fill="${SM}"/><path fill="${SM}" d="M92 32H102L100 58H91Z"/><path fill="${SM}" d="M56 32H66Q70 44 72 52L63 54Q60 44 56 32Z"/>`},
- sar:{n:'SAR',mag:16,rpm:340,cone:.2,bloom:.06,bloomMax:.7,vel:375,dmg:40,fall:[50,200,.6],tone:1800,model:'sar',semi:true,
+ sar:{n:'SAR',mag:16,rpm:343,cone:.2,bloom:.06,bloomMax:.7,vel:375,dmg:40,fall:[50,200,.6],tone:1800,model:'sar',semi:true,
   p:build(16,()=>[0,-9]),
   svg:`<path fill="${WD}" d="M2 24L40 18V34L6 42Z"/><rect x="40" y="18" width="50" height="14" fill="${SM}"/><rect x="90" y="19" width="46" height="12" fill="${WD}"/><rect x="136" y="22" width="58" height="4" fill="${SM}"/><path fill="${SM}" d="M70 32H80L77 46H68Z"/><path fill="${WD}" d="M40 32H52L46 48H36Z"/>`},
  p2:{n:'Пистолет',mag:10,rpm:400,cone:.35,bloom:.07,bloomMax:.9,vel:300,dmg:40,fall:[20,80,.5],tone:2600,model:'p2',semi:true,
@@ -51,7 +55,7 @@ const G={
 };
 const WK=['ak','lr','mp5','m249','thompson','smg','sar','p2','custom'],DISTS=[10,25,50,75,100,150,200];
 
-let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,ghost:false,kit:'hazmat',inf:false,gfx:'auto',ret:'cyan',kick:1,sight:'holo',drill:'free',map:'summer',tod:'day',mode:'rust',tm:'smooth',tlen:30,tinf:true,gs:false,rs:.5,dpi:800,cm:20.3,raw:true,days:{},custom:[],hist:[],best:{}};
+let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,ghost:false,kit:'hazmat',inf:false,gfx:'auto',ret:'cyan',kick:1,sight:'holo',drill:'free',map:'summer',tod:'day',mode:'rust',tm:'smooth',tlen:30,tinf:true,gs:false,rs:.5,ads:1,gv:0,dpi:800,cm:20.3,raw:true,days:{},custom:[],hist:[],best:{}};
 const DEF=JSON.parse(JSON.stringify(S));
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
 const hot=window.claude&&window.claude.hot;
@@ -67,7 +71,7 @@ function sanitize(){
  const D=DEF,num=(v,d,a,b)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d,pick=(v,l,d)=>l.includes(v)?v:d,isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
  for(const k of Object.keys(S))if(!(k in D))delete S[k];
  S.sens=num(S.sens,D.sens,.1,3);S.str=num(S.str,D.str,.3,1.8);S.fov=num(S.fov,D.fov,55,90);S.vol=num(S.vol,D.vol,0,1);S.kick=num(S.kick,D.kick,0,2);
- S.rs=num(S.rs,D.rs,.01,10);S.dpi=num(S.dpi,D.dpi,100,32000);S.cm=num(S.cm,D.cm,3,300);
+ S.rs=num(S.rs,D.rs,.01,10);S.ads=num(S.ads,D.ads,.1,3);S.gv=num(S.gv,0,0,1);S.dpi=num(S.dpi,D.dpi,100,32000);S.cm=num(S.cm,D.cm,3,300);
  S.muz=pick(S.muz,['none','brake','sil'],D.muz);S.gfx=pick(S.gfx,['auto','high','med','low'],D.gfx);S.ret=pick(S.ret,['cyan','red','green'],D.ret);
  S.drill=pick(S.drill,['free','f8','strafe','react','sw','burst','tr'],D.drill);S.map=pick(S.map,['summer','winter','desert','monument','forest','beach'],D.map);S.kit=pick(S.kit,['naked','burlap','hazmat','road','metal'],D.kit);S.tod=pick(S.tod,['day','eve','cloud'],D.tod);
  S.mode=pick(S.mode,['rust','track'],D.mode);S.tm=pick(S.tm,['smooth','reactive','sphere','speed','flick'],D.tm);S.tlen=pick(S.tlen,[30,60,0],D.tlen);S.tar=pick(S.tar,['grid','studio','open'],'grid');S.tball=pick(S.tball,['std','micro','jump'],'std');
@@ -1240,14 +1244,13 @@ const tg={x:0,y:0},tgBase={x:0,y:0},recA={x:0,y:0};
 const vj={x:0,y:0,z:0},punch={p:0,y:0},shake={p:0,y:0,r:0},lag={x:0,y:0},vk={k:0,v:0},bot={x:0,v:0,dir:1,next:0,ph:0},sway={p:0,y:0};
 let sess=null,series=null,heat=0,smokeT=-1e9;const gh={y:0,p:0},GHOST=$('ghost');const tail={x:0,y:0};const proj=[];
 const newSeries=()=>({t0:0,dmg:0,frags:0,ttk:0});
-const ZOOM={holo:1.3,simple:1.15,'8x':8,iron:1.1},zoomOf=()=>ZOOM[S.sight]||1.1;
+const ZOOM={holo:1.5,simple:1.15,'8x':8,iron:1.1},zoomOf=()=>ZOOM[S.sight]||1.1;
 // aim-in speed (1/s) and scoped sway per sight: the 8x is slow to raise and drifts more
 const ADSR={holo:7,simple:7.5,'8x':3.6,iron:8},SWAYK={holo:1,simple:1,'8x':1.7,iron:1};
-const pullOf=()=>1+(zoomOf()-1)*.6; // how much farther the mouse must travel when aimed, vs hip
 const mods=()=>{const cr=player.crouch||player.ctrl,mv=Math.abs(player.v)>.6,a=adsT>.5;
- return{rec:(cr?.5:1)*(S.muz==='brake'?.6:S.muz==='sil'?.85:1)*S.str,
-  cone:(a?1:2.3)*(cr?.6:1)*(mv?2.6:1)*({holo:.8,simple:.9,'8x':.75}[S.sight]||1)*(S.laser?.8:1)*(S.muz==='brake'?1.4:1),
-  vel:S.muz==='sil'?.75:1,dmg:S.muz==='sil'?.85:S.muz==='brake'?.9:1,mv,cr,a}};
+ return{rec:(cr?.5:1)*(S.muz==='brake'?.5:1)*(S.sight==='8x'?1.5:1)*S.str,
+  cone:(a?(S.sight==='holo'?.8:1)*(S.laser?.8:1):2.3*(S.laser?.5:1))*(cr?.6:1)*(mv?2.6:1),
+  vel:S.muz==='sil'?.75:1,dmg:S.muz==='sil'?.75:S.muz==='brake'?.85:1,mv,cr,a}};
 function falloff(d){const f=W_().fall;return 1-(1-f[2])*clamp((d-f[0])/(f[1]-f[0]),0,1)}
 function placeTargets(){dummy.root.position.set(bot.x,S.drill==='sw'?-200:TY()-(S.drill==='react'?2.3:0),-S.dist);for(const k in NEST)NEST[k].position.z=-S.dist;sun.shadow.needsUpdate=true;wall.position.set(0,0,S.drill==='sw'?-70:-S.dist-7);PLATES.root.position.set(0,S.drill==='sw'?0:S.drill==='tr'?TY():-200,S.drill==='tr'?18-S.dist:0)}
 function aimReset(){view.yaw=0;view.pitch=S.mode==='track'?Math.atan2(BALL_Y-(player.eye+.12),-BALL_Z):Math.atan2(1.3-(player.eye+.12),S.dist);tg.x=tg.y=tgBase.x=tgBase.y=recA.x=recA.y=0}
@@ -1788,7 +1791,7 @@ if(e.button===2)ads=false});
 host.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('mousemove',e=>{
  if(!(locked||(noLock&&(trig||ads))))return;
- const k=(S.gs?360/(S.cm/2.54*S.dpi):.022*S.sens)/(1+adsT*(pullOf()-1)),dx=e.movementX*k,dy=e.movementY*k;
+ const k=(S.gs?RUST_K*S.rs*S.fov:.022*S.sens)*cam.fov/S.fov*(1+adsT*(S.ads-1)),dx=e.movementX*k,dy=e.movementY*k;
  view.yaw-=dx*D2R;view.pitch=clamp(view.pitch-dy*D2R,-1.2,1.2);mouse.x+=dx;mouse.y+=dy;
  lag.x=clamp(lag.x-dx*.012,-.06,.06);lag.y=clamp(lag.y-dy*.012,-.06,.06);
 });
@@ -1844,7 +1847,7 @@ function syncAll(){
  const set=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
  set('dist',S.dist);set('o-sight',S.sight);set('o-laser',S.laser?1:0);set('o-muz',S.muz);set('o-bot',S.bot?1:0);set('o-drill',S.drill);set('o-map',S.map);set('o-tar',S.tar);set('o-tball',S.tball);set('o-tod',S.tod);set('o-arm',S.kit);set('o-inf',S.inf?1:0);set('o-gfx',S.gfx);set('o-ret',S.ret);set('mode',S.mode);set('o-tm',S.tm);set('o-tlen',S.tlen);set('o-tinf',S.tinf?1:0);
  const md=mods(),w=W_();
- $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+({holo:' · голо: разброс −20%, зум ×1.3',simple:' · простой: разброс −10%, зум ×1.15','8x':' · 8x: разброс −25%, зум ×8, мышь тянуть ×'+pullOf().toFixed(1)+', отдача на экране ×8, прицеливание ×2 дольше, качание +70%',iron:''}[S.sight])+(w.semi?' · полуавтомат':'')+(S.laser?' · лазер: разброс −20%, качание −50%':'')+(S.muz==='brake'?' · тормоз: отдача −40%, разброс +40%, урон −10%':S.muz==='sil'?' · глушитель: отдача −15%, пуля −25% (больше падение и упреждение), урон −15%, без вспышки':'')+(S.mode!=='track'?(()=>{const K=KIT[S.kit]||KIT.hazmat,p=K.p;return' · цель: '+K.n+(p.b?' (голова −'+Math.round(p.h*100)+'%, тело −'+Math.round(p.b*100)+'%, ноги −'+Math.round(p.l*100)+'%)':' (без защиты)')})():'')+(infOn()?' · бесконечные патроны':'');
+ $('att').textContent=w.n+': урон '+w.dmg+', пуля '+Math.round(w.vel*md.vel)+' м/с, отдача ×'+(md.rec/(md.cr?.5:1)/S.str).toFixed(2)+({holo:' · голо: разброс в прицеле −20%, зум ×1.5',simple:' · простой: зум ×1.15','8x':' · 8x: отдача +50%, зум ×8, мышь в прицеле ×8 медленнее',iron:''}[S.sight])+(w.semi?' · полуавтомат':'')+(S.laser?' · лазер: разброс −20%, от бедра −50%, качание −90%':'')+(S.muz==='brake'?' · тормоз: отдача −50%, урон −15%, без качания':S.muz==='sil'?' · глушитель: урон −25%, пуля −25% (больше падение), без вспышки':'')+(S.mode!=='track'?(()=>{const K=KIT[S.kit]||KIT.hazmat,p=K.p;return' · цель: '+K.n+(p.b?' (голова −'+Math.round(p.h*100)+'%, тело −'+Math.round(p.b*100)+'%, ноги −'+Math.round(p.l*100)+'%)':' (без защиты)')})():'')+(infOn()?' · бесконечные патроны':'');
 }
 function changed(rebuild){sun.shadow.needsUpdate=true;trkReset();drillReset();save();if(rebuild)rebuildGun();sess=null;reload(true);clearDecals();placeTargets();aimReset();series=null;syncAll();hud();best();drawChart(null);edStatus();trkRecs()}
 function setW(k){if(!G[k])return;S.w=k;changed(true)}
@@ -1868,15 +1871,17 @@ $('o-inf').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('o-arm').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&KIT[b.dataset.v]){S.kit=b.dataset.v;kitSync();changed(false)}});
 $('o-bot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const v=b.dataset.v;S.bot=v==='1';if(S.drill==='strafe'&&!S.bot)S.drill='free';bot.x=0;bot.v=0;changed(false)}});
 const fmt={sens:v=>(+v).toFixed(2),str:v=>'×'+(+v).toFixed(2),fov:v=>v+'°',kick:v=>'×'+(+v).toFixed(2),vol:v=>Math.round(v*100)+'%'};
-for(const k of ['sens','str','kick','fov','vol']){const el=$(k);el.value=S[k];$('o-'+k).textContent=fmt[k](S[k]);el.addEventListener('input',()=>{S[k]=+el.value;$('o-'+k).textContent=fmt[k](el.value);save();if(k==='vol'&&master)master.gain.value=S.vol;if(k==='str')syncAll()})}
-// sensitivity matched to the game: cm per 360° is the physical truth; Rust sens converts to it approximately
-const RUST_YAW=.1125;
-function gsSync(){$('gs').checked=S.gs;$('gsb').hidden=!S.gs;$('g-rs').value=S.rs;$('g-dpi').value=S.dpi;$('g-cm').value=(+S.cm).toFixed(1);$('sens').disabled=S.gs;$('raw').checked=S.raw;
- $('gs-st').textContent=S.gs?'Оборот 360° за '+(+S.cm).toFixed(1)+' см при '+S.dpi+' DPI. Пересчёт примерный.':'Работает ползунок выше.'}
+for(const k of ['sens','str','kick','fov','vol']){const el=$(k);el.value=S[k];$('o-'+k).textContent=fmt[k](S[k]);el.addEventListener('input',()=>{S[k]=+el.value;$('o-'+k).textContent=fmt[k](el.value);save();if(k==='vol'&&master)master.gain.value=S.vol;if(k==='str')syncAll();if(k==='fov')gsSync()})}
+// Rust turns the view by sens x FOV: 0.0015° per count per unit, 0.135° at FOV 90 (sens 0.2, 800 DPI, FOV 90 = 42.3 cm)
+const RUST_K=.0015,cmOf=()=>360/(RUST_K*S.rs*S.fov*S.dpi)*2.54;
+// older saves kept a typed cm/360 apart from the sens: turn it back into a sens
+if(!S.gv){if(Math.abs(S.cm-360/(.1125*S.rs*S.dpi)*2.54)>.05)S.rs=+(360*2.54/(S.cm*RUST_K*S.fov*S.dpi)).toFixed(3);S.gv=1}
+function gsSync(){S.cm=cmOf();$('gs').checked=S.gs;$('gsb').hidden=!S.gs;$('g-rs').value=+S.rs.toFixed(3);$('g-ads').value=S.ads;$('g-dpi').value=S.dpi;$('g-cm').value=S.cm.toFixed(1);$('sens').disabled=S.gs;$('raw').checked=S.raw;
+ $('gs-st').textContent=S.gs?'Оборот 360° за '+S.cm.toFixed(1)+' см при '+S.dpi+' DPI и FOV '+S.fov+'. Ставь FOV как в Rust: сенса там зависит от него.':'Работает ползунок выше.'}
 $('gs').addEventListener('change',()=>{S.gs=$('gs').checked;save();gsSync()});
 $('raw').addEventListener('change',()=>{S.raw=$('raw').checked;save();if(locked)document.exitPointerLock()});
-for(const id of ['g-rs','g-dpi','g-cm'])$(id).addEventListener('change',()=>{const rs=+$('g-rs').value,dpi=+$('g-dpi').value,cm=+$('g-cm').value;
- if(dpi>=100)S.dpi=Math.round(dpi);if(id==='g-cm'&&cm>0)S.cm=cm;else if(rs>0){S.rs=rs;S.cm=360/(RUST_YAW*rs*S.dpi)*2.54}save();gsSync()});
+for(const id of ['g-rs','g-ads','g-dpi','g-cm'])$(id).addEventListener('change',()=>{const rs=+$('g-rs').value,ad=+$('g-ads').value,dpi=+$('g-dpi').value,cm=+$('g-cm').value;
+ if(dpi>=100)S.dpi=Math.round(Math.min(dpi,32000));if(ad>=.1)S.ads=Math.min(ad,3);if(id==='g-cm'&&cm>=3)S.rs=Math.min(10,Math.max(.01,360*2.54/(cm*RUST_K*S.fov*S.dpi)));else if(rs>0)S.rs=Math.min(rs,10);save();gsSync()});
 gsSync();
 $('snd-test').addEventListener('click',()=>{audioInit();const w=W_(),n=w.semi?3:5,gap=w.semi?380:60000/w.rpm;for(let i=0;i<n;i++)setTimeout(sndShot,120+i*gap)});
 $('ghost').checked=S.ghost;$('ghost').addEventListener('change',()=>{S.ghost=$('ghost').checked;save()});
@@ -1954,7 +1959,7 @@ function frame(t){
  player.eye=lerp(player.eye,crouch?1.12:1.72,Math.min(1,dt*12));
  const moving=Math.abs(player.v)>.6;if(moving)player.bob+=dt*(crouch?7:10);
  adsT=clamp(adsT+(ads?1:-1)*dt*(ADSR[S.sight]||7),0,1);const ae=adsT*adsT*(3-2*adsT);
- const sa=(ae>.5?.05*(SWAYK[S.sight]||1):.12)*(S.laser?.5:1)*(crouch?.6:1)*(moving?2.2:1);
+ const sa=(ae>.5?.05*(SWAYK[S.sight]||1):.12)*(S.laser?.1:1)*(S.muz==='brake'?0:1)*(crouch?.6:1)*(moving?2.2:1);
  sway.p=sa*(Math.sin(clock*1.1)*.7+Math.sin(clock*2.3)*.3);sway.y=sa*(Math.cos(clock*.8)*.7+Math.sin(clock*1.9)*.3);
  punch.p*=Math.exp(-dt*16);punch.y*=Math.exp(-dt*16);shake.p*=Math.exp(-dt*22);shake.y*=Math.exp(-dt*22);shake.r*=Math.exp(-dt*14);
  if(moving){shake.p+=rnd(-.02,.02);shake.y+=rnd(-.02,.02)}
