@@ -1789,8 +1789,8 @@ let fsMode=null;const isFS=()=>fsMode!==null;
 // Chrome also refuses when asked too often).
 // Only a page that never got the mouse (an embedded viewer) is played without the lock, and every click asks again.
 let lockOK=false,lockBusy=false;
-function lockMouse(n=4){if(locked||lockBusy)return;lockBusy=true;
- reqLock().then(()=>{lockBusy=false;msg()},()=>{lockBusy=false;if(locked)return;if(n>1&&(lockOK||isFS()))setTimeout(()=>lockMouse(n-1),450);else{noLock=!lockOK;msg()}})}
+function lockMouse(n=4){if(locked||lockBusy)return;lockBusy=true;const fs=isFS();
+ reqLock().then(()=>{lockBusy=false;msg()},()=>{lockBusy=false;if(locked)return;if(n>1&&(lockOK||isFS()))setTimeout(()=>{if(!fs||isFS())lockMouse(n-1)},450);else{noLock=!lockOK;msg()}})}
 // raw input: unadjustedMovement skips Windows pointer acceleration; fall back to a plain lock where unsupported
 // some embedded viewers never settle the request: treat 800 ms without a lock as a refusal
 function reqLock(){return Promise.race([reqLock0(),new Promise((_,no)=>setTimeout(()=>locked?0:no(new Error('timeout')),800))])}

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iYkDKb38udHD2Wt38slnOv+indLK9t5zOADAHYR8OEs=' 'sha256-FLyG303InBahM3rUQJ4Q9lD3bqZaiG8fhUVQQYi7uvQ=' 'sha256-8jl/uCPaFQBoRKdRe65cn44NtrqB7A9yhen2l4BCOZw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iYkDKb38udHD2Wt38slnOv+indLK9t5zOADAHYR8OEs=' 'sha256-FLyG303InBahM3rUQJ4Q9lD3bqZaiG8fhUVQQYi7uvQ=' 'sha256-9JfCH77mP+T9dS2C5rzJjdpretR+OmQ/Q8beYqtq01o='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренажёр отдачи</title>
@@ -2410,8 +2410,8 @@ let fsMode=null;const isFS=()=>fsMode!==null;
 // Chrome also refuses when asked too often).
 // Only a page that never got the mouse (an embedded viewer) is played without the lock, and every click asks again.
 let lockOK=false,lockBusy=false;
-function lockMouse(n=4){if(locked||lockBusy)return;lockBusy=true;
- reqLock().then(()=>{lockBusy=false;msg()},()=>{lockBusy=false;if(locked)return;if(n>1&&(lockOK||isFS()))setTimeout(()=>lockMouse(n-1),450);else{noLock=!lockOK;msg()}})}
+function lockMouse(n=4){if(locked||lockBusy)return;lockBusy=true;const fs=isFS();
+ reqLock().then(()=>{lockBusy=false;msg()},()=>{lockBusy=false;if(locked)return;if(n>1&&(lockOK||isFS()))setTimeout(()=>{if(!fs||isFS())lockMouse(n-1)},450);else{noLock=!lockOK;msg()}})}
 // raw input: unadjustedMovement skips Windows pointer acceleration; fall back to a plain lock where unsupported
 // some embedded viewers never settle the request: treat 800 ms without a lock as a refusal
 function reqLock(){return Promise.race([reqLock0(),new Promise((_,no)=>setTimeout(()=>locked?0:no(new Error('timeout')),800))])}
