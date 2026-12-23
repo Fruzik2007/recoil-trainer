@@ -484,7 +484,283 @@ def at_(surf, u, v, h):
     return (p.x, p.z, -p.y)
 
 
-KITS = {'road': road, 'metal': metal, 'hazmat': hazmat}
+def bodyshape(node, roles, kit):
+    """distance from the joint's vertical axis to the mannequin, looked up by angle and height"""
+    J = json.load(open(os.path.join(here, 'body.json')))
+    P, F = [], []
+    for p in J[kit]:
+        if p['node'] == node and p['role'] in roles:
+            F += [[i + len(P) for i in p['f'][k:k + 3]] for k in range(0, len(p['f']), 3)]
+            P += [V(*(c / 1000 for c in p['v'][k:k + 3])) for k in range(0, len(p['v']), 3)]
+    T = BVHTree.FromPolygons(P, F)
+
+    def r(a, y, o=(0, 0, 0), el=0., d=.004):
+        D = V(math.sin(a) * math.cos(el), math.sin(el), math.cos(a) * math.cos(el))
+        c = V(o[0], y + o[1], o[2])
+        h = T.ray_cast(c + D * .6, -D, .6)
+        return .6 - h[3] if h[0] else d
+    return r
+
+
+def grid(f, na, nv, closed=True, holes=(), jag=.42, us=1):
+    """single cloth sheet f(i/na, j/nv) -> game point, with its own UVs; holes: cells left out"""
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new('UVMap')
+    n = na if closed else na + 1
+    R = [[bm.verts.new(V(*f(i / na, j / nv))) for i in range(n)] for j in range(nv + 1)]
+    for i, j in {(a + p, b + q) for a, b in holes for p in (0, 1) for q in (0, 1)}:  # torn, not cut
+        R[j][i % n].co = V(*f((i + jag * math.sin(i * 7.3 + j * 3.1)) / na, (j + jag * math.sin(i * 2.7 + j * 5.9)) / nv))
+    for j in range(nv):
+        for i in range(na):
+            if (i, j) in holes:
+                continue
+            q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            fc = bm.faces.new([R[b][a % n] for a, b in q])
+            for l, (a, b) in zip(fc.loops, q):
+                l[uvl].uv = (a * us / na - i * us // na, b / nv)  # stays inside 0..1, na must divide by us
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def twist(pts, r, step=.0115, seg=5, pitch=.034, seed=0, smooth=6):
+    """laid rope: a tube with two lobes turning along its length"""
+    P = catmull([Vector(p) for p in pts], smooth) if smooth > 1 else [Vector(p) for p in pts]
+    L = [0]
+    for a, b in zip(P, P[1:]):
+        L.append(L[-1] + (b - a).length)
+    n, Q, k = max(3, int(L[-1] / step)), [], 0
+    for i in range(n + 1):
+        d = L[-1] * i / n
+        while k < len(P) - 2 and d > L[k + 1]:
+            k += 1
+        Q.append(tuple(P[k].lerp(P[k + 1], (d - L[k]) / max(L[k + 1] - L[k], 1e-9))))
+    bm = wire(Q, r, seg, 1)
+    bm.verts.ensure_lookup_table()
+    for i in range(n + 1):
+        c = sum((bm.verts[i * seg + j].co for j in range(seg)), Vector()) / seg
+        for j in range(seg):
+            v = bm.verts[i * seg + j]
+            v.co = c + (v.co - c) * (1 + .24 * math.cos(2 * (2 * math.pi * j / seg - 2 * math.pi * L[-1] * i / n / pitch) + seed))
+    return bm
+
+
+def burlap():
+    m = Model('burlap')
+    C = dict(type='cloth')
+    # ---- poncho: sack cloth hanging in folds, gathered by a rope, torn hem and holes
+    XR = catmull([(t, r, 0) for t, r in ((0, .214), (.2, .191), (.55, .216), (.75, .234), (.88, .23), (.95, .172), (1, .078))], 8)
+    ZR = catmull([(t, r, 0) for t, r in ((0, .157), (.2, .14), (.55, .161), (.75, .161), (.88, .143), (.95, .113), (1, .064))], 8)
+
+    pel, tor = bodyshape('R', ('pel',), 'baggy'), bodyshape('U', ('tor',), 'baggy')
+
+    def at_t(P, t):
+        for a, b in zip(P, P[1:]):
+            if t <= b.x:
+                return lerp(a.y, b.y, max(-.6, (t - a.x) / max(b.x - a.x, 1e-6)))
+        return P[-1].y
+
+    def pr(a, y, h=0.):
+        """poncho point at angle a (0 = front) and height y in torso space"""
+        t = (y + .14) / .72
+        k = (.0105 * math.sin(a * 9 + 1.3) + .005 * math.sin(a * 17) + .004 * math.sin(a * 5 + y * 9)) * ss_(.55 - t, 0, .5) * (1 - .85 * gauss(t, .2, .045))
+        k += .004 * math.sin(a * 23 + 2 * math.sin(a * 3)) * gauss(t, .2, .1) * (1 - gauss(t, .2, .02))  # gathers above and below the rope
+        k += .006 * noise.noise(Vector((math.sin(a) * 2.2, math.cos(a) * 2.2, y * 13))) * ss_(1.02 - t, 0, .15) * (1 - gauss(t, .2, .03))
+        x, z = math.sin(a) * (at_t(XR, t) + k), math.cos(a) * (at_t(ZR, t) + k)
+        if y < .12:  # never let the trousers show through
+            q, b = math.hypot(x, z), math.atan2(x, z)
+            w = max(pel(b, y + .95), pel(b, y + .94), pel(b, y + .96), tor(b, y)) + .006
+            if q < w:
+                x, z = x * w / q, z * w / q
+        return (x + math.sin(a) * h, y, z + math.cos(a) * h)
+    hem = lambda a: -.15 - .02 * noise.noise(Vector((math.sin(a) * 4, math.cos(a) * 4, 3))) - .013 * abs(math.sin(a * 8.5 + math.sin(a * 3) * 2)) - .012 * math.cos(a * 2)
+    NA, NV = 88, 34
+    holes = {(9, 5), (10, 5), (9, 6), (61, 9), (62, 9), (62, 10), (30, 3), (31, 3), (79, 14), (47, 5), (47, 6)}
+    sheet = grid(lambda i, j: pr(2 * math.pi * i, lerp(hem(2 * math.pi * i), .58, j)), NA, NV, True, holes, us=2)
+    m.add(sheet, 'burlapD', 'U', bevel=0, sharp=180, uv='keep', zone='b', **C)
+    m.add(wire([pr(2 * math.pi * i / 40, .578, .002 + .002 * math.sin(i * 2.1)) for i in range(41)], .0058, 7, 1), 'burlapD', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+    fr = []
+    for i in range(54):  # loose threads along the hem
+        a = 2 * math.pi * (i + .5 * math.sin(i * 5.1)) / 54
+        y, l = hem(a), .013 + .016 * abs(math.sin(i * 3.7))
+        p, q = pr(a, y), pr(a + .03 * math.sin(i * 2.9), y - l, .002 * math.sin(i))
+        fr.append(wire([p, tuple(lerp(u, v, .5) + .0015 * math.sin(i * 1.3 + k) for k, (u, v) in enumerate(zip(p, q))), q], .00125, 3, 1))
+    m.add(join(*fr), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+    # sewn-on patches with big stitches
+    for a, y, w, h, mat, tl in ((.88, .09, .085, .075, 'cap', .1), (-2.35, .47, .07, .075, 'bandana', -.14), (-.72, -.075, .07, .065, 'boot', .12), (2.3, -.07, .08, .07, 'cap', -.1)):
+        sf = lambda u, v, a=a, y=y, tl=tl: pr(a + (u * math.cos(tl) - v * math.sin(tl)) / .19, y + u * math.sin(tl) + v * math.cos(tl), .0022)
+        m.add(plate(rrect(w, h, .006), .0022, sf, .017), mat, 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+        st = []
+        for sx in (-1, 1):
+            st += [wire([at_(sf, sx * (w / 2 - .007), v, .0022), at_(sf, sx * (w / 2 + .005), v + .002, .003)], .0011, 4, 1) for v in np.linspace(-h / 2 + .009, h / 2 - .009, 5)]
+            st += [wire([at_(sf, u, sx * (h / 2 - .007), .0022), at_(sf, u + .002, sx * (h / 2 + .005), .003)], .0011, 4, 1) for u in np.linspace(-w / 2 + .009, w / 2 - .009, 5)]
+        m.add(join(*st), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+    # ---- rope belt, two turns and a knot with frayed ends
+    for k in range(2):
+        m.add(twist([pr(2 * math.pi * i / 48, .009 - .0125 * k + .003 * math.sin(i * .7 + k * 2), .004) for i in range(49)], .0062, smooth=1, seed=k), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+    K = lambda u, v, h: at_(lambda p, q: pr(.5 + p / .17, q), u, v, h)
+    m.add(ball(.0135, *K(0, .003, .009), 1, .95, .8, 10, 7), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+    for s in (-1, 1):
+        m.add(twist([K(0, .003, .012), K(s * .024, .022, .016), K(s * .042, .012, .013), K(s * .03, -.007, .012), K(0, .001, .013)], .0052, seed=s), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+        e = K(s * .022 + .004, -.118 - s * .012, .008)
+        m.add(twist([K(s * .004, -.004, .013), K(s * .012, -.03, .012), K(s * .014, -.075, .01), e], .0052, seed=s), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+        m.add(join(*[wire([e, (e[0] + .006 * math.sin(q * 2.1), e[1] - .02, e[2] + .006 * math.cos(q * 2.1))], .0011, 3, 1) for q in range(6)]), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+
+    # ---- boards: split ends, cracks, bent nails, rope lashing
+    def board(node, zone, M, w, y0, y1, t, sd):
+        R = random.Random(sd)
+        end = lambda y, s: [(x * w / 2 * .97, y + s * R.uniform(-.011, .004)) for x in ((-.98, -.55, -.2, .1, .5, .98) if s < 0 else (.98, .6, .25, -.15, -.5, -.98))]
+        b = _flat(end(y0, -1) + [(w / 2, lerp(y0, y1, .4) + R.uniform(-.02, .02))] + end(y1, 1) + [(-w / 2, lerp(y0, y1, .6) + R.uniform(-.02, .02))], -t / 2, t / 2)
+        x, l = R.uniform(-.25, .25) * w, R.uniform(.05, .09)
+        cr = _flat([(x - .0016, y1 + .02), (x + .0012, y1 - l), (x + .003, y1 + .02)], -.1, .1)
+        kn = Matrix.Rotation(R.uniform(-.035, .035), 4, 'Z')
+        m.add(move(b, M @ kn), 'plankD', node, bevel=.0022, seg=1, cuts=[move(cr, M @ kn)], zone=zone, type='wood')
+        for y in (y0 + .028, y1 - .03):
+            N = M @ kn @ Matrix.Translation((R.uniform(-.2, .2) * w, y, t / 2))
+            m.add(move(dome(.0046, .0026), N), 'bolt', node, bevel=0, edge=False, sharp=70, zone=zone, type='metal', nc=1)
+    front_ = lambda ry: bent(.226, .725, c=(0, .3, 0), ry=ry)
+    for ry, xs, h0, h1 in ((0, (-.108, -.036, .036, .108), -.145, .145), (180, (-.074, 0, .074), -.135, .14)):
+        for i, x in enumerate(xs):
+            board('U', 'b', at(front_(ry), x, 0, .012), .067, h0 - .01 * (i % 2) - .006, h1 + (.012, -.008, .006, -.012)[i], .0165, 10 * ry + i)
+    board('U', 'b', at(front_(0), 0, -.004, .0285) @ Matrix.Rotation(rad(74), 4, 'Z'), .043, -.125, .128, .0125, 7)
+
+    def over(x, h=.006):
+        """height of the poncho above (x, z), for ropes that cross the shoulder"""
+        def y(z):
+            q = .579
+            while q > .3:
+                t = (q + .14) / .72
+                if (x / at_t(XR, t)) ** 2 + (z / at_t(ZR, t)) ** 2 <= 1:
+                    break
+                q -= .002
+            return q + h
+        return y
+    for sx in (-1, 1):
+        f, b = at_(front_(0), sx * .099, .118, .027), at_(front_(180), -sx * .079, .112, .027)
+        y = over(abs(f[0]) + .004)
+        mid = [(sx * (abs(f[0]) + .004), y(z), z) for z in (.095, .06, .025, -.015, -.05, -.085)]
+        m.add(twist([at_(front_(0), sx * .103, .085, .026), f] + mid + [b, at_(front_(180), -sx * .082, .08, .026)], .0062, seed=sx), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+    for y in (.075, -.095):
+        q = []
+        for i in range(57):
+            a = 2 * math.pi * i / 56
+            p = pr(a, .3 + y + .003 * math.sin(i * .9), .004)
+            for ry, lim in ((0, .72), (180, .55)):
+                d = math.atan2(math.sin(a - rad(ry)), math.cos(a - rad(ry)))
+                if abs(d) < lim:
+                    p = at_(front_(ry), d * .2 * 1.02, y, .0245 + .002 * math.sin(i))
+            q.append(p)
+        m.add(twist(q, .0056, smooth=1, seed=y), 'rope', 'U', bevel=0, sharp=180, zone='b', nc=1, **C)
+    # ---- shoulder pad cut from a tyre, burlap wound round the forearms
+    Z = dict(zone='l')
+    ty = bent(.0765, 1, .08, (0, -.012, 0), 90)
+    m.add(plate([(-.062, -.05, .012), (.062, -.05, .012), (.07, .04, .02), (.045, .115, .02), (-.045, .115, .02), (-.07, .04, .02)], .007, ty, .0175), 'rubber', 'AR', bevel=.0016, edge=False, type='rubber', **Z)
+    tr = [plate([(p.x + x, p.y + v) for p in fillet([(-.013, -.0085), (.011, -.0035), (.013, .0085), (-.011, .0035)][::1])], .006, lambda a, b: at_(ty, a, b, .006), 1) for v in np.arange(-.036, .1, .0205) for x in (-.038, 0, .038) if abs(x) < .03 or v < .07]
+    m.add(join(*tr), 'rubber', 'AR', bevel=0, edge=False, sharp=40, type='rubber', nc=1, **Z)
+    for y in (-.066, -.03):
+        m.add(twist([at_(bent(.0715, 1, c=(0, y, 0)), 2 * math.pi * .0715 * i / 26, .003 * math.sin(i), .001 + (.0135 if abs(math.atan2(math.sin(2 * math.pi * i / 26 - math.pi / 2), math.cos(2 * math.pi * i / 26 - math.pi / 2))) < .85 else 0)) for i in range(27)], .0046, smooth=1), 'rope', 'AR', bevel=0, sharp=180, type='cloth', nc=1, **Z)
+
+    def bind(node, roles, y0, y1, turns, mat, h=.004, na=22, lift=.0075):
+        """strip wound round a limb: overlapping turns with a raised edge"""
+        r = bodyshape(node, roles, 'baggy')
+        rows = turns * 3
+        R0 = [[max(r(2 * math.pi * i / na, lerp(y0, y1, j / rows)), r(2 * math.pi * i / na, lerp(y0, y1, j / rows) + .012), .02) for i in range(na)] for j in range(rows + 1)]
+
+        def f(i, j):
+            jj, a = round(j * rows), 2 * math.pi * i
+            ii = round(i * na) % na
+            q = min((R0[jj][ii] + R0[jj][ii - 1] + R0[jj][(ii + 1) % na]) / 3, .1) + h + (lift, .0005, lift * .5)[jj % 3] + .002 * noise.noise(Vector((a * 2, jj * .9, 1)))
+            return (math.sin(a) * q, lerp(y0, y1, j) + .011 * math.sin(a + jj * .2) + .002 * math.sin(a * 5 + jj), math.cos(a) * q)
+        m.add(grid(f, na, rows, us=2), mat, node, bevel=0, sharp=60, uv='keep', type='cloth', **Z)
+    for sx, n in SIDES:
+        bind('E' + n, ('fa', 'hand'), -.262, -.1, 5, 'burlapD', .003)
+        bind('L' + n, ('leg',), -.462, -.36, 3, 'cap' if sx > 0 else 'burlapD', .004)
+        m.add(twist([at_(bent(.1005, 1, c=(0, -.375, 0)), 2 * math.pi * .1005 * i / 26, .004 * math.sin(i * 1.1), .001) for i in range(27)], .0042, smooth=1), 'rope', 'L' + n, bevel=0, sharp=180, type='cloth', nc=1, **Z)
+        # shins: two boards each
+        sh = bent(.0935, 1.0, c=(0, -.585, .003))
+        for i, u in enumerate((-.031, .031)):
+            board('L' + n, 'l', at(sh, u, 0, .0085), .056, -.108 - .008 * (i ^ (sx > 0)), .108 + .008 * i, .0142, 50 + i + 3 * sx)
+        for y in (-.515, -.655):
+            q = []
+            for i in range(27):
+                a = 2 * math.pi * i / 26
+                d = math.atan2(math.sin(a), math.cos(a))
+                q.append(at_(bent(.0935, 1, c=(0, y, .003)), d * .0935, .003 * math.sin(i * .8), .0205 if abs(d) < .62 else .0045))
+            m.add(twist(q, .0052, smooth=1, seed=y), 'rope', 'L' + n, bevel=0, sharp=180, type='cloth', nc=1, **Z)
+    # ---- bandana tied over the nose, its corner hanging on the chest
+    hd = bodyshape('H', ('head',), 'baggy')
+    H = dict(zone='h', type='cloth')
+    NB, KB = 48, 13
+    top = lambda a: .034 + .004 * math.cos(a) - .003 * math.cos(2 * a)
+    bot = lambda a: -.062 - .075 * max(0, 1 - abs(a) / 1.25) ** 1.1 - .012 * gauss(abs(a), 1.7, .5) + .03 * ss_(abs(a), 1.9, 3.1)
+    raw = [[hd(-math.pi + 2 * math.pi * i / NB, max(-.05, lerp(bot(-math.pi + 2 * math.pi * i / NB), top(-math.pi + 2 * math.pi * i / NB), j / KB))) for i in range(NB)] for j in range(KB + 1)]
+    for _ in range(3):  # cloth bridges the hollows of the face
+        raw = [[max(raw[j][i], (raw[j][i - 1] + raw[j][(i + 1) % NB]) / 2, (raw[max(j - 1, 0)][i] + raw[min(j + 1, KB)][i]) / 2) for i in range(NB)] for j in range(KB + 1)]
+    for i in range(NB):  # stretched from the nose to the corner that lies over the collar
+        a = -math.pi + 2 * math.pi * i / NB
+        ys = [lerp(bot(a), top(a), j / KB) for j in range(KB + 1)]
+        w = [raw[j][i] for j in range(KB + 1)]
+        for j, y in enumerate(ys):
+            if y < -.066:
+                p = pr(a, min(y + .655, .578), .016 if y > -.092 else .009)
+                w[j] = max(w[j], math.hypot(p[0], p[2]))
+        for j, y in enumerate(ys):  # upper envelope along the drop
+            for p in range(j):
+                for q in range(j + 1, KB + 1):
+                    w[j] = max(w[j], lerp(w[p], w[q], (y - ys[p]) / (ys[q] - ys[p])))
+            raw[j][i] = lerp(raw[j][i], w[j], ss_(1.75 - abs(a), 0, .35))
+
+    def ban(i, j):
+        a = -math.pi + 2 * math.pi * i
+        jj, y = round(j * KB), lerp(bot(a), top(a), j)
+        drop = max(0, -.045 - y)
+        q = raw[jj][round(i * NB) % NB] + .0065 + .002 * math.sin(y * 85 + 2.2 * math.cos(a * 2)) * (.4 + .6 * abs(math.sin(a))) + .0028 * math.sin(a * 7 + y * 14) * min(1, drop * 22)
+        return (math.sin(a) * q, y, math.cos(a) * q)
+    m.add(grid(ban, NB, KB, us=4), 'bandana', 'H', bevel=0, sharp=180, uv='keep', nc=1, **H)  # hits count by what is under it: face, neck or chest
+    m.add(wire([ban(i / NB, 1) for i in range(NB + 1)], .0032, 6, 1), 'bandana', 'H', bevel=0, sharp=180, nc=1, **H)
+    bk = ban(0, .55)
+    m.add(ball(.0145, bk[0], bk[1], bk[2] - .006, 1.1, .85, .8, 10, 7), 'bandana', 'H', bevel=0, sharp=180, nc=1, **H)
+    for s in (-1, 1):
+        m.add(wire([(bk[0], bk[1], bk[2] - .009), (s * .018, bk[1] - .022, bk[2] - .02), (s * .027, bk[1] - .055, bk[2] - .012), (s * .041, bk[1] - .088, bk[2] - .02)], .0036, 8, 4, 3.4), 'bandana', 'H', bevel=0, sharp=180, nc=1, **H)
+    # ---- worn cap: six panels, seams, button, curved peak
+    c0 = (0, .078, .002)
+    NC, KC = 48, 12
+    el = lambda j: rad(lerp(-3, 90, j))
+    rw = [[hd(2 * math.pi * i / NC, 0, c0, min(el(j / KC), rad(89.5)), .09) for i in range(NC)] for j in range(KC + 1)]
+    for _ in range(4):
+        rw = [[max(rw[j][i], (rw[j][i - 1] + rw[j][(i + 1) % NC]) / 2) for i in range(NC)] for j in range(KC + 1)]
+
+    def cap(i, j):
+        a, e, jj = 2 * math.pi * i, el(j), round(j * KC)
+        seam = abs(math.sin(a * 3 + .0))
+        q = (rw[jj][round(i * NC) % NC] if jj < KC else sum(rw[KC]) / NC) + .0095 + .004 * math.sin(j * math.pi) + .0022 * (seam ** .5 - .6) * math.cos(e) + .0045 * noise.noise(Vector((math.sin(a) * 1.7, math.cos(a) * 1.7, j * 4))) * (1 - j)
+        return (math.sin(a) * math.cos(e) * q, c0[1] + math.sin(e) * q, c0[2] + math.cos(a) * math.cos(e) * q)
+    m.add(grid(cap, NC, KC), 'cap', 'H', bevel=0, sharp=180, uv='keep', **H)
+    for lift, r in ((0, .0034), (1.6 / KC, .0014)):
+        m.add(wire([cap(i / NC, 0) if not lift else tuple(lerp(u, v, .6) * k for u, v, k in zip(cap(i / NC, 1 / KC), cap(i / NC, 2 / KC), (1.012, 1, 1.012))) for i in range(NC + 1)], r, 6, 1), 'cap', 'H', bevel=0, sharp=180, nc=1, **H)
+    tp = cap(0, 1)
+    m.add(move(dome(.0075, .005), Matrix.Translation(V(*tp))), 'cap', 'H', bevel=0, sharp=180, nc=1, **H)
+
+    def peak(u, v):
+        a = lerp(-1.02, 1.02, u)
+        p = cap((a / (2 * math.pi)) % 1 if abs(a) > 1e-9 else 0, 0)
+        i = (a / (2 * math.pi)) * NC
+        k = math.floor(i)
+        A, B_ = cap((k % NC) / NC, 0), cap(((k + 1) % NC) / NC, 0)
+        p = tuple(lerp(s_, e_, i - k) for s_, e_ in zip(A, B_))
+        d = .074 * max(0, 1 - abs(a / 1.02) ** 2.6) ** .6 * v
+        x = p[0] * .985 + math.sin(a) * d * .35
+        return (x, p[1] + .003 - .16 * d - 3.4 * x * x * v - .004 * v * v, p[2] * .985 + d)
+    pk = grid(peak, 18, 5, False)
+    rim = [peak(i / 24, 1) for i in range(25)]
+    bmesh.ops.solidify(pk, geom=pk.faces[:] + pk.edges[:] + pk.verts[:], thickness=.0034)
+    m.add(pk, 'cap', 'H', bevel=0, sharp=60, **H)
+    m.add(wire(rim, .0026, 6, 1), 'cap', 'H', bevel=0, sharp=180, nc=1, **H)
+    m.add(join(*[wire([tuple(q + (.0022 if k == 1 else 0) for k, q in enumerate(peak(i / 24, v))) for i in range(2, 23)], .0009, 3, 1) for v in (.5, .72)]), 'cap', 'H', bevel=0, sharp=180, nc=1, **H)
+    return m
+
+
+KITS = {'road': road, 'metal': metal, 'hazmat': hazmat, 'burlap': burlap}
+BODY = {'hazmat': 'suit', 'burlap': 'baggy'}  # clothing shape under the outfit
 VIEWS = {'front': ((.45, 1.45, 2.3), (0, 1.13, 0), 62, (760, 1000)), 'back': ((-1.1, 1.5, -2.1), (0, 1.13, 0), 62, (760, 1000)), 'head': ((.28, 1.7, .72), (0, 1.6, 0), 60, (800, 700))}
 
 
@@ -493,7 +769,7 @@ def build(k, path, opt):
     C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
     N = {n: C @ Matrix([a[i::4] for i in range(4)]) @ C.inverted() for n, a in J['nodes'].items()}
     solid = []
-    for p in J['suit' if k == 'hazmat' else 'parts']:
+    for p in J[BODY.get(k, 'parts')]:
         v = np.array(p['v'], float).reshape(-1, 3) / 1000
         v = np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
         w = np.array(N[p['node']])
@@ -504,7 +780,7 @@ def build(k, path, opt):
         for r, t in solid:
             me = bpy.data.meshes.new('body')
             me.from_pydata(t.tolist(), [], np.arange(len(t)).reshape(-1, 3).tolist())
-            me.materials.append(material('rubber' if k == 'hazmat' and r in ('hand', 'foot') else 'suit' if k == 'hazmat' else 'burlapC' if r in ('head', 'hand', 'neck') else 'boot' if r == 'foot' else 'hoodie'))
+            me.materials.append(material('rubber' if k == 'hazmat' and r in ('hand', 'foot') else 'suit' if k == 'hazmat' else 'skin' if r in ('head', 'hand', 'neck') else 'burlapC' if k == 'burlap' else 'boot' if r == 'foot' else 'hoodie'))
             bpy.context.scene.collection.objects.link(bpy.data.objects.new('body', me))
         for v, (eye, tgt, lens, size) in VIEWS.items():
             render(os.path.join(opt['render'], k + '-' + v + '.png'), eye, tgt, lens, size)
