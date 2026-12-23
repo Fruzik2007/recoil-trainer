@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iYkDKb38udHD2Wt38slnOv+indLK9t5zOADAHYR8OEs=' 'sha256-BeA48Z2jFh2sTMELj2m/mn+G139Hu7LMLT7JraiKduU=' 'sha256-ikPjWNjbHQysckx8Fs/KZgA3QVvljfpii417Q7MgBtQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iYkDKb38udHD2Wt38slnOv+indLK9t5zOADAHYR8OEs=' 'sha256-aHRx40NHHd6zgl7iyaTUT3i75JbJGPWV+0OO7eHQmqA=' 'sha256-EdJ8WbFaIXqH03StVbyuqzclFJq8YWQQy5zPl17meSM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренажёр отдачи</title>
@@ -523,8 +523,102 @@ setTimeout(()=>{if(!window.__rt3){const l=document.getElementById('load');l.text
  const mo=new MutationObserver(viz);for(const id of ['acc','z-h','z-b','z-l','z-m'])mo.observe($(id),{childList:true,characterData:true,subtree:true});
 })();
 </script>
-<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"},"integrity":{"./vendor/three/build/three.module.js":"sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk","./vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js":"sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw","./vendor/three/examples/jsm/math/SimplexNoise.js":"sha384-oIjfHQjy3zQoYUu3Y1vAmxY/ctwrSlPYUHMXC2gS8TZrPBepAFWa/YQ1C6skFznv","./vendor/three/examples/jsm/objects/Sky.js":"sha384-wuDrkXs4/6ZP+utdQQ7XggxDVg1Lt50OuvF4p/Ac5chibUcyJqnBdJqACclm1Hea","./vendor/three/examples/jsm/postprocessing/EffectComposer.js":"sha384-L+Ns9skCAqjab7aG8LH5VLknBCoENW7p37sOj39jnITwlWZFabWc29JwzgYf6ygy","./vendor/three/examples/jsm/postprocessing/GTAOPass.js":"sha384-edLjyhB5F43zh4EO7rUkxkUzFoT3qa42ZVLqK8JwDeieeOEua8z1tTiAQF5fmly3","./vendor/three/examples/jsm/postprocessing/MaskPass.js":"sha384-SDM80tiGflO8UDV/QzR/mASjcc/+wF7KfRVFNHJUIPcTctwoPI8GoWVTlccZw7V4","./vendor/three/examples/jsm/postprocessing/OutputPass.js":"sha384-pAQ55aG4oXjA92n2goVLMWU14Ik/bNUs29MfxOM6meGyGzTJoFm7WxEU0D0SqsNI","./vendor/three/examples/jsm/postprocessing/Pass.js":"sha384-gSqIFh8vMmp1veyOysIS3KPVUl/A5JPefYvW4b89OeYeW0bwkrjN7qcC1h0XJK/K","./vendor/three/examples/jsm/postprocessing/RenderPass.js":"sha384-JBzMcXwTgF2e9tw3AU4+jg+nVDdl7hTHlT0C5qZVa/1DUUe/KIm4L3e2jorIH28/","./vendor/three/examples/jsm/postprocessing/SMAAPass.js":"sha384-KMSgC3atgu0arTMGveWOKuCxZdEbhymfjmW5QAg5Mocen0rPsHjqeHzl+YvV5HzJ","./vendor/three/examples/jsm/postprocessing/ShaderPass.js":"sha384-zetU6HhR/vTtgSvnS9DE+GQPZhVT/ZOSLa/1+DSM6rkM9hvBgQWr9bCEosZt93ch","./vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js":"sha384-NLbvCtTvm5zjFCKW1mFWUjcnFLVOn258z3hKOAoYCXJ1DtQO54I+x5LPquFbIig+","./vendor/three/examples/jsm/shaders/CopyShader.js":"sha384-kzVlcj2amFaRNIWZ5zE0PmIN+QTNWWvrgKk31S8N/7w0nf7Qq3xqxHRLbD2UPPSl","./vendor/three/examples/jsm/shaders/GTAOShader.js":"sha384-MeCX0JF6U49Em8+Vfk2HF1RUz9bbhxG4wu4j7HGVeiozSSYvpfRgFEE6MbPFuz2M","./vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js":"sha384-a6qrIDfNt1Ss7Z4VtgMalz9gq8H/Up3lSSf1Agc4HRaDMvNd9eP9k7DckAv5JxQF","./vendor/three/examples/jsm/shaders/OutputShader.js":"sha384-CdpJL3xlIkjJQAbzgyazSoOx+/oBcwUCsBVSU25SKy8/PEdYEn24U+4mnmx3R4YX","./vendor/three/examples/jsm/shaders/PoissonDenoiseShader.js":"sha384-HG2Z3MfIRgZp03Kun8oE6+/yL4nDXDoYV06b9eYYwLeTEkMaWmBuFCq3Ll1drtF0","./vendor/three/examples/jsm/shaders/SMAAShader.js":"sha384-gKkT3VUEC3lcM7aeYOfRRpYwB11FQYcpoV7hTu9c8E+Trmmzd1oOO5iwFoGFMKv/","./vendor/three/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"},"integrity":{"./models/ak.js":"sha384-Q2gjOeLjvsKVWxNSyzk2ClnUaOWzOTGf2cv78LjJEQ1FFoJx3HUIiVW6iMWxgRCH","./models/hands.js":"sha384-xlUyv7JClbLbLUZERQQWeU7tdG43M5xDlV9l6JwKCxg0r2Xc2guu515CTUFgMRhV","./models/metal.js":"sha384-FOuQyhbf66KZU8ajxgb4ui5V72Da72juozVprzF54RZZniwJEhAHy2vt/Pg3jDlc","./models/mp5.js":"sha384-3vE6SvJsWqE3ErQ0IuAsF0TSZqPa3f/ldDzQZBFUlGBaF3WH6kqR2FVKxhdW0Cf+","./models/road.js":"sha384-8WwgV06ET+fM1EGQWK5x6vMCapFYsfaVDWzLKG3G0lRaeDiDZR0kBrkZl3yPOuxy","./vendor/three/build/three.module.js":"sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk","./vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js":"sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw","./vendor/three/examples/jsm/loaders/GLTFLoader.js":"sha384-Lq1Wl94so5JCKGDvezrdVMJhdeKQkwb8iwRo59QrPPd61CnrCJZLxYmFlQ8ZuOKR","./vendor/three/examples/jsm/math/SimplexNoise.js":"sha384-oIjfHQjy3zQoYUu3Y1vAmxY/ctwrSlPYUHMXC2gS8TZrPBepAFWa/YQ1C6skFznv","./vendor/three/examples/jsm/objects/Sky.js":"sha384-wuDrkXs4/6ZP+utdQQ7XggxDVg1Lt50OuvF4p/Ac5chibUcyJqnBdJqACclm1Hea","./vendor/three/examples/jsm/postprocessing/EffectComposer.js":"sha384-L+Ns9skCAqjab7aG8LH5VLknBCoENW7p37sOj39jnITwlWZFabWc29JwzgYf6ygy","./vendor/three/examples/jsm/postprocessing/GTAOPass.js":"sha384-edLjyhB5F43zh4EO7rUkxkUzFoT3qa42ZVLqK8JwDeieeOEua8z1tTiAQF5fmly3","./vendor/three/examples/jsm/postprocessing/MaskPass.js":"sha384-SDM80tiGflO8UDV/QzR/mASjcc/+wF7KfRVFNHJUIPcTctwoPI8GoWVTlccZw7V4","./vendor/three/examples/jsm/postprocessing/OutputPass.js":"sha384-pAQ55aG4oXjA92n2goVLMWU14Ik/bNUs29MfxOM6meGyGzTJoFm7WxEU0D0SqsNI","./vendor/three/examples/jsm/postprocessing/Pass.js":"sha384-gSqIFh8vMmp1veyOysIS3KPVUl/A5JPefYvW4b89OeYeW0bwkrjN7qcC1h0XJK/K","./vendor/three/examples/jsm/postprocessing/RenderPass.js":"sha384-JBzMcXwTgF2e9tw3AU4+jg+nVDdl7hTHlT0C5qZVa/1DUUe/KIm4L3e2jorIH28/","./vendor/three/examples/jsm/postprocessing/SMAAPass.js":"sha384-KMSgC3atgu0arTMGveWOKuCxZdEbhymfjmW5QAg5Mocen0rPsHjqeHzl+YvV5HzJ","./vendor/three/examples/jsm/postprocessing/ShaderPass.js":"sha384-zetU6HhR/vTtgSvnS9DE+GQPZhVT/ZOSLa/1+DSM6rkM9hvBgQWr9bCEosZt93ch","./vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js":"sha384-NLbvCtTvm5zjFCKW1mFWUjcnFLVOn258z3hKOAoYCXJ1DtQO54I+x5LPquFbIig+","./vendor/three/examples/jsm/shaders/CopyShader.js":"sha384-kzVlcj2amFaRNIWZ5zE0PmIN+QTNWWvrgKk31S8N/7w0nf7Qq3xqxHRLbD2UPPSl","./vendor/three/examples/jsm/shaders/GTAOShader.js":"sha384-MeCX0JF6U49Em8+Vfk2HF1RUz9bbhxG4wu4j7HGVeiozSSYvpfRgFEE6MbPFuz2M","./vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js":"sha384-a6qrIDfNt1Ss7Z4VtgMalz9gq8H/Up3lSSf1Agc4HRaDMvNd9eP9k7DckAv5JxQF","./vendor/three/examples/jsm/shaders/OutputShader.js":"sha384-CdpJL3xlIkjJQAbzgyazSoOx+/oBcwUCsBVSU25SKy8/PEdYEn24U+4mnmx3R4YX","./vendor/three/examples/jsm/shaders/PoissonDenoiseShader.js":"sha384-HG2Z3MfIRgZp03Kun8oE6+/yL4nDXDoYV06b9eYYwLeTEkMaWmBuFCq3Ll1drtF0","./vendor/three/examples/jsm/shaders/SMAAShader.js":"sha384-gKkT3VUEC3lcM7aeYOfRRpYwB11FQYcpoV7hTu9c8E+Trmmzd1oOO5iwFoGFMKv/","./vendor/three/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv"}}</script>
 <script type="module">
+/* ---------- gunfire synthesis ----------
+   Pure functions: numbers in, Float32Array out. No WebAudio here, so shots can be rendered ahead of time
+   and checked from node (tools/sound-check.mjs). tools/build.mjs puts this file in front of game.js. */
+const SR=48000;
+function srng(seed){let s=(seed*2654435761)>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+const lpK=f=>1-Math.exp(-2*Math.PI*Math.min(f,SR*.45)/SR);
+// ringing body driven by a burst of noise: a dull knock at low q, a metallic clack at high q
+function reson(out,at,f,dec,g,R,burst=.0006){const i0=Math.max(0,Math.round(at*SR)),r=Math.exp(-1/(dec*SR)),c=2*r*Math.cos(2*Math.PI*f/SR),nb=Math.max(2,burst*SR|0),n=Math.min(out.length-i0,dec*7*SR|0);
+ const k=g*Math.min(1,2*Math.PI*f/SR)*1.6/Math.sqrt(nb/24);let a=0,b=0;
+ for(let i=0;i<n;i++){const x=i<nb?(R()*2-1)*(1-i/nb):0,y=x+c*a-r*r*b;b=a;a=y;out[i0+i]+=y*k}}
+// steel on steel: a handful of unrelated partials that die within a few milliseconds, plus the contact click
+const PART=[1,1.52,2.17,2.94,4.1];
+function metal(out,at,f,g,dec,R){
+ for(let j=0;j<PART.length;j++)if(f*PART[j]<15000)reson(out,at,f*PART[j]*(.97+R()*.06),dec/(1+j*.55),g*[1,.8,.75,.5,.35][j],R);
+ const i0=Math.max(0,Math.round(at*SR)),n=SR*.004|0;let lp=0;for(let i=0;i<n&&i0+i<out.length;i++){const x=R()*2-1;lp+=(x-lp)*.35;out[i0+i]+=(x-lp)*g*.5*Math.exp(-i/(SR*.0007))}}
+/* One recipe per gun.
+   pw: length of the muzzle pressure pulse, ms (bigger bore, longer pulse); pg: its level
+   crk: supersonic crack level (rifles); body: noise blast, filter falls f0→f1 with time constant fd;
+   a1/t1 fast part, a2/t2 slow part of the blast; sub: [from Hz, to Hz, length s, level] gas thump;
+   fm: [Hz, decay s, level] resonances of barrel and receiver; mech: [delay ms, Hz, level, decay ms] action parts;
+   cst: low-mid slam [level, decay s, centre Hz]; hp: low cut; drv: saturation; len: seconds; vol; wet: how much goes to the echo */
+const SHOT={
+ ak:      {pw:.62,pg:1,  crk:.75,f0:7200, f1:420,fd:.028,a1:1,  t1:.016,a2:.42,t2:.085,cst:[1,.045,330],sub:[128,46,.15,1.05],fm:[[410,.03,.55],[980,.016,.5],[2150,.009,.45]],mech:[[7,1150,.5,13],[41,820,.46,16],[47,2300,.2,7]],hp:35, drv:2.6,len:.62,vol:1,   wet:1},
+ lr:      {pw:.42,pg:.9, crk:1,  f0:10500,f1:900,fd:.018,a1:1,  t1:.011,a2:.28,t2:.055,cst:[.75,.026,470],sub:[165,66,.09,.62], fm:[[760,.014,.4],[1900,.01,.5],[3600,.006,.45]],mech:[[6,2400,.24,8],[34,1900,.24,9]],hp:70, drv:2,  len:.46,vol:.96,wet:.8},
+ mp5:     {pw:.36,pg:.6, crk:.12,f0:5200, f1:820,fd:.012,a1:1,  t1:.009,a2:.2, t2:.036,cst:[.8,.02,430],sub:[190,88,.06,.55], fm:[[620,.011,.6],[1350,.009,.6],[2600,.005,.3]],mech:[[4,2700,.42,7],[27,1750,.34,9]],hp:95, drv:1.7,len:.3, vol:.92,wet:.5},
+ m249:    {pw:.6, pg:1,  crk:.7, f0:6800, f1:340,fd:.034,a1:1,  t1:.018,a2:.5, t2:.1,  cst:[1.1,.055,270],sub:[112,38,.2,1.2],  fm:[[300,.04,.6],[830,.02,.5],[1700,.01,.4]],mech:[[7,980,.4,15],[30,3300,.14,5],[44,3900,.13,5],[59,3500,.12,5]],hp:30,drv:2.8,len:.7,vol:1,wet:1.1},
+ thompson:{pw:.8, pg:.85,crk:0,  f0:3600, f1:360,fd:.022,a1:1,  t1:.014,a2:.34,t2:.07, cst:[1,.036,290],sub:[122,48,.13,1.05],fm:[[260,.03,.7],[640,.018,.6],[1250,.009,.3]],mech:[[0,900,.36,15],[36,1300,.26,11]],hp:35,drv:2.2,len:.48,vol:.95,wet:.65},
+ smg:     {pw:.34,pg:.55,crk:.05,f0:6800, f1:1300,fd:.01,a1:1,  t1:.007,a2:.16,t2:.03, cst:[.6,.014,620],sub:[215,105,.045,.4],fm:[[1150,.008,.5],[2350,.006,.6],[4100,.004,.3]],mech:[[0,1700,.44,9],[25,2200,.28,8]],hp:140,drv:1.8,len:.26,vol:.92,wet:.42},
+ sar:     {pw:.6, pg:1.1,crk:1.1,f0:9000, f1:460,fd:.03, a1:1,  t1:.015,a2:.4, t2:.095,cst:[.95,.042,360],sub:[135,44,.16,.95], fm:[[520,.026,.45],[1500,.012,.5],[3100,.007,.5]],mech:[[9,1450,.36,12],[52,1050,.36,14]],hp:40, drv:2.3,len:.62,vol:1,wet:1.1},
+ p2:      {pw:.38,pg:.8, crk:.3, f0:9500, f1:1050,fd:.011,a1:1, t1:.008,a2:.18,t2:.036,cst:[.75,.017,560],sub:[200,86,.06,.5],  fm:[[900,.01,.4],[2700,.007,.6],[4800,.004,.35]],mech:[[7,3000,.36,8],[33,2500,.32,8]],hp:110,drv:1.8,len:.3,vol:.94,wet:.55},
+};
+// one shot, two channels: the hit itself is shared, the hiss of the blast differs left and right
+function synthShot(p,seed,sil){
+ const R=srng(seed+11),n=(sil?.32:p.len)*SR|0,v=1+(R()-.5)*.07,mid=new Float32Array(n),act=new Float32Array(n),ch=[new Float32Array(n),new Float32Array(n)];
+ const tp=p.pw*(sil?2.6:1)*1e-3*SR,pg=p.pg*(sil?.3:1);
+ // pressure pulse (Friedlander wave): steep front, then suction
+ for(let i=0;i<Math.min(n,tp*9);i++){const x=i/tp;mid[i]+=1.5*pg*(1-x)*Math.exp(-1.15*x)*Math.min(1,(i+1)/(sil?14:2))}
+ // ground bounce of the same pulse, softer and a little later
+ {const d=.0052*SR|0;for(let i=0;i<Math.min(n-d,tp*12);i++){const x=i/(tp*1.7);mid[i+d]+=.42*pg*(1-x)*Math.exp(-1.1*x)*Math.min(1,i/9)}}
+ // gas thump
+ {const [f0,f1,d,g]=p.sub;let ph=0;for(let i=0;i<n;i++){const t=i/SR,f=(f1+(f0-f1)*Math.exp(-t/(d*.28)))*v;ph+=2*Math.PI*f/SR;const e=Math.min(1,t/.0012)*Math.exp(-t/(d*.42));if(e<1e-4&&t>d)break;mid[i]+=Math.sin(ph)*e*g*(sil?.75:1.05)}}
+ for(const [f,d,g] of p.fm)if(!sil||f<900)reson(mid,.0002,f*v,d,g*(sil?.25:.45),R,.0035);
+ // blast noise: falling three-pole filter; pink-ish source
+ for(let c=0;c<2;c++){const N=srng(seed*7+c+3),o=ch[c];let a=0,b=0,d=0,q=0,hs=0,c1=0,c2=0,c3=0;const kc=lpK(sil?420:p.cst[2]*1.5),kh=lpK(sil?110:p.cst[2]*.45),cg=p.cst[0]*(sil?.8:1),ct=p.cst[1];const f0=(sil?1500:p.f0)*v,f1=sil?260:p.f1,fd=sil?.02:p.fd,t1=sil?.02:p.t1,t2=sil?.045:p.t2,a1=sil?.5:p.a1,a2=sil?.16:p.a2;let k=lpK(f0);
+  for(let i=0;i<n;i++){const t=i/SR;if(!(i&15))k=lpK(f1+(f0-f1)*Math.exp(-t/fd));
+   const w=N()*2-1;q+=(w-q)*.16;const x=w*.55+q*1.5;a+=(x-a)*k;b+=(a-b)*k;d+=(b-d)*Math.min(1,k*1.6);
+   const e=Math.min(1,t/.0005)*(a1*Math.exp(-t/t1)+a2*Math.exp(-t/t2));o[i]+=d*e*1.7;
+   // chest: the low-mid slam between the thump and the crack
+   c1+=(w-c1)*kc;c2+=(c1-c2)*kc;c3+=(c2-c3)*kh;o[i]+=(c2-c3)*cg*9*Math.min(1,t/.0008)*Math.exp(-t/ct);
+   // crack: a few milliseconds of bright noise on top
+   if(!sil&&t<.03){hs+=(w-hs)*.42;o[i]+=(w-hs)*p.crk*.95*Math.exp(-t/.0034)}
+   // suppressor: gas hiss leaving the can
+   if(sil&&t<.12){hs+=(w-hs)*.3;o[i]+=(w-hs)*.035*Math.min(1,t/.004)*Math.exp(-t/.022)}}}
+ // action: heard as clearly as ever through a suppressor
+ for(const [ms,f,g,d] of p.mech)metal(act,(ms*(1+(R()-.5)*.1)+.6)*1e-3,f*v,g*(sil?.3:.42),d*1e-3,R);
+ // saturate the blast, keep the steel clean, cut the rumble below hp, fade out
+ const D=sil?1.1:p.drv,kd=1/Math.tanh(D),hk=lpK(p.hp);let pk=0;
+ for(let c=0;c<2;c++){const o=ch[c];let l=0;for(let i=0;i<n;i++){let x=Math.tanh((mid[i]*.62+o[i]*.62)*D)*kd*.86+act[i];l+=(x-l)*hk;x-=l;const e=n-i;if(e<2400)x*=e/2400;o[i]=x;pk=Math.max(pk,Math.abs(x))}}
+ const g=(sil?.5:.97)*p.vol/pk;for(const o of ch)for(let i=0;i<n;i++)o[i]*=g;
+ return ch}
+/* Echo of the place. er: single reflections [ms, level, lowpass Hz, smear ms]; bands: diffuse tail [low Hz, high Hz, RT60 s, level];
+   den: how grainy the tail is (1 smooth, below 1 separate scatterers); pre: ms of silence before the tail; wet: overall level */
+const PLACE={
+ summer:  {len:1.5,pre:26,wet:.62,den:.35,er:[[21,.3,3000,3],[96,.34,1500,12],[210,.2,900,26]],bands:[[60,500,1.25,.75],[500,2400,.8,.5],[2400,7000,.35,.14]]},
+ winter:  {len:1.1,pre:22,wet:.42,den:.3, er:[[19,.18,1500,4],[120,.2,800,20]],bands:[[60,420,.95,.8],[420,1700,.5,.32]]},
+ desert:  {len:2.6,pre:60,wet:.6, den:.12,er:[[150,.38,1800,14],[330,.28,1100,30],[610,.17,700,55],[980,.1,450,90]],bands:[[50,380,2.3,.62],[380,1500,1.3,.24]]},
+ monument:{len:2.6,pre:7, wet:1.05,den:1, er:[[9,.62,5200,.6],[17,.55,4800,.8],[28,.5,4300,1],[43,.42,3800,1.4],[67,.36,3200,2],[104,.28,2700,3]],bands:[[70,500,2.3,1],[500,2600,1.9,.8],[2600,7000,.9,.22]]},
+ forest:  {len:.9, pre:9, wet:.46,den:.16,er:[[13,.22,2200,3],[24,.2,1700,5],[39,.18,1300,7],[62,.14,1000,10]],bands:[[60,450,.7,.85],[450,1700,.42,.45],[1700,4200,.16,.1]]},
+ beach:   {len:2,  pre:48,wet:.46,den:.14,er:[[170,.26,1300,24],[420,.16,800,50]],bands:[[50,400,1.7,.66],[400,1600,.8,.22]]},
+ grid:    {len:1.1,pre:5, wet:.6, den:1,  er:[[8,.42,5000,.8],[15,.36,4500,1],[26,.3,3800,1.6]],bands:[[80,500,.9,.7],[500,2600,.75,.6],[2600,8000,.4,.22]]},
+ studio:  {len:.6, pre:4, wet:.45,den:1,  er:[[6,.4,6000,.6],[11,.34,5000,.8],[19,.26,4200,1.2]],bands:[[90,600,.42,.7],[600,3000,.36,.55],[3000,9000,.22,.25]]},
+ open:    {len:1.9,pre:40,wet:.52,den:.15,er:[[130,.3,1500,16],[290,.2,950,34]],bands:[[50,420,1.6,.7],[420,1700,.9,.28]]},
+};
+function synthIR(p,seed=1){const n=p.len*SR|0,out=[new Float32Array(n),new Float32Array(n)];
+ for(let c=0;c<2;c++){const R=srng(seed*31+c*7+5),o=out[c],pre=p.pre*1e-3*SR|0;
+  for(const [lo,hi,rt,g] of p.bands){const kh=lpK(hi),kl=lpK(lo),dc=Math.exp(-6.91/(rt*SR)),amp=g/Math.sqrt(hi-lo)*30;let a=0,b=0,l=0,e=1,gr=1,gt=0;
+   for(let i=pre;i<n;i++){if(p.den<1&&i>=gt){gr=R()<p.den?1.7:.45;gt=i+(.002+R()*.02)*SR}
+    a+=(((R()*2-1)*gr)-a)*kh;b+=(a-b)*kh;l+=(b-l)*kl;o[i]+=(b-l)*e*amp*Math.min(1,(i-pre)/(SR*.006));e*=dc}}
+  // single reflections: short smeared noise bursts, darker with distance, uneven between the ears
+  for(const [ms,g,f,sm] of p.er){const i0=ms*(1+(R()-.5)*.09)*1e-3*SR|0,m=Math.max(4,sm*1e-3*SR|0),k=lpK(f),gg=g*(.75+R()*.5)*14/Math.sqrt(m)/Math.sqrt(k);let a=0,b=0;
+   for(let i=0;i<m*3&&i0+i<n;i++){a+=((i<m?R()*2-1:0)*Math.min(1,i/3+.3)-a)*k;b+=(a-b)*k;o[i0+i]+=b*gg}}}
+ let s=0;for(const o of out)for(let i=0;i<n;i++){const e=n-i;if(e<4800)o[i]*=e/4800;s+=o[i]*o[i]}
+ const g=p.wet/Math.sqrt(s/2);for(const o of out)for(let i=0;i<n;i++)o[i]*=g;return out}
+// head: helmet knock, then a run of small dry cracks over a wet thud; body: a short dull slap
+function synthHit(head,seed){const R=srng(seed+77),n=(head?.24:.09)*SR|0,o=new Float32Array(n);
+ if(head){metal(o,.0005,1500,.5,.01,R);
+  let at=.001;for(let j=0;j<13;j++){reson(o,at,700+R()*2300,.0016+R()*.0035,(1-j/16)*(.75+R()*.6),R,.0012);at+=.0022+R()*(.004+j*.0006)}
+  let ph=0,a=0,b=0;for(let i=0;i<n;i++){const t=i/SR;ph+=2*Math.PI*(62+130*Math.exp(-t/.014))/SR;const x=R()*2-1,k=lpK(500+2600*Math.exp(-t/.02));a+=(x-a)*k;b+=(a-b)*k;o[i]+=Math.sin(ph)*Math.exp(-t/.034)*.95+b*Math.exp(-t/.03)*1.5}
+ }else{reson(o,.0002,330,.007,.9,R,.002);reson(o,.0002,1450,.0025,.7,R,.001);let a=0,ph=0;for(let i=0;i<n;i++){const t=i/SR;ph+=2*Math.PI*(95+120*Math.exp(-t/.008))/SR;a+=((R()*2-1)-a)*lpK(1900);o[i]+=Math.sin(ph)*Math.exp(-t/.014)*.8+a*Math.exp(-t/.009)*.9}}
+ let pk=0;const D=head?2.6:1.5;for(let i=0;i<n;i++){o[i]=Math.tanh(o[i]*D);const e=n-i;if(e<480)o[i]*=e/480;pk=Math.max(pk,Math.abs(o[i]))}
+ for(let i=0;i<n;i++)o[i]*=.95/pk;return o}
+// one steel click for reloading, played back at different speeds for different parts
+function synthClick(seed){const R=srng(seed+5),o=new Float32Array(.12*SR|0);metal(o,.0002,1500,1,.013,R);reson(o,.0002,420,.012,.8,R,.002);
+ let pk=0;for(let i=0;i<o.length;i++){const e=o.length-i;if(e<480)o[i]*=e/480;pk=Math.max(pk,Math.abs(o[i]))}for(let i=0;i<o.length;i++)o[i]/=pk;return o}
 import * as THREE from 'three';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -543,6 +637,22 @@ const D2R=Math.PI/180,DEG=0.055,KEY='recoil-trainer-v3';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
 const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const tick=()=>new Promise(r=>setTimeout(r,0));
+
+/* ---------- Blender models (models/*.glb) ----------
+   connect-src is 'none', so the bytes come as a script: models/<name>.js holds the .glb in base64.
+   GLB[name] is a list of parts [{node,mat,geo,ud}] in the node's own space, or null when loading failed;
+   until then, and on failure, the procedural shapes below are used. */
+const GLB={},GLBP={};
+function loadGLB(name){return GLBP[name]||(GLBP[name]=(async()=>{try{
+ const [{GLTFLoader},{default:b64}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('./models/'+name+'.js')]);
+ const {scene:sc}=await new GLTFLoader().parseAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer,''),out=[];
+ sc.traverse(o=>{if(!o.isMesh)return;o.updateMatrix();const g=new THREE.BufferGeometry(),q=o.geometry;g.setIndex(q.index);
+  for(const k of ['position','normal','uv','color']){const a=q.attributes[k];if(!a)continue;const n=k==='uv'?2:3,f=new Float32Array(a.count*n);for(let i=0;i<a.count;i++){f[i*n]=a.getX(i);f[i*n+1]=a.getY(i);if(n>2)f[i*n+2]=a.getZ(i);else{f[i*n]-=o.userData.du||0;f[i*n+1]=1-f[i*n+1]}}g.setAttribute(k,new THREE.BufferAttribute(f,n))}
+  g.applyMatrix4(o.matrix);out.push({node:o.parent.name,mat:o.userData.mat,geo:g,ud:o.userData})});
+ return GLB[name]=out}catch(e){console.warn('Модель '+name+' не загрузилась, остаётся встроенная:',e);return GLB[name]=null}})())}
+// textured material of the game for a part's material name; vertex colours carry the baked occlusion
+const VCM=new Map();
+function glbMat(n){let m=VCM.get(n);if(!m){m=(MT[n]||MT.steel).clone();const b=(MT[n]||MT.steel).onBeforeCompile;if(b)m.onBeforeCompile=b;m.vertexColors=true;VCM.set(n,m)}return m}
 const setLoad=s=>{$('load').textContent=s};
 
 /* ---------- weapons & state ---------- */
@@ -582,6 +692,10 @@ const G={
 };
 const WK=['ak','lr','mp5','m249','thompson','smg','sar','p2','custom'],DISTS=[10,25,50,75,100,150,200];
 
+// guns that have a Blender model: sight heights, muzzle, hand positions
+const GM={
+ ak:{railY:.068,railZ:-.01,ironY:.068,ironZ:-.5555,ironD:.56,muz:-.6365,hand:-.262,lx:.037,eject:[.03,.024,-.02],hip:[.165,-.16,-.33],grip:[-.08,.12],fore:[-.0425,-.2]},
+ mp5:{railY:.044,railZ:0,ironY:.056,ironZ:-.29,ironD:.47,muz:-.354,hand:-.235,lx:.036,eject:[.028,.012,-.02],hip:[.16,-.15,-.3],grip:[-.085,.088],fore:[-.0415,-.215]}};
 let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,ghost:false,kit:'hazmat',inf:false,gfx:'auto',ret:'cyan',kick:1,sight:'holo',drill:'free',map:'summer',tod:'day',mode:'rust',tm:'smooth',tlen:30,tinf:true,gs:false,rs:.5,ads:1,gv:0,dpi:800,cm:20.3,raw:true,days:{},custom:[],hist:[],best:{}};
 const DEF=JSON.parse(JSON.stringify(S));
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
@@ -800,6 +914,7 @@ function knitGen(s){return gen(s,(u,v,i,o)=>{const rib=Math.abs(Math.sin(u*Math.
 function leatherGen(s,col){return gen(s,(u,v,i,o)=>{const m=fbm(NZ[1],u,v,8,8,4),c=Math.abs(NZ[4](u*24,v*24,24,24));const k=.88+m*.2;o.r=col[0]*k;o.g=col[1]*k;o.b=col[2]*k;o.h=.5+m*.3-c*.25;o.ro=.62+m*.1;o.me=0;o.ao=1-c*.2},3)}
 
 /* generate everything */
+for(const n of [GM[G[S.w].model]&&G[S.w].model,GM[G[S.w].model]&&'hands',['road','metal'].includes(S.kit)&&S.kit])if(n)loadGLB(n);
 const T={};
 const steps=[
  ['оружейная сталь',()=>{T.steel=steelGen(1024,false,.21,[1,1.04,1.12],[.76,.76,.78],1);T.steelC=steelGen(512,true,.21,[1,1.04,1.12],[.76,.76,.78],2);T.bare=steelGen(256,true,.62,[1,1,1.02],[.8,.8,.82],3,.28,1)}],
@@ -859,6 +974,7 @@ Object.assign(MT,{hoodie:M(T.hoodie,{rep:[2,2]}),pants:M(T.pants,{rep:[2,2]}),sh
  hoodieD:M(T.hoodie,{rep:[2,2],side:THREE.DoubleSide}),
  skin:new THREE.MeshPhysicalMaterial({color:0xc08f74,roughness:.58,metalness:0,sheen:.25,sheenRoughness:.5,sheenColor:new THREE.Color(.95,.62,.5)}),
  hair:new THREE.MeshStandardMaterial({color:0x2b1e15,roughness:.85}),rope:new THREE.MeshStandardMaterial({color:0x8d7754,roughness:1}),
+ steelE:M(T.bare,{color:0x9c9ea4}),polyE:M(T.poly,{color:new THREE.Color(1.9,1.9,1.9),roughness:.85}),white:new THREE.MeshStandardMaterial({color:0xcfcdc4,roughness:.6}),red:new THREE.MeshStandardMaterial({color:0xb3201b,roughness:.6}),
  band:new THREE.MeshStandardMaterial({color:0x7c2a20,roughness:.95,side:THREE.DoubleSide}),black:new THREE.MeshStandardMaterial({color:0x060607,roughness:.7})});
 /* ---------- outfit materials: painted sign plates, tin can, plate steel, skin ---------- */
 // canvas PBR: colour, height and roughness/metalness are painted on three canvases, the normal map comes from the height
@@ -1233,7 +1349,7 @@ const VG={};
  const shG=r=>new THREE.SphereGeometry(r,32,20).scale(1.04,1.32,1).translate(0,-.035,0);
  VG.sh={skin:shG(.05),cloth:shG(.061),baggy:shG(.066),suit:shG(.074)};
  // hands: palm, slightly curled fingers, thumb; a glove is the same hand a little thicker
- const hand=(sx,k)=>mergeGeometries([B(.062,.08,.028,.4).translate(0,-.335,.004),
+ const hand=(sx,k)=>mergeGeometries([B(.062,.08,.028,.4).translate(0,-.335,.004),new THREE.CapsuleGeometry(.0235,.05,5,16).scale(1,1,.78).translate(0,-.283,.003),
   ...[0,1,2,3].map(i=>new THREE.CapsuleGeometry(.0095,.042-Math.abs(i-1.5)*.005,4,10).rotateX(-.28).translate(-.022+i*.0147,-.398,.012)),
   new THREE.CapsuleGeometry(.011,.032,4,10).rotateZ(sx*.62).rotateX(-.3).translate(sx*-.034,-.33,.02)].map(p=>p.toNonIndexed()))
   .translate(0,.335,0).scale(k,k,k).translate(0,-.335,0);
@@ -1354,7 +1470,13 @@ const KV=(()=>{const sk=['skin',MT.skin,'flesh'],c=(m,v='cloth')=>[v,m,'cloth'],
   hazmat:{leg:su,foot:['hboot',MT.rubber,'rubber'],sole:['hboot',MT.dark,'rubber'],pel:su,tor:su,neck:null,sh:su,ua:su,fa:su,hand:['glove',MT.rubber,'rubber'],head:null},
   road,metal:{...road,hand:['glove',MT.glove,'cloth']}}})();
 const kitP=z=>(KIT[S.kit]||KIT.hazmat).p[z]||0,kitSuf=()=>S.kit==='hazmat'?'a':S.kit==='naked'?'':':'+S.kit;
-function kitSync(){const k=KIT[S.kit]?S.kit:'hazmat',kv=KV[k];
+// Outfits with a Blender model: once it is loaded, the procedural parts made only for that outfit are hidden
+const KM=new Set(['road','metal']),KN=(([AL,AR],[LL,LR],el=a=>a.children.find(c=>c.isGroup))=>({U:dummy.upper,H:dummy.head,R:dummy.root,AL,AR,EL:el(AL),ER:el(AR),LL,LR}))(dummy.arms,dummy.legs);
+function kitModel(k){if(!KM.delete(k))return;loadGLB(k).then(ps=>{if(!ps)return;
+ for(const m of dummy.parts)if(m.userData.kits&&m.userData.kits.join()===k)m.userData.kits=[];
+ for(const p of ps){const m=new THREE.Mesh(p.geo,glbMat(p.mat));m.castShadow=m.receiveShadow=true;KN[p.node].add(m);tag(m,p.ud.zone,p.ud.type,k).userData.nc=p.ud.nc}
+ kitSync()})}
+function kitSync(){const k=KIT[S.kit]?S.kit:'hazmat',kv=KV[k];kitModel(k);
  for(const m of dummy.parts){const u=m.userData;
   if(u.role){const v=kv[u.role];m.visible=!!v;if(v){m.geometry=VG[u.vg][v[0]]||m.geometry;m.material=v[1];u.mat=v[2]}}
   else if(u.kits)m.visible=u.kits.includes(k)}
@@ -1438,7 +1560,10 @@ function glassMat(){const gm=new THREE.MeshPhysicalMaterial({color:0x9fe0cf,roug
  stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});return gm}
 function gun(model){
  const g=new THREE.Group(),o={g},s=MT.steel,sc=MT.steelC,w=MT.wood,pl=MT.poly,dk=MT.dark,br=MT.bare;
- if(model==='ak'){
+ const P=GM[model]&&GLB[model];
+ if(P){Object.assign(o,GM[model]);const N={};
+  for(const p of P){if(p.node==='mount'&&S.sight==='iron')continue;const h=N[p.node]||(N[p.node]=g.add(new THREE.Group()).children.at(-1));P_(p.geo,glbMat(p.mat),0,0,0,h)}o.bolt=N.bolt;
+ }else if(model==='ak'){
   P_(B(.048,.062,.27,.08),s,0,-.012,.03,g);
   P_(B(.05,.05,.05,.1),s,0,-.005,-.12,g);P_(B(.046,.05,.03,.1),s,0,-.01,.17,g);
   P_(B(.046,.028,.25,.35),s,0,.032,.035,g);for(let i=0;i<5;i++)P_(B(.047,.0035,.007,.3),s,0,.0465,-.06+i*.042,g);
@@ -1536,10 +1661,10 @@ function gun(model){
   o.bolt=new THREE.Group();g.add(o.bolt);P_(B(.015,.015,.03),br,.042,-.005,-.06,o.bolt);
   Object.assign(o,{ironY:.085,ironZ:-.6,ironD:.7,muz:-.69,hand:-.3,eject:[0,-.06,0],hip:[.175,-.17,-.35],grip:[-.09,.11],fore:[-.05,-.3]});
  }
- hands(g,o.grip,o.fore);
+ if(P&&GLB.hands)for(const p of GLB.hands){const [y,z]=p.node==='handR'?o.grip:o.fore;P_(p.geo,glbMat(p.mat),0,y,z,g)}else hands(g,o.grip,o.fore);
  if(S.muz==='brake'){P_(CZ(.015,.015,.06),MT.steelC,0,0,o.muz-.03,g);for(const z of [-.015,.005])P_(new THREE.TorusGeometry(.0155,.003,8,24),MT.dark,0,0,o.muz-.03+z,g);o.muz-=.06}
  else if(S.muz==='sil'){P_(CZ(.021,.021,.18,32),MT.poly,0,0,o.muz-.09,g);P_(CZ(.0215,.0215,.01,32),MT.bare,0,0,o.muz-.17,g);o.muz-=.18}
- if(S.laser){P_(B(.022,.024,.055,.2),MT.poly,.042,-.004,o.hand,g);P_(CZ(.006,.006,.006),MT.lens,.042,-.004,o.hand-.03,g)}
+ if(S.laser){P_(B(.022,.024,.055,.2),MT.poly,o.lx||.042,-.004,o.hand,g);P_(CZ(.006,.006,.006),MT.lens,o.lx||.042,-.004,o.hand-.03,g)}
  o.glass=null;
  if(S.sight==='holo'){
   const h=new THREE.Group();h.position.set(0,o.railY,o.railZ);g.add(h);
@@ -1589,7 +1714,8 @@ function gun(model){
  return o;
 }
 let GUN=null;const gunRoot=new THREE.Group();vmScene.add(gunRoot);
-function rebuildGun(){if(GUN)gunRoot.remove(GUN.g);GUN=gun(W_().model);gunRoot.add(GUN.g)}
+function rebuildGun(){if(GUN){gunRoot.remove(GUN.g);GUN.g.traverse(o=>o.isMesh&&o.geometry.dispose())}const m=W_().model;GUN=gun(m);gunRoot.add(GUN.g);sndWarm();
+ if(GM[m]&&GLB[m]===undefined)Promise.all([loadGLB(m),loadGLB('hands')]).then(()=>{if(GLB[m]&&W_().model===m)rebuildGun()})}
 const casings=[],CGEO=CZ(.0048,.0048,.024,12);
 for(let i=0;i<40;i++){const m=new THREE.Mesh(CGEO,MT.brass);m.visible=false;m.castShadow=true;vmScene.add(m);casings.push({m,v:new THREE.Vector3(),w:new THREE.Vector3(),l:9})}
 let cIdx=0;
@@ -1657,112 +1783,46 @@ function perfTick(t){
 function gfxReset(){if(S.gfx==='auto'){gLevel=0;perf.slow=0;perf.warm=0;applyGfx()}}
 
 /* ---------- audio ---------- */
-// Procedural gunfire: pink-noise powder blast with a fast falling filter, a saturated low punch,
-// a short bolt clank and a dark room tail. No tonal oscillators above ~200 Hz, so nothing rings.
-let AC=null,master,white,pink,dirtBus,silBus,revSend,crunch,echoIn;
-function shaperCurve(drive){const n=1024,c=new Float32Array(n),k=Math.tanh(drive);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*drive)/k}return c}
+// Shots are rendered by src/synth.js into a few ready takes per gun and only played here,
+// so a full-auto spray costs two nodes per shot. The echo is a convolver whose impulse belongs to the map.
+let AC=null,master,wetIn,room=null,roomK='';
+const TAKES={},IRS={};
+const place=()=>S.mode==='track'?S.tar:S.map;
+const take=(k,f)=>TAKES[k]||(TAKES[k]=f());
+const shotTake=(m,sil,i)=>take(m+(sil?'~':'')+i,()=>synthShot(SHOT[m]||SHOT.lr,i+1,sil));
+const irOf=k=>IRS[k]||(IRS[k]=synthIR(PLACE[k]||PLACE.summer));
+// render ahead while nothing is happening: the current gun, then the current place
+function sndWarm(){const m=W_().model,sil=S.muz==='sil';let i=0;const step=()=>{if(i<3){shotTake(m,sil,i++);setTimeout(step,30)}else{irOf(place());if(AC)roomSet()}};setTimeout(step,60)}
+const abuf=ch=>{if(ch.ab)return ch.ab;const a=Array.isArray(ch)?ch:[ch],b=AC.createBuffer(a.length,a[0].length,SR);a.forEach((d,i)=>b.copyToChannel(d,i));return ch.ab=b};
+function roomSet(){const k=place();if(k===roomK)return;roomK=k;const t=AC.currentTime;
+ if(room){const o=room;o.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{wetIn.disconnect(o.cv);o.cv.disconnect();o.disconnect()},400)}
+ const cv=AC.createConvolver();cv.normalize=false;cv.buffer=abuf(irOf(k));room=AC.createGain();room.gain.value=.5;room.cv=cv;wetIn.connect(cv);cv.connect(room);room.connect(master)}
 function audioInit(){
  if(AC){if(AC.state==='suspended')AC.resume();return}
- try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
- const sr=AC.sampleRate;
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ try{AC=new C({sampleRate:SR,latencyHint:'interactive'})}catch(e){return}
  master=AC.createGain();master.gain.value=S.vol;
- const comp=AC.createDynamicsCompressor();comp.threshold.value=-5;comp.knee.value=3;comp.ratio.value=10;comp.attack.value=.002;comp.release.value=.12;
- master.connect(comp);comp.connect(AC.destination);
- white=AC.createBuffer(1,sr,sr);pink=AC.createBuffer(1,sr,sr);
- {const w=white.getChannelData(0),p=pink.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-  for(let i=0;i<sr;i++){const x=Math.random()*2-1;w[i]=x;
-   b0=.99886*b0+x*.0555179;b1=.99332*b1+x*.0750759;b2=.969*b2+x*.153852;b3=.8665*b3+x*.3104856;b4=.55*b4+x*.5329522;b5=-.7616*b5-x*.016898;
-   p[i]=(b0+b1+b2+b3+b4+b5+b6+x*.5362)*.11;b6=x*.115926}}
- // dark, short room tail (range walls), lowpassed so it never shimmers
- const len=Math.floor(sr*1.1),ir=AC.createBuffer(2,len,sr);
- for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){lp+=(Math.random()*2-1-lp)*.18;d[i]=lp*Math.pow(1-i/len,4)*(i<sr*.012?0:1)}}
- const rev=AC.createConvolver();rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(master);
- revSend=AC.createBiquadFilter();revSend.type='lowpass';revSend.frequency.value=1600;revSend.connect(rev);
- // open-muzzle bus: soft saturation for a dense, dirty report
- dirtBus=AC.createGain();const sh=AC.createWaveShaper();sh.curve=shaperCurve(1.4);sh.oversample='4x';const dg=AC.createGain();dg.gain.value=.8;
- dirtBus.connect(sh);sh.connect(dg);dg.connect(master);
- // suppressed bus: no distortion, everything above 900 Hz cut
- silBus=AC.createBiquadFilter();silBus.type='lowpass';silBus.frequency.value=900;silBus.Q.value=.5;const sg=AC.createGain();sg.gain.value=.9;silBus.connect(sg);sg.connect(master);
- const ss_=AC.createGain();ss_.gain.value=.25;sg.connect(ss_);ss_.connect(revSend);
- // range echo: two dark slapbacks off the berms (110 ms and 280 ms)
- echoIn=AC.createBiquadFilter();echoIn.type='lowpass';echoIn.frequency.value=1100;
- for(const [d,g] of [[.11,.32],[.28,.17]]){const dl=AC.createDelay(1);dl.delayTime.value=d;const eg=AC.createGain();eg.gain.value=g;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=d>.2?600:850;echoIn.connect(dl);dl.connect(lp);lp.connect(eg);eg.connect(master)}
- // headshot crunch: hard clipper
- crunch=AC.createWaveShaper();crunch.curve=shaperCurve(9);crunch.oversample='4x';const cg=AC.createGain();cg.gain.value=.55;crunch.connect(cg);cg.gain.value=.75;cg.connect(master);
-}
-const chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n[n.length-1]};
-function nsrc(buf,t,dur){const s=AC.createBufferSource();s.buffer=buf;s.start(t,Math.random()*(buf.duration-dur-.05),dur+.02);return s}
-function filt(type,f0,f1,t,ramp,q){const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+ramp);f.Q.value=q;return f}
-function genv(t,peak,att,dec){const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);return g}
-function tone(type,f0,f1,t,ramp,dur){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+ramp);o.start(t);o.stop(t+dur+.05);return o}
-// per-model character: punch sweep p0→p1 over pd, blast filter b0→b1 over bd, blast length bl
-// Each weapon is its own recipe, not a tweak of one sound:
-// hp: highpass on the whole report (thin vs fat); lp0→lp1 over lpd: how fast the blast darkens; bl: blast length;
-// b0→b1, bd, bgn, dr: the low boom; fm: noise formants [freq, Q, gain, length] that carry the timbre;
-// cr: supersonic crack; rv/ec: room and berm echo; vol: overall loudness
-const SND={
- ak:      {hp:70, lp0:3600,lp1:650, lpd:.12, bl:.30,bg:1,   sn:.5, b0:105,b1:42, bd:.1, bgn:.5, dr:3.4,fm:[[480,2.4,1.1,.12],[1900,3.5,1.25,.07],[3300,4,.5,.03]], cr:1.2, rv:.75,ec:.95,vol:1,   mech:'ak'},
- lr:      {hp:220,lp0:6500,lp1:1600,lpd:.07, bl:.17,bg:1,   sn:.85,b0:175,b1:70, bd:.05,bgn:.32,dr:1.6,fm:[[1300,4,.8,.06],[3900,4,.9,.04]],              cr:1.35,rv:.45,ec:.6, vol:1.15, mech:'lr'},
- mp5:     {hp:160,lp0:2400,lp1:700, lpd:.05, bl:.12,bg:.95, sn:.28,b0:200,b1:90, bd:.04,bgn:.32,dr:1.4,fm:[[950,4,1.3,.06],[480,3,.5,.05]],               cr:0,  rv:.3, ec:.35,vol:1.1,  mech:'roller'},
- m249:    {hp:40, lp0:2800,lp1:360, lpd:.15, bl:.40,bg:1.05,sn:.45,b0:85, b1:30, bd:.2, bgn:1.2,dr:4,  fm:[[300,2.4,1.2,.2],[1500,5,.45,.07]],              cr:.8, rv:.95,ec:1.3, vol:1.05,mech:'belt'},
- thompson:{hp:55, lp0:1700,lp1:380, lpd:.1,  bl:.24,bg:1,   sn:.22,b0:95, b1:36, bd:.12,bgn:1,  dr:2.8,fm:[[250,2.6,1.3,.15],[700,3.5,.8,.09]],             cr:0,  rv:.6, ec:.7, vol:.95, mech:'open'},
- smg:     {hp:320,lp0:4600,lp1:1600,lpd:.04, bl:.09,bg:.95, sn:.6, b0:240,b1:120,bd:.03,bgn:.2, dr:1.2,fm:[[2300,5,1.1,.05],[1150,4,.5,.04]],             cr:0,  rv:.25,ec:.3, vol:1.15, mech:'smg'},
- sar:     {hp:80, lp0:5200,lp1:700, lpd:.14, bl:.34,bg:1,   sn:.7, b0:115,b1:38, bd:.13,bgn:.6, dr:3,  fm:[[620,2.8,.8,.12],[2700,3.5,1.3,.07],[4500,4,.6,.03]], cr:2,rv:.9, ec:1.4, vol:1.02,mech:'sar'},
- p2:      {hp:260,lp0:7000,lp1:2000,lpd:.04, bl:.09,bg:.95, sn:.9, b0:225,b1:95, bd:.03,bgn:.22,dr:1.3,fm:[[3000,4,1.1,.035],[1600,4,.6,.04]],            cr:.5, rv:.35,ec:.45,vol:1.15, mech:'slide'},
-};
-// one metallic impact: band-passed white noise, highpassed so it stays a click, not a tone
-function clank(t,f,g,d,dst=master){chain(nsrc(white,t,d+.01),filt('bandpass',f,0,t,0,2.4),filt('highpass',900,0,t,0,.7),genv(t,g,.0008,d),dst)}
-const MECH={
- ak:t=>{clank(t+.012,1700,.17,.032);clank(t+.05,1250,.13,.036)},
- lr:t=>{clank(t+.01,3300,.08,.018);clank(t+.038,2600,.07,.02)},
- roller:t=>{clank(t+.007,2900,.15,.014);clank(t+.03,3600,.05,.01)},
- open:t=>{clank(t-.004,1050,.16,.04);clank(t+.03,1600,.07,.025)},
- smg:t=>{clank(t-.003,1800,.12,.022);clank(t+.025,2500,.05,.012)},
- sar:t=>{clank(t+.012,2100,.13,.03);clank(t+.056,1500,.11,.032)},
- slide:t=>{clank(t+.01,3600,.13,.016);clank(t+.034,2800,.11,.02)},
- belt:t=>{clank(t+.012,1500,.16,.035);for(let i=0;i<3;i++)clank(t+.03+i*.016+rnd(0,.006),rnd(3800,5200),.045,.008)}};
-function sndShot(){if(!AC)return;
- const t=AC.currentTime+.002,p=SND[W_().model]||SND.lr,sil=S.muz==='sil',brk=S.muz==='brake',v=rnd(.94,1.05);
- const G=AC.createGain();G.gain.value=p.vol*(sil?.75:1);G.connect(sil?silBus:dirtBus);
- const rs=AC.createGain();rs.gain.value=p.rv*(sil?.3:1);G.connect(rs);rs.connect(revSend);
- const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=p.hp;hp.Q.value=.6;hp.connect(G);
- const bl=p.bl*(sil?.6:1)*(brk?1.1:1);
- // 1. powder blast and its first millisecond
- chain(nsrc(pink,t,bl),filt('lowpass',p.lp0*(brk?1.3:1)*v,p.lp1,t,p.lpd,.7),genv(t,p.bg*v,.0012,bl),hp);
- chain(nsrc(white,t,.01),filt('lowpass',sil?1500:p.lp0*1.4,0,t,0,.6),genv(t,(sil?.1:p.sn)*v,.0004,.007),hp);
- // 2. formants: the part that makes one gun sound coarse and another hollow or sharp
- for(const [fq,q,g,dl] of p.fm)chain(nsrc(pink,t,dl),filt('bandpass',fq*v,fq*.8,t,dl,q),genv(t,g*(sil?.4:1)*v,.001,dl),hp);
- // 3. low boom, saturated; goes around the highpass so even thin guns keep a little weight
- {const sh=AC.createWaveShaper();sh.curve=shaperCurve(sil?1:p.dr);chain(tone(sil?'sine':'triangle',p.b0*v,p.b1,t,p.bd*.6,p.bd+.05),genv(t,p.bgn*(sil?.5:1),.001,p.bd),sh,G)}
- // 4. supersonic crack (rifle rounds only) and the echo off the berms
- if(p.cr&&!sil)chain(nsrc(white,t,.008),filt('highpass',3000,0,t,0,.8),genv(t,p.cr*v,.0003,.006),master);
- chain(nsrc(pink,t,bl),filt('lowpass',1400,350,t,.1,.7),genv(t,p.ec*(sil?.2:1),.002,bl),echoIn);
- // 5. action noise, unfiltered by the suppressor
- (MECH[p.mech]||MECH.lr)(t);if(sil)clank(t+.012,2400,.1,.02);
-}
+ const comp=AC.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=6;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.14;
+ master.connect(comp);comp.connect(AC.destination);wetIn=AC.createGain();roomSet()}
+function play(ch,{t=0,g=1,r=1,wet=0,f}={}){const s=AC.createBufferSource();s.buffer=abuf(ch);s.playbackRate.value=r;const a=AC.createGain();a.gain.value=g;let o=s;
+ if(f){const q=AC.createBiquadFilter();q.type=f[0];q.frequency.value=f[1];if(f[2])q.gain.value=f[2];o.connect(q);o=q}
+ o.connect(a);a.connect(master);if(wet){const w=AC.createGain();w.gain.value=wet;a.connect(w);w.connect(wetIn)}s.start(AC.currentTime+t)}
+let lastTake=-1;
+function sndShot(){if(!AC)return;roomSet();
+ const m=W_().model,p=SHOT[m]||SHOT.lr,sil=S.muz==='sil',brk=S.muz==='brake';let i=Math.floor(Math.random()*3);if(i===lastTake)i=(i+1)%3;lastTake=i;
+ play(shotTake(m,sil,i),{g:rnd(.84,.92)*(brk?1.08:1),r:rnd(.975,1.025),wet:p.wet*(sil?.4:1),f:brk&&['highshelf',2200,4]})}
+// steel parts: one click, higher for small pieces and lower for heavy ones
+function clank(at,f,g){play(take('ck'+Math.floor(Math.random()*3),()=>synthClick(Math.random()*99|0)),{t:at,g:g*2.2,r:f/1500*rnd(.96,1.04),wet:.25})}
 // reload: magazine out, magazine in, bolt or slide; belt-fed opens and slams the lid
-function sndReload(){if(!AC)return;const t=AC.currentTime+.02,m=W_().model;
- if(m==='m249'){clank(t+.05,1400,.16,.04);clank(t+.32,4200,.06,.02);clank(t+.42,3800,.06,.02);clank(t+.62,1100,.2,.05);return}
- clank(t+.05,1300,.13,.035);clank(t+.09,2400,.05,.015);
- clank(t+.36,900,.2,.04);clank(t+.38,3200,.09,.012);
- if(m==='p2'){clank(t+.6,3400,.16,.02);return}
- clank(t+.56,1900,.13,.03);clank(t+.64,1300,.17,.035)}
-function sndHit(head){if(!AC)return;const t=AC.currentTime;
- if(!head){ // dry body tick
-  chain(nsrc(white,t,.025),filt('bandpass',2300,0,t,0,.9),genv(t,.6,.0008,.016),master);
-  chain(tone('sine',380,140,t,.02,.04),genv(t,.4,.001,.028),master);
- }else{ // headshot: three distorted noise cracks over a hard impact
-  for(const [d,g] of [[0,1],[.016,.75],[.031,.5]])chain(nsrc(white,t+d,.05),filt('bandpass',2000,650,t+d,.035,1.2),genv(t+d,g,.0008,.035),crunch);
-  chain(nsrc(pink,t,.07),filt('lowpass',1400,220,t,.05,.8),genv(t,.9,.001,.06),master);
-  chain(tone('sine',200,55,t,.05,.1),genv(t,.85,.001,.08),master);
- }
-}
-function sndPing(delay){if(!AC)return;const t=AC.currentTime+delay; // brass on dirt: two dull ticks, no ringing tones
- chain(nsrc(white,t,.03),filt('bandpass',rnd(2200,2900),0,t,0,2),genv(t,.07,.001,.03),master);
- chain(nsrc(white,t+.07,.02),filt('bandpass',rnd(1800,2400),0,t,0,2),genv(t+.07,.035,.001,.02),master)}
-function sndDry(){if(!AC)return;const t=AC.currentTime; // hammer on empty chamber
- for(const [d,g] of [[0,.3],[.045,.18]])chain(nsrc(white,t+d,.015),filt('highpass',2500,0,t+d,0,.7),genv(t+d,g,.0005,.01),master);
- chain(tone('sine',300,150,t,.02,.04),genv(t,.15,.001,.025),master)}
+function sndReload(){if(!AC)return;const m=W_().model;
+ if(m==='m249'){clank(.05,1300,.16);clank(.32,2600,.06);clank(.42,2400,.06);clank(.62,850,.24);return}
+ clank(.05,1300,.12);clank(.09,2000,.05);clank(.36,800,.2);clank(.385,1900,.1);
+ if(m==='p2'){clank(.6,2200,.17);return}
+ clank(.56,1500,.14);clank(.645,1050,.2)}
+function sndHit(head){if(!AC)return;const i=Math.floor(Math.random()*3);play(take((head?'hd':'bd')+i,()=>synthHit(head,i+1)),{g:head?.8:.55,r:rnd(.95,1.05),wet:head?.12:0})}
+// brass: dull ticks on soil, a brighter bounce on concrete
+function sndPing(delay){if(!AC)return;const h=place()==='monument'||place()==='grid'||place()==='studio';clank(delay,rnd(2300,2900),h?.05:.02);clank(delay+.075,rnd(2500,3100),h?.03:.01);if(h)clank(delay+.13,rnd(2600,3200),.018)}
+function sndDry(){if(!AC)return;clank(0,1900,.16);clank(.04,1200,.08)}
 
 /* ---------- game state ---------- */
 const view={yaw:0,pitch:0},mouse={x:0,y:0},player={x:0,v:0,crouch:false,ctrl:false,eye:1.72,bob:0},keys={};
@@ -2162,7 +2222,7 @@ function airTick(dt){if(!AIRD.visible)return;const a=AIRD.geometry.attributes.po
  for(let i=0;i<p.length;i+=3){p[i]+=dt*(.5+(i%5)*.15);p[i+1]+=Math.sin(clock*.6+i)*dt*.08;if(p[i]>30){p[i]=-30;p[i+1]=rnd(0,9)}}a.needsUpdate=true}
 function snowTick(dt){if(!SNOW.visible)return;const a=SNOW.geometry.attributes.position,p=a.array;
  for(let i=0;i<p.length;i+=3){p[i+1]-=dt*(.9+(i%7)*.12);p[i]+=Math.sin(clock*.8+i)*dt*.25;if(p[i+1]<0){p[i+1]=22;p[i]=rnd(-30,30);p[i+2]=rnd(-40,8)}}a.needsUpdate=true}
-function applyWorld(){const P=TOD[S.tod]||TOD.day,MP=MAPP[S.map]||MAPP.summer;scene.background=null;
+function applyWorld(){sndWarm();const P=TOD[S.tod]||TOD.day,MP=MAPP[S.map]||MAPP.summer;scene.background=null;
  sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-P.el),THREE.MathUtils.degToRad(P.az));
  su.sunPosition.value.copy(sunDir);su.turbidity.value=P.tu;su.rayleigh.value=P.ra;su.mieCoefficient.value=P.mc;sky.material.uniforms.skyGain.value=P.sg;
  for(const k in su)if(sky2.material.uniforms[k])sky2.material.uniforms[k].value=su[k].value;
@@ -2286,7 +2346,7 @@ function trkHud(){const el=$('drill');el.hidden=false;const nm='<b>'+TM[S.tm]+'<
  else el.innerHTML=nm+(S.tlen?S.tlen+' с':'без лимита')+' · зажми ЛКМ на шаре'+(TRK.res?'<br>'+TRK.res:'')}
 function trkRecs(){$('tr-rl').textContent='Рекорды урона · '+G[S.w].n;
  $('tr-rec').innerHTML=Object.keys(TM).map(k=>{const a=S.best['t:'+k+':30:'+S.w],b=S.best['t:'+k+':60:'+S.w];return'<dt>'+TM[k]+'</dt><dd>'+(a??'—')+' / '+(b??'—')+'</dd>'}).join('')}
-function applyArena(){sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-62),THREE.MathUtils.degToRad(35));
+function applyArena(){sndWarm();sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-62),THREE.MathUtils.degToRad(35));
  sun.color.set(0xffffff);sun.intensity=1.9;sun.shadow.radius=4;sun.position.copy(sun.target.position).addScaledVector(sunDir,400);sun.shadow.needsUpdate=true;
  hemi.color.set(0xe3e9f2);hemi.groundColor.set(0x3a3f48);hemi.intensity=1.5;vmSun.color.set(0xffffff);vmSun.intensity=2;
  renderer.toneMappingExposure=1;scene.fog.color.set(0x14171c);scene.fog.density=.0022;scene.background=new THREE.Color(0x14171c);SNOW.visible=false;
@@ -2560,6 +2620,7 @@ function frame(t){
 }
 
 /* ---------- boot ---------- */
+await Promise.race([Promise.all(Object.values(GLBP)),new Promise(r=>setTimeout(r,3000))]);
 rebuildGun();ammo=W_().mag;kitSync();applyWorld();setMode(window.__mode||S.mode,true);placeTargets();drillReset();aimReset();applyGfx();syncAll();renderProg();new ResizeObserver(()=>renderProg()).observe($('pg'));hud();msg();renderHist();edDraw();edStatus();drawChart(null);best();drawHint();
 setLoad('Компилирую шейдеры…');await tick();
 try{renderer.compile(scene,cam);renderer.compile(vmScene,vmCam)}catch(e){}

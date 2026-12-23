@@ -16,6 +16,22 @@ const D2R=Math.PI/180,DEG=0.055,KEY='recoil-trainer-v3';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
 const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const tick=()=>new Promise(r=>setTimeout(r,0));
+
+/* ---------- Blender models (models/*.glb) ----------
+   connect-src is 'none', so the bytes come as a script: models/<name>.js holds the .glb in base64.
+   GLB[name] is a list of parts [{node,mat,geo,ud}] in the node's own space, or null when loading failed;
+   until then, and on failure, the procedural shapes below are used. */
+const GLB={},GLBP={};
+function loadGLB(name){return GLBP[name]||(GLBP[name]=(async()=>{try{
+ const [{GLTFLoader},{default:b64}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('./models/'+name+'.js')]);
+ const {scene:sc}=await new GLTFLoader().parseAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer,''),out=[];
+ sc.traverse(o=>{if(!o.isMesh)return;o.updateMatrix();const g=new THREE.BufferGeometry(),q=o.geometry;g.setIndex(q.index);
+  for(const k of ['position','normal','uv','color']){const a=q.attributes[k];if(!a)continue;const n=k==='uv'?2:3,f=new Float32Array(a.count*n);for(let i=0;i<a.count;i++){f[i*n]=a.getX(i);f[i*n+1]=a.getY(i);if(n>2)f[i*n+2]=a.getZ(i);else{f[i*n]-=o.userData.du||0;f[i*n+1]=1-f[i*n+1]}}g.setAttribute(k,new THREE.BufferAttribute(f,n))}
+  g.applyMatrix4(o.matrix);out.push({node:o.parent.name,mat:o.userData.mat,geo:g,ud:o.userData})});
+ return GLB[name]=out}catch(e){console.warn('Модель '+name+' не загрузилась, остаётся встроенная:',e);return GLB[name]=null}})())}
+// textured material of the game for a part's material name; vertex colours carry the baked occlusion
+const VCM=new Map();
+function glbMat(n){let m=VCM.get(n);if(!m){m=(MT[n]||MT.steel).clone();const b=(MT[n]||MT.steel).onBeforeCompile;if(b)m.onBeforeCompile=b;m.vertexColors=true;VCM.set(n,m)}return m}
 const setLoad=s=>{$('load').textContent=s};
 
 /* ---------- weapons & state ---------- */
@@ -55,6 +71,10 @@ const G={
 };
 const WK=['ak','lr','mp5','m249','thompson','smg','sar','p2','custom'],DISTS=[10,25,50,75,100,150,200];
 
+// guns that have a Blender model: sight heights, muzzle, hand positions
+const GM={
+ ak:{railY:.068,railZ:-.01,ironY:.068,ironZ:-.5555,ironD:.56,muz:-.6365,hand:-.262,lx:.037,eject:[.03,.024,-.02],hip:[.165,-.16,-.33],grip:[-.08,.12],fore:[-.0425,-.2]},
+ mp5:{railY:.044,railZ:0,ironY:.056,ironZ:-.29,ironD:.47,muz:-.354,hand:-.235,lx:.036,eject:[.028,.012,-.02],hip:[.16,-.15,-.3],grip:[-.085,.088],fore:[-.0415,-.215]}};
 let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,ghost:false,kit:'hazmat',inf:false,gfx:'auto',ret:'cyan',kick:1,sight:'holo',drill:'free',map:'summer',tod:'day',mode:'rust',tm:'smooth',tlen:30,tinf:true,gs:false,rs:.5,ads:1,gv:0,dpi:800,cm:20.3,raw:true,days:{},custom:[],hist:[],best:{}};
 const DEF=JSON.parse(JSON.stringify(S));
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
@@ -273,6 +293,7 @@ function knitGen(s){return gen(s,(u,v,i,o)=>{const rib=Math.abs(Math.sin(u*Math.
 function leatherGen(s,col){return gen(s,(u,v,i,o)=>{const m=fbm(NZ[1],u,v,8,8,4),c=Math.abs(NZ[4](u*24,v*24,24,24));const k=.88+m*.2;o.r=col[0]*k;o.g=col[1]*k;o.b=col[2]*k;o.h=.5+m*.3-c*.25;o.ro=.62+m*.1;o.me=0;o.ao=1-c*.2},3)}
 
 /* generate everything */
+for(const n of [GM[G[S.w].model]&&G[S.w].model,GM[G[S.w].model]&&'hands',['road','metal'].includes(S.kit)&&S.kit])if(n)loadGLB(n);
 const T={};
 const steps=[
  ['оружейная сталь',()=>{T.steel=steelGen(1024,false,.21,[1,1.04,1.12],[.76,.76,.78],1);T.steelC=steelGen(512,true,.21,[1,1.04,1.12],[.76,.76,.78],2);T.bare=steelGen(256,true,.62,[1,1,1.02],[.8,.8,.82],3,.28,1)}],
@@ -332,6 +353,7 @@ Object.assign(MT,{hoodie:M(T.hoodie,{rep:[2,2]}),pants:M(T.pants,{rep:[2,2]}),sh
  hoodieD:M(T.hoodie,{rep:[2,2],side:THREE.DoubleSide}),
  skin:new THREE.MeshPhysicalMaterial({color:0xc08f74,roughness:.58,metalness:0,sheen:.25,sheenRoughness:.5,sheenColor:new THREE.Color(.95,.62,.5)}),
  hair:new THREE.MeshStandardMaterial({color:0x2b1e15,roughness:.85}),rope:new THREE.MeshStandardMaterial({color:0x8d7754,roughness:1}),
+ steelE:M(T.bare,{color:0x9c9ea4}),polyE:M(T.poly,{color:new THREE.Color(1.9,1.9,1.9),roughness:.85}),white:new THREE.MeshStandardMaterial({color:0xcfcdc4,roughness:.6}),red:new THREE.MeshStandardMaterial({color:0xb3201b,roughness:.6}),
  band:new THREE.MeshStandardMaterial({color:0x7c2a20,roughness:.95,side:THREE.DoubleSide}),black:new THREE.MeshStandardMaterial({color:0x060607,roughness:.7})});
 /* ---------- outfit materials: painted sign plates, tin can, plate steel, skin ---------- */
 // canvas PBR: colour, height and roughness/metalness are painted on three canvases, the normal map comes from the height
@@ -706,7 +728,7 @@ const VG={};
  const shG=r=>new THREE.SphereGeometry(r,32,20).scale(1.04,1.32,1).translate(0,-.035,0);
  VG.sh={skin:shG(.05),cloth:shG(.061),baggy:shG(.066),suit:shG(.074)};
  // hands: palm, slightly curled fingers, thumb; a glove is the same hand a little thicker
- const hand=(sx,k)=>mergeGeometries([B(.062,.08,.028,.4).translate(0,-.335,.004),
+ const hand=(sx,k)=>mergeGeometries([B(.062,.08,.028,.4).translate(0,-.335,.004),new THREE.CapsuleGeometry(.0235,.05,5,16).scale(1,1,.78).translate(0,-.283,.003),
   ...[0,1,2,3].map(i=>new THREE.CapsuleGeometry(.0095,.042-Math.abs(i-1.5)*.005,4,10).rotateX(-.28).translate(-.022+i*.0147,-.398,.012)),
   new THREE.CapsuleGeometry(.011,.032,4,10).rotateZ(sx*.62).rotateX(-.3).translate(sx*-.034,-.33,.02)].map(p=>p.toNonIndexed()))
   .translate(0,.335,0).scale(k,k,k).translate(0,-.335,0);
@@ -827,7 +849,13 @@ const KV=(()=>{const sk=['skin',MT.skin,'flesh'],c=(m,v='cloth')=>[v,m,'cloth'],
   hazmat:{leg:su,foot:['hboot',MT.rubber,'rubber'],sole:['hboot',MT.dark,'rubber'],pel:su,tor:su,neck:null,sh:su,ua:su,fa:su,hand:['glove',MT.rubber,'rubber'],head:null},
   road,metal:{...road,hand:['glove',MT.glove,'cloth']}}})();
 const kitP=z=>(KIT[S.kit]||KIT.hazmat).p[z]||0,kitSuf=()=>S.kit==='hazmat'?'a':S.kit==='naked'?'':':'+S.kit;
-function kitSync(){const k=KIT[S.kit]?S.kit:'hazmat',kv=KV[k];
+// Outfits with a Blender model: once it is loaded, the procedural parts made only for that outfit are hidden
+const KM=new Set(['road','metal']),KN=(([AL,AR],[LL,LR],el=a=>a.children.find(c=>c.isGroup))=>({U:dummy.upper,H:dummy.head,R:dummy.root,AL,AR,EL:el(AL),ER:el(AR),LL,LR}))(dummy.arms,dummy.legs);
+function kitModel(k){if(!KM.delete(k))return;loadGLB(k).then(ps=>{if(!ps)return;
+ for(const m of dummy.parts)if(m.userData.kits&&m.userData.kits.join()===k)m.userData.kits=[];
+ for(const p of ps){const m=new THREE.Mesh(p.geo,glbMat(p.mat));m.castShadow=m.receiveShadow=true;KN[p.node].add(m);tag(m,p.ud.zone,p.ud.type,k).userData.nc=p.ud.nc}
+ kitSync()})}
+function kitSync(){const k=KIT[S.kit]?S.kit:'hazmat',kv=KV[k];kitModel(k);
  for(const m of dummy.parts){const u=m.userData;
   if(u.role){const v=kv[u.role];m.visible=!!v;if(v){m.geometry=VG[u.vg][v[0]]||m.geometry;m.material=v[1];u.mat=v[2]}}
   else if(u.kits)m.visible=u.kits.includes(k)}
@@ -911,7 +939,10 @@ function glassMat(){const gm=new THREE.MeshPhysicalMaterial({color:0x9fe0cf,roug
  stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});return gm}
 function gun(model){
  const g=new THREE.Group(),o={g},s=MT.steel,sc=MT.steelC,w=MT.wood,pl=MT.poly,dk=MT.dark,br=MT.bare;
- if(model==='ak'){
+ const P=GM[model]&&GLB[model];
+ if(P){Object.assign(o,GM[model]);const N={};
+  for(const p of P){if(p.node==='mount'&&S.sight==='iron')continue;const h=N[p.node]||(N[p.node]=g.add(new THREE.Group()).children.at(-1));P_(p.geo,glbMat(p.mat),0,0,0,h)}o.bolt=N.bolt;
+ }else if(model==='ak'){
   P_(B(.048,.062,.27,.08),s,0,-.012,.03,g);
   P_(B(.05,.05,.05,.1),s,0,-.005,-.12,g);P_(B(.046,.05,.03,.1),s,0,-.01,.17,g);
   P_(B(.046,.028,.25,.35),s,0,.032,.035,g);for(let i=0;i<5;i++)P_(B(.047,.0035,.007,.3),s,0,.0465,-.06+i*.042,g);
@@ -1009,10 +1040,10 @@ function gun(model){
   o.bolt=new THREE.Group();g.add(o.bolt);P_(B(.015,.015,.03),br,.042,-.005,-.06,o.bolt);
   Object.assign(o,{ironY:.085,ironZ:-.6,ironD:.7,muz:-.69,hand:-.3,eject:[0,-.06,0],hip:[.175,-.17,-.35],grip:[-.09,.11],fore:[-.05,-.3]});
  }
- hands(g,o.grip,o.fore);
+ if(P&&GLB.hands)for(const p of GLB.hands){const [y,z]=p.node==='handR'?o.grip:o.fore;P_(p.geo,glbMat(p.mat),0,y,z,g)}else hands(g,o.grip,o.fore);
  if(S.muz==='brake'){P_(CZ(.015,.015,.06),MT.steelC,0,0,o.muz-.03,g);for(const z of [-.015,.005])P_(new THREE.TorusGeometry(.0155,.003,8,24),MT.dark,0,0,o.muz-.03+z,g);o.muz-=.06}
  else if(S.muz==='sil'){P_(CZ(.021,.021,.18,32),MT.poly,0,0,o.muz-.09,g);P_(CZ(.0215,.0215,.01,32),MT.bare,0,0,o.muz-.17,g);o.muz-=.18}
- if(S.laser){P_(B(.022,.024,.055,.2),MT.poly,.042,-.004,o.hand,g);P_(CZ(.006,.006,.006),MT.lens,.042,-.004,o.hand-.03,g)}
+ if(S.laser){P_(B(.022,.024,.055,.2),MT.poly,o.lx||.042,-.004,o.hand,g);P_(CZ(.006,.006,.006),MT.lens,o.lx||.042,-.004,o.hand-.03,g)}
  o.glass=null;
  if(S.sight==='holo'){
   const h=new THREE.Group();h.position.set(0,o.railY,o.railZ);g.add(h);
@@ -1062,7 +1093,8 @@ function gun(model){
  return o;
 }
 let GUN=null;const gunRoot=new THREE.Group();vmScene.add(gunRoot);
-function rebuildGun(){if(GUN)gunRoot.remove(GUN.g);GUN=gun(W_().model);gunRoot.add(GUN.g)}
+function rebuildGun(){if(GUN){gunRoot.remove(GUN.g);GUN.g.traverse(o=>o.isMesh&&o.geometry.dispose())}const m=W_().model;GUN=gun(m);gunRoot.add(GUN.g);sndWarm();
+ if(GM[m]&&GLB[m]===undefined)Promise.all([loadGLB(m),loadGLB('hands')]).then(()=>{if(GLB[m]&&W_().model===m)rebuildGun()})}
 const casings=[],CGEO=CZ(.0048,.0048,.024,12);
 for(let i=0;i<40;i++){const m=new THREE.Mesh(CGEO,MT.brass);m.visible=false;m.castShadow=true;vmScene.add(m);casings.push({m,v:new THREE.Vector3(),w:new THREE.Vector3(),l:9})}
 let cIdx=0;
@@ -1130,112 +1162,46 @@ function perfTick(t){
 function gfxReset(){if(S.gfx==='auto'){gLevel=0;perf.slow=0;perf.warm=0;applyGfx()}}
 
 /* ---------- audio ---------- */
-// Procedural gunfire: pink-noise powder blast with a fast falling filter, a saturated low punch,
-// a short bolt clank and a dark room tail. No tonal oscillators above ~200 Hz, so nothing rings.
-let AC=null,master,white,pink,dirtBus,silBus,revSend,crunch,echoIn;
-function shaperCurve(drive){const n=1024,c=new Float32Array(n),k=Math.tanh(drive);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*drive)/k}return c}
+// Shots are rendered by src/synth.js into a few ready takes per gun and only played here,
+// so a full-auto spray costs two nodes per shot. The echo is a convolver whose impulse belongs to the map.
+let AC=null,master,wetIn,room=null,roomK='';
+const TAKES={},IRS={};
+const place=()=>S.mode==='track'?S.tar:S.map;
+const take=(k,f)=>TAKES[k]||(TAKES[k]=f());
+const shotTake=(m,sil,i)=>take(m+(sil?'~':'')+i,()=>synthShot(SHOT[m]||SHOT.lr,i+1,sil));
+const irOf=k=>IRS[k]||(IRS[k]=synthIR(PLACE[k]||PLACE.summer));
+// render ahead while nothing is happening: the current gun, then the current place
+function sndWarm(){const m=W_().model,sil=S.muz==='sil';let i=0;const step=()=>{if(i<3){shotTake(m,sil,i++);setTimeout(step,30)}else{irOf(place());if(AC)roomSet()}};setTimeout(step,60)}
+const abuf=ch=>{if(ch.ab)return ch.ab;const a=Array.isArray(ch)?ch:[ch],b=AC.createBuffer(a.length,a[0].length,SR);a.forEach((d,i)=>b.copyToChannel(d,i));return ch.ab=b};
+function roomSet(){const k=place();if(k===roomK)return;roomK=k;const t=AC.currentTime;
+ if(room){const o=room;o.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{wetIn.disconnect(o.cv);o.cv.disconnect();o.disconnect()},400)}
+ const cv=AC.createConvolver();cv.normalize=false;cv.buffer=abuf(irOf(k));room=AC.createGain();room.gain.value=.5;room.cv=cv;wetIn.connect(cv);cv.connect(room);room.connect(master)}
 function audioInit(){
  if(AC){if(AC.state==='suspended')AC.resume();return}
- try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
- const sr=AC.sampleRate;
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ try{AC=new C({sampleRate:SR,latencyHint:'interactive'})}catch(e){return}
  master=AC.createGain();master.gain.value=S.vol;
- const comp=AC.createDynamicsCompressor();comp.threshold.value=-5;comp.knee.value=3;comp.ratio.value=10;comp.attack.value=.002;comp.release.value=.12;
- master.connect(comp);comp.connect(AC.destination);
- white=AC.createBuffer(1,sr,sr);pink=AC.createBuffer(1,sr,sr);
- {const w=white.getChannelData(0),p=pink.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-  for(let i=0;i<sr;i++){const x=Math.random()*2-1;w[i]=x;
-   b0=.99886*b0+x*.0555179;b1=.99332*b1+x*.0750759;b2=.969*b2+x*.153852;b3=.8665*b3+x*.3104856;b4=.55*b4+x*.5329522;b5=-.7616*b5-x*.016898;
-   p[i]=(b0+b1+b2+b3+b4+b5+b6+x*.5362)*.11;b6=x*.115926}}
- // dark, short room tail (range walls), lowpassed so it never shimmers
- const len=Math.floor(sr*1.1),ir=AC.createBuffer(2,len,sr);
- for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){lp+=(Math.random()*2-1-lp)*.18;d[i]=lp*Math.pow(1-i/len,4)*(i<sr*.012?0:1)}}
- const rev=AC.createConvolver();rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(master);
- revSend=AC.createBiquadFilter();revSend.type='lowpass';revSend.frequency.value=1600;revSend.connect(rev);
- // open-muzzle bus: soft saturation for a dense, dirty report
- dirtBus=AC.createGain();const sh=AC.createWaveShaper();sh.curve=shaperCurve(1.4);sh.oversample='4x';const dg=AC.createGain();dg.gain.value=.8;
- dirtBus.connect(sh);sh.connect(dg);dg.connect(master);
- // suppressed bus: no distortion, everything above 900 Hz cut
- silBus=AC.createBiquadFilter();silBus.type='lowpass';silBus.frequency.value=900;silBus.Q.value=.5;const sg=AC.createGain();sg.gain.value=.9;silBus.connect(sg);sg.connect(master);
- const ss_=AC.createGain();ss_.gain.value=.25;sg.connect(ss_);ss_.connect(revSend);
- // range echo: two dark slapbacks off the berms (110 ms and 280 ms)
- echoIn=AC.createBiquadFilter();echoIn.type='lowpass';echoIn.frequency.value=1100;
- for(const [d,g] of [[.11,.32],[.28,.17]]){const dl=AC.createDelay(1);dl.delayTime.value=d;const eg=AC.createGain();eg.gain.value=g;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=d>.2?600:850;echoIn.connect(dl);dl.connect(lp);lp.connect(eg);eg.connect(master)}
- // headshot crunch: hard clipper
- crunch=AC.createWaveShaper();crunch.curve=shaperCurve(9);crunch.oversample='4x';const cg=AC.createGain();cg.gain.value=.55;crunch.connect(cg);cg.gain.value=.75;cg.connect(master);
-}
-const chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n[n.length-1]};
-function nsrc(buf,t,dur){const s=AC.createBufferSource();s.buffer=buf;s.start(t,Math.random()*(buf.duration-dur-.05),dur+.02);return s}
-function filt(type,f0,f1,t,ramp,q){const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+ramp);f.Q.value=q;return f}
-function genv(t,peak,att,dec){const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);return g}
-function tone(type,f0,f1,t,ramp,dur){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+ramp);o.start(t);o.stop(t+dur+.05);return o}
-// per-model character: punch sweep p0→p1 over pd, blast filter b0→b1 over bd, blast length bl
-// Each weapon is its own recipe, not a tweak of one sound:
-// hp: highpass on the whole report (thin vs fat); lp0→lp1 over lpd: how fast the blast darkens; bl: blast length;
-// b0→b1, bd, bgn, dr: the low boom; fm: noise formants [freq, Q, gain, length] that carry the timbre;
-// cr: supersonic crack; rv/ec: room and berm echo; vol: overall loudness
-const SND={
- ak:      {hp:70, lp0:3600,lp1:650, lpd:.12, bl:.30,bg:1,   sn:.5, b0:105,b1:42, bd:.1, bgn:.5, dr:3.4,fm:[[480,2.4,1.1,.12],[1900,3.5,1.25,.07],[3300,4,.5,.03]], cr:1.2, rv:.75,ec:.95,vol:1,   mech:'ak'},
- lr:      {hp:220,lp0:6500,lp1:1600,lpd:.07, bl:.17,bg:1,   sn:.85,b0:175,b1:70, bd:.05,bgn:.32,dr:1.6,fm:[[1300,4,.8,.06],[3900,4,.9,.04]],              cr:1.35,rv:.45,ec:.6, vol:1.15, mech:'lr'},
- mp5:     {hp:160,lp0:2400,lp1:700, lpd:.05, bl:.12,bg:.95, sn:.28,b0:200,b1:90, bd:.04,bgn:.32,dr:1.4,fm:[[950,4,1.3,.06],[480,3,.5,.05]],               cr:0,  rv:.3, ec:.35,vol:1.1,  mech:'roller'},
- m249:    {hp:40, lp0:2800,lp1:360, lpd:.15, bl:.40,bg:1.05,sn:.45,b0:85, b1:30, bd:.2, bgn:1.2,dr:4,  fm:[[300,2.4,1.2,.2],[1500,5,.45,.07]],              cr:.8, rv:.95,ec:1.3, vol:1.05,mech:'belt'},
- thompson:{hp:55, lp0:1700,lp1:380, lpd:.1,  bl:.24,bg:1,   sn:.22,b0:95, b1:36, bd:.12,bgn:1,  dr:2.8,fm:[[250,2.6,1.3,.15],[700,3.5,.8,.09]],             cr:0,  rv:.6, ec:.7, vol:.95, mech:'open'},
- smg:     {hp:320,lp0:4600,lp1:1600,lpd:.04, bl:.09,bg:.95, sn:.6, b0:240,b1:120,bd:.03,bgn:.2, dr:1.2,fm:[[2300,5,1.1,.05],[1150,4,.5,.04]],             cr:0,  rv:.25,ec:.3, vol:1.15, mech:'smg'},
- sar:     {hp:80, lp0:5200,lp1:700, lpd:.14, bl:.34,bg:1,   sn:.7, b0:115,b1:38, bd:.13,bgn:.6, dr:3,  fm:[[620,2.8,.8,.12],[2700,3.5,1.3,.07],[4500,4,.6,.03]], cr:2,rv:.9, ec:1.4, vol:1.02,mech:'sar'},
- p2:      {hp:260,lp0:7000,lp1:2000,lpd:.04, bl:.09,bg:.95, sn:.9, b0:225,b1:95, bd:.03,bgn:.22,dr:1.3,fm:[[3000,4,1.1,.035],[1600,4,.6,.04]],            cr:.5, rv:.35,ec:.45,vol:1.15, mech:'slide'},
-};
-// one metallic impact: band-passed white noise, highpassed so it stays a click, not a tone
-function clank(t,f,g,d,dst=master){chain(nsrc(white,t,d+.01),filt('bandpass',f,0,t,0,2.4),filt('highpass',900,0,t,0,.7),genv(t,g,.0008,d),dst)}
-const MECH={
- ak:t=>{clank(t+.012,1700,.17,.032);clank(t+.05,1250,.13,.036)},
- lr:t=>{clank(t+.01,3300,.08,.018);clank(t+.038,2600,.07,.02)},
- roller:t=>{clank(t+.007,2900,.15,.014);clank(t+.03,3600,.05,.01)},
- open:t=>{clank(t-.004,1050,.16,.04);clank(t+.03,1600,.07,.025)},
- smg:t=>{clank(t-.003,1800,.12,.022);clank(t+.025,2500,.05,.012)},
- sar:t=>{clank(t+.012,2100,.13,.03);clank(t+.056,1500,.11,.032)},
- slide:t=>{clank(t+.01,3600,.13,.016);clank(t+.034,2800,.11,.02)},
- belt:t=>{clank(t+.012,1500,.16,.035);for(let i=0;i<3;i++)clank(t+.03+i*.016+rnd(0,.006),rnd(3800,5200),.045,.008)}};
-function sndShot(){if(!AC)return;
- const t=AC.currentTime+.002,p=SND[W_().model]||SND.lr,sil=S.muz==='sil',brk=S.muz==='brake',v=rnd(.94,1.05);
- const G=AC.createGain();G.gain.value=p.vol*(sil?.75:1);G.connect(sil?silBus:dirtBus);
- const rs=AC.createGain();rs.gain.value=p.rv*(sil?.3:1);G.connect(rs);rs.connect(revSend);
- const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=p.hp;hp.Q.value=.6;hp.connect(G);
- const bl=p.bl*(sil?.6:1)*(brk?1.1:1);
- // 1. powder blast and its first millisecond
- chain(nsrc(pink,t,bl),filt('lowpass',p.lp0*(brk?1.3:1)*v,p.lp1,t,p.lpd,.7),genv(t,p.bg*v,.0012,bl),hp);
- chain(nsrc(white,t,.01),filt('lowpass',sil?1500:p.lp0*1.4,0,t,0,.6),genv(t,(sil?.1:p.sn)*v,.0004,.007),hp);
- // 2. formants: the part that makes one gun sound coarse and another hollow or sharp
- for(const [fq,q,g,dl] of p.fm)chain(nsrc(pink,t,dl),filt('bandpass',fq*v,fq*.8,t,dl,q),genv(t,g*(sil?.4:1)*v,.001,dl),hp);
- // 3. low boom, saturated; goes around the highpass so even thin guns keep a little weight
- {const sh=AC.createWaveShaper();sh.curve=shaperCurve(sil?1:p.dr);chain(tone(sil?'sine':'triangle',p.b0*v,p.b1,t,p.bd*.6,p.bd+.05),genv(t,p.bgn*(sil?.5:1),.001,p.bd),sh,G)}
- // 4. supersonic crack (rifle rounds only) and the echo off the berms
- if(p.cr&&!sil)chain(nsrc(white,t,.008),filt('highpass',3000,0,t,0,.8),genv(t,p.cr*v,.0003,.006),master);
- chain(nsrc(pink,t,bl),filt('lowpass',1400,350,t,.1,.7),genv(t,p.ec*(sil?.2:1),.002,bl),echoIn);
- // 5. action noise, unfiltered by the suppressor
- (MECH[p.mech]||MECH.lr)(t);if(sil)clank(t+.012,2400,.1,.02);
-}
+ const comp=AC.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=6;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.14;
+ master.connect(comp);comp.connect(AC.destination);wetIn=AC.createGain();roomSet()}
+function play(ch,{t=0,g=1,r=1,wet=0,f}={}){const s=AC.createBufferSource();s.buffer=abuf(ch);s.playbackRate.value=r;const a=AC.createGain();a.gain.value=g;let o=s;
+ if(f){const q=AC.createBiquadFilter();q.type=f[0];q.frequency.value=f[1];if(f[2])q.gain.value=f[2];o.connect(q);o=q}
+ o.connect(a);a.connect(master);if(wet){const w=AC.createGain();w.gain.value=wet;a.connect(w);w.connect(wetIn)}s.start(AC.currentTime+t)}
+let lastTake=-1;
+function sndShot(){if(!AC)return;roomSet();
+ const m=W_().model,p=SHOT[m]||SHOT.lr,sil=S.muz==='sil',brk=S.muz==='brake';let i=Math.floor(Math.random()*3);if(i===lastTake)i=(i+1)%3;lastTake=i;
+ play(shotTake(m,sil,i),{g:rnd(.84,.92)*(brk?1.08:1),r:rnd(.975,1.025),wet:p.wet*(sil?.4:1),f:brk&&['highshelf',2200,4]})}
+// steel parts: one click, higher for small pieces and lower for heavy ones
+function clank(at,f,g){play(take('ck'+Math.floor(Math.random()*3),()=>synthClick(Math.random()*99|0)),{t:at,g:g*2.2,r:f/1500*rnd(.96,1.04),wet:.25})}
 // reload: magazine out, magazine in, bolt or slide; belt-fed opens and slams the lid
-function sndReload(){if(!AC)return;const t=AC.currentTime+.02,m=W_().model;
- if(m==='m249'){clank(t+.05,1400,.16,.04);clank(t+.32,4200,.06,.02);clank(t+.42,3800,.06,.02);clank(t+.62,1100,.2,.05);return}
- clank(t+.05,1300,.13,.035);clank(t+.09,2400,.05,.015);
- clank(t+.36,900,.2,.04);clank(t+.38,3200,.09,.012);
- if(m==='p2'){clank(t+.6,3400,.16,.02);return}
- clank(t+.56,1900,.13,.03);clank(t+.64,1300,.17,.035)}
-function sndHit(head){if(!AC)return;const t=AC.currentTime;
- if(!head){ // dry body tick
-  chain(nsrc(white,t,.025),filt('bandpass',2300,0,t,0,.9),genv(t,.6,.0008,.016),master);
-  chain(tone('sine',380,140,t,.02,.04),genv(t,.4,.001,.028),master);
- }else{ // headshot: three distorted noise cracks over a hard impact
-  for(const [d,g] of [[0,1],[.016,.75],[.031,.5]])chain(nsrc(white,t+d,.05),filt('bandpass',2000,650,t+d,.035,1.2),genv(t+d,g,.0008,.035),crunch);
-  chain(nsrc(pink,t,.07),filt('lowpass',1400,220,t,.05,.8),genv(t,.9,.001,.06),master);
-  chain(tone('sine',200,55,t,.05,.1),genv(t,.85,.001,.08),master);
- }
-}
-function sndPing(delay){if(!AC)return;const t=AC.currentTime+delay; // brass on dirt: two dull ticks, no ringing tones
- chain(nsrc(white,t,.03),filt('bandpass',rnd(2200,2900),0,t,0,2),genv(t,.07,.001,.03),master);
- chain(nsrc(white,t+.07,.02),filt('bandpass',rnd(1800,2400),0,t,0,2),genv(t+.07,.035,.001,.02),master)}
-function sndDry(){if(!AC)return;const t=AC.currentTime; // hammer on empty chamber
- for(const [d,g] of [[0,.3],[.045,.18]])chain(nsrc(white,t+d,.015),filt('highpass',2500,0,t+d,0,.7),genv(t+d,g,.0005,.01),master);
- chain(tone('sine',300,150,t,.02,.04),genv(t,.15,.001,.025),master)}
+function sndReload(){if(!AC)return;const m=W_().model;
+ if(m==='m249'){clank(.05,1300,.16);clank(.32,2600,.06);clank(.42,2400,.06);clank(.62,850,.24);return}
+ clank(.05,1300,.12);clank(.09,2000,.05);clank(.36,800,.2);clank(.385,1900,.1);
+ if(m==='p2'){clank(.6,2200,.17);return}
+ clank(.56,1500,.14);clank(.645,1050,.2)}
+function sndHit(head){if(!AC)return;const i=Math.floor(Math.random()*3);play(take((head?'hd':'bd')+i,()=>synthHit(head,i+1)),{g:head?.8:.55,r:rnd(.95,1.05),wet:head?.12:0})}
+// brass: dull ticks on soil, a brighter bounce on concrete
+function sndPing(delay){if(!AC)return;const h=place()==='monument'||place()==='grid'||place()==='studio';clank(delay,rnd(2300,2900),h?.05:.02);clank(delay+.075,rnd(2500,3100),h?.03:.01);if(h)clank(delay+.13,rnd(2600,3200),.018)}
+function sndDry(){if(!AC)return;clank(0,1900,.16);clank(.04,1200,.08)}
 
 /* ---------- game state ---------- */
 const view={yaw:0,pitch:0},mouse={x:0,y:0},player={x:0,v:0,crouch:false,ctrl:false,eye:1.72,bob:0},keys={};
@@ -1635,7 +1601,7 @@ function airTick(dt){if(!AIRD.visible)return;const a=AIRD.geometry.attributes.po
  for(let i=0;i<p.length;i+=3){p[i]+=dt*(.5+(i%5)*.15);p[i+1]+=Math.sin(clock*.6+i)*dt*.08;if(p[i]>30){p[i]=-30;p[i+1]=rnd(0,9)}}a.needsUpdate=true}
 function snowTick(dt){if(!SNOW.visible)return;const a=SNOW.geometry.attributes.position,p=a.array;
  for(let i=0;i<p.length;i+=3){p[i+1]-=dt*(.9+(i%7)*.12);p[i]+=Math.sin(clock*.8+i)*dt*.25;if(p[i+1]<0){p[i+1]=22;p[i]=rnd(-30,30);p[i+2]=rnd(-40,8)}}a.needsUpdate=true}
-function applyWorld(){const P=TOD[S.tod]||TOD.day,MP=MAPP[S.map]||MAPP.summer;scene.background=null;
+function applyWorld(){sndWarm();const P=TOD[S.tod]||TOD.day,MP=MAPP[S.map]||MAPP.summer;scene.background=null;
  sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-P.el),THREE.MathUtils.degToRad(P.az));
  su.sunPosition.value.copy(sunDir);su.turbidity.value=P.tu;su.rayleigh.value=P.ra;su.mieCoefficient.value=P.mc;sky.material.uniforms.skyGain.value=P.sg;
  for(const k in su)if(sky2.material.uniforms[k])sky2.material.uniforms[k].value=su[k].value;
@@ -1759,7 +1725,7 @@ function trkHud(){const el=$('drill');el.hidden=false;const nm='<b>'+TM[S.tm]+'<
  else el.innerHTML=nm+(S.tlen?S.tlen+' с':'без лимита')+' · зажми ЛКМ на шаре'+(TRK.res?'<br>'+TRK.res:'')}
 function trkRecs(){$('tr-rl').textContent='Рекорды урона · '+G[S.w].n;
  $('tr-rec').innerHTML=Object.keys(TM).map(k=>{const a=S.best['t:'+k+':30:'+S.w],b=S.best['t:'+k+':60:'+S.w];return'<dt>'+TM[k]+'</dt><dd>'+(a??'—')+' / '+(b??'—')+'</dd>'}).join('')}
-function applyArena(){sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-62),THREE.MathUtils.degToRad(35));
+function applyArena(){sndWarm();sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-62),THREE.MathUtils.degToRad(35));
  sun.color.set(0xffffff);sun.intensity=1.9;sun.shadow.radius=4;sun.position.copy(sun.target.position).addScaledVector(sunDir,400);sun.shadow.needsUpdate=true;
  hemi.color.set(0xe3e9f2);hemi.groundColor.set(0x3a3f48);hemi.intensity=1.5;vmSun.color.set(0xffffff);vmSun.intensity=2;
  renderer.toneMappingExposure=1;scene.fog.color.set(0x14171c);scene.fog.density=.0022;scene.background=new THREE.Color(0x14171c);SNOW.visible=false;
@@ -2033,6 +1999,7 @@ function frame(t){
 }
 
 /* ---------- boot ---------- */
+await Promise.race([Promise.all(Object.values(GLBP)),new Promise(r=>setTimeout(r,3000))]);
 rebuildGun();ammo=W_().mag;kitSync();applyWorld();setMode(window.__mode||S.mode,true);placeTargets();drillReset();aimReset();applyGfx();syncAll();renderProg();new ResizeObserver(()=>renderProg()).observe($('pg'));hud();msg();renderHist();edDraw();edStatus();drawChart(null);best();drawHint();
 setLoad('Компилирую шейдеры…');await tick();
 try{renderer.compile(scene,cam);renderer.compile(vmScene,vmCam)}catch(e){}

@@ -1,0 +1,371 @@
+# Outfit armour fitted to the mannequin in body.json. Nodes are the mannequin's joints:
+# U torso, H head, R root (hips), AL/AR upper arms, EL/ER forearms, LL/LR legs.
+# Tags for the game: zone h/b/l, type (impact material), nc=1 - no bullet collision.
+import json
+from kitlib import *
+
+here = os.path.dirname(os.path.abspath(__file__))
+gauss = lambda x, c, w: math.exp(-((x - c) / w) ** 2)
+lerp = lambda a, b, t: a + (b - a) * t
+SIDES = ((-1, 'L'), (1, 'R'))
+
+
+def at(surf, u, v, h=0.):
+    """matrix that puts +z of a small part on the surface normal"""
+    e = 1e-3
+    du, dv = Vector(surf(u + e, v)) - Vector(surf(u - e, v)), Vector(surf(u, v + e)) - Vector(surf(u, v - e))
+    n = du.cross(dv).normalized()
+    p = V(*(Vector(surf(u, v)) + n * h))
+    return Matrix.Translation(p) @ V(*n).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+
+
+def dome(r, h):
+    bm = bmesh.new()
+    rings = [[bm.verts.new((math.cos(2 * math.pi * k / 7) * r * q, math.sin(2 * math.pi * k / 7) * r * q, z)) for k in range(7)] for q, z in ((1, -h * .2), (.72, h * .72))]
+    top = bm.verts.new((0, 0, h))
+    for A, B in zip(rings, rings[1:]):
+        for k in range(7):
+            bm.faces.new((A[k], A[(k + 1) % 7], B[(k + 1) % 7], B[k]))
+    for k in range(7):
+        bm.faces.new((rings[-1][k], rings[-1][(k + 1) % 7], top))
+    return bm
+
+
+def hexbolt(r=.0072, h=.005):
+    bm = bmesh.new()
+    pt = lambda k, q, z: bm.verts.new((math.cos(math.pi / 3 * k + .3) * q, math.sin(math.pi / 3 * k + .3) * q, z))
+    rings = [[pt(k, q, z) for k in range(6)] for q, z in ((r, -.001), (r, h * .75), (r * .82, h))]
+    for A, B in zip(rings, rings[1:]):
+        for k in range(6):
+            bm.faces.new((A[k], A[(k + 1) % 6], B[(k + 1) % 6], B[k]))
+    bm.faces.new(rings[-1])
+    return bm
+
+
+def studs(m, node, zone, surf, pts, h, big=False, mat='bolt', r=.0052):
+    m.add(join(*[move(hexbolt() if big else dome(r, r * .62), at(surf, u, v, h)) for u, v in pts]), mat, node, bevel=0, edge=False, sharp=70, zone=zone, type='metal', nc=1)
+
+
+def weld(m, node, zone, surf, pts, h, r=.0036):
+    """lumpy bead along points on a surface"""
+    P = [Vector(p) for p in pts]
+    L = sum((b - a).length for a, b in zip(P, P[1:]))
+    n = max(4, int(L / .0078))
+    out, acc = [], [0]
+    for a, b in zip(P, P[1:]):
+        acc.append(acc[-1] + (b - a).length)
+    for i in range(n + 1):
+        d = L * i / n
+        k = next(k for k in range(len(P) - 1) if d <= acc[k + 1] + 1e-9)
+        q = P[k].lerp(P[k + 1], (d - acc[k]) / (acc[k + 1] - acc[k]))
+        out.append(tuple(V(*(at(surf, q.x, q.y, h) @ Vector((0, 0, 0))))))
+    # V maps game -> Blender and V(V(V(p))) undoes it; wire expects game coordinates
+    G = [(p[0], -p[1], -p[2]) for p in out]
+    bm = wire(G, r, 5, 1)
+    bm.verts.ensure_lookup_table()
+    for i in range(n + 1):
+        c = sum((bm.verts[i * 5 + k].co for k in range(5)), Vector()) / 5
+        for k in range(5):
+            v = bm.verts[i * 5 + k]
+            v.co = c + (v.co - c) * (1.18 if i % 2 else .8) * (1 + .15 * math.sin(i * 2.3 + k))
+    m.add(bm, 'weld', node, bevel=0, sharp=180, zone=zone, type='metal', nc=1)
+
+
+def strip(m, node, zone, pts, mat='vestBlk', w=.015, t=.0024, nc=1):
+    """webbing laid along points, wide across x"""
+    m.add(wire(pts, t, 8, 4, w / t), mat, node, bevel=0, sharp=70, zone=zone, type='cloth', nc=nc)
+
+
+def band(m, node, zone, surf, a0, a1, y, h, mat='vestBlk', t=.004, nc=1, step=.042):
+    m.add(plate([(a0, y - h / 2, .002), (a1, y - h / 2, .002), (a1, y + h / 2, .002), (a0, y + h / 2, .002)], t, surf, (step, 1)), mat, node, bevel=0, sharp=60, zone=zone, type='cloth', nc=nc)
+
+
+def buckle(m, node, zone, surf, u, v, w=.026, h=.032, d=.004, mat='bolt', turn=0):
+    M = at(surf, u, v, d) @ Matrix.Rotation(rad(turn), 4, 'Z')
+    s = lambda pts, z0, z1: _flat(pts, z0, z1)
+    o, i = w / 2, w / 2 - .0045
+    hh, hi = h / 2, h / 2 - .0045
+    bars = [s([(-o, -hh), (-i, -hh), (-i, hh), (-o, hh)], -.0016, .0016), s([(i, -hh), (o, -hh), (o, hh), (i, hh)], -.0016, .0016),
+            s([(-o, hi), (o, hi), (o, hh), (-o, hh)], -.0018, .0018), s([(-o, -hh), (o, -hh), (o, -hi), (-o, -hi)], -.0018, .0018), s([(-.001, -hh), (.0015, -hh), (.0015, hh), (-.001, hh)], .0005, .0032)]
+    m.add(join(*[move(b, M) for b in bars]), mat, node, bevel=0, edge=False, zone=zone, type='metal', nc=1)
+
+
+def _flat(pts, z0, z1):
+    bm = bmesh.new()
+    a, b = [bm.verts.new((*p, z0)) for p in pts], [bm.verts.new((*p, z1)) for p in pts]
+    bm.faces.new(a[::-1])
+    bm.faces.new(b)
+    for i in range(len(a)):
+        j = (i + 1) % len(a)
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    return bm
+
+
+def rrect(w, h, r, x=0, y=0):
+    return [(x - w / 2, y - h / 2, r), (x + w / 2, y - h / 2, r), (x + w / 2, y + h / 2, r), (x - w / 2, y + h / 2, r)]
+
+
+def belt(m, pouches):
+    s = bent(.175, .78, c=(0, -.075, -.008))
+    band(m, 'U', 'b', s, -math.pi * .174, math.pi * .174 - 1e-4, 0, .042, 'boot', .006, 0, .03)
+    b = bent(.175, .78, c=(0, .875, -.008))
+    buckle(m, 'R', 'b', b, 0, 0, .052, .046, .006)
+    for a in pouches:  # stitched pouches with a flap
+        M = at(s, a * .174, -.012, .02)
+        m.add(move(_flat([(p.x, p.y) for p in fillet(rrect(.062, .074, .01))], -.017, .014), M), 'boot', 'U', bevel=.005, seg=1, zone='b', type='cloth')
+        m.add(move(_flat([(p.x, p.y) for p in fillet([(-.033, -.004, .012), (.033, -.004, .012), (.033, .04, .004), (-.033, .04, .004)])], .013, .0175), M), 'boot', 'U', bevel=.0018, seg=1, zone='b', type='cloth')
+        m.add(move(dome(.005, .0035), M @ Matrix.Translation((0, .004, .0175))), 'bolt', 'U', bevel=0, zone='b', type='metal', nc=1)
+
+
+def knees(m, mat, typ):
+    for sx, n in SIDES:
+        s = bent(.0905, 1.02, .16, (0, -.425, .003), 0, lambda u, v: .009 * gauss(math.hypot(u, v * .8), 0, .035) + .0025 * gauss(abs(v), .043, .006))
+        m.add(plate([(-.036, -.066, .02), (.036, -.066, .02), (.052, -.01, .02), (.044, .06, .018), (-.044, .06, .018), (-.052, -.01, .02)], .005, s, .0165), mat, 'L' + n, bevel=.0016, zone='l', type=typ)
+        for y in (-.036, .036):
+            band(m, 'L' + n, 'l', bent(.086, 1.02, c=(0, -.425 + y, 0)), .045, 2 * math.pi * .086 - .045, 0, .017, 'vestBlk', .003, 1, .03)
+
+
+def road():
+    m = Model('road')
+    # ---- tin can helmet: rolled beads, dents, hand-cut eye slit, punched ear holes
+    R, y0, y1 = .124, -.084, .188
+    hole = lambda u, v, cu, cv, r, d: -d * math.exp(-(((u - cu) ** 2 + (v - cv) ** 2) / r ** 2))
+    noise_ = dent(3, .0014, 14)
+
+    def f(u, v):
+        b = sum(.0024 * gauss(v, c, .0042) for c in (-.046, -.006, .118, .15))
+        return b + noise_(u, v) + hole(u, v, .13, .015, .034, .0085) + hole(u, v, -.24, .1, .04, .009) + hole(u, v, -.085, .135, .024, .006) + hole(u, v, .3, -.03, .03, .006)
+    s = bent(R, f=f)
+    rows = sorted([c + d for c in (-.046, -.006, .118, .15) for d in (-.0055, 0, .0055)] + [-.07, -.026, .014, .034, .058, .082, .102, .134, .17])
+    xs = [-.09, -.055, -.02, .02, .055, .09]
+    lo, hi = [.047, .0445, .0465, .0455, .0438, .0465], [.0715, .0728, .0705, .0722, .073, .071]
+    slit = [(x, y, .004 if abs(x) > .08 else .0005) for x, y in zip(xs, lo)] + [(x, y, .004 if abs(x) > .08 else .0005) for x, y in zip(xs[::-1], hi[::-1])]
+    holes = [move(cyl(.0042, .06, .2, 0, 0, 10), Matrix.Translation(V(0, .03 + dy, 0)) @ rot(ry=sx * 90 + dx)) for sx in (-1, 1) for dx, dy in ((0, 0), (9, 0), (-9, 0), (4.5, .014), (-4.5, .014), (4.5, -.014), (-4.5, -.014))]
+    m.add(plate([(-math.pi * R, y0), (math.pi * R, y0), (math.pi * R, y1), (-math.pi * R, y1)], .0022, s, .0205, vs=rows, inner=True), 'can', 'H', bevel=0, sharp=50, cuts=[front(slit, .04, .2)] + holes, uv='keep', zone='h', type='metal', du=.5)
+    # folded lip round the slit
+    P = fillet(slit, 3)
+    lip = []
+    for a, b in zip(P, P[1:] + P[:1]):
+        k = max(1, int((b - a).length / .014))
+        lip += [a.lerp(b, i / k) for i in range(k)]
+    pt = [s(R * math.asin(max(-1, min(1, p.x / R))), p.y) for p in lip]
+    pt = [(x * 1.012, y, z * 1.012) for x, y, z in pt]
+    m.add(wire(pt + pt[:1], .0021, 6, 1, 1.2), 'sEdge', 'H', bevel=0, sharp=70, zone='h', type='metal', nc=1)
+    m.add(lathe([(y1 - .004, R - .001), (y1 - .004, R + .0036), (y1 + .0015, R + .0046), (y1 + .0055, R + .0026), (y1 + .0055, R - .0015), (y1 - .001, R - .0045), (y1 - .001, .091), (y1 + .002, .088), (y1 + .002, .084), (y1 - .001, .081), (y1 - .001, .05), (y1 + .0012, .046), (y1 - .001, .042), (y1 - .001, 0)], seg=44, axis='y'), 'sEdge', 'H', bevel=0, sharp=50, zone='h', type='metal')
+    m.add(lathe([(y0 + .005, R - .0015), (y0 + .005, R + .0034), (y0, R + .0044), (y0 - .004, R + .002), (y0 - .004, R - .002), (y0, R - .004)], seg=44, axis='y'), 'sEdge', 'H', bevel=0, sharp=50, zone='h', type='metal', nc=1)
+    # chin strap on bolted tabs
+    cs = bent(R)
+    for sx in (-1, 1):
+        u = sx * R * 1.62
+        m.add(plate(rrect(.022, .034, .004, u, -.066), .0024, bent(R + .0036), .012), 'bolt', 'H', bevel=.0006, edge=False, zone='h', type='metal', nc=1)
+        studs(m, 'H', 'h', cs, [(u, -.058)], .0045, True)
+    strip(m, 'H', 'h', [(-R - .001, -.078, -.006), (-.108, -.094, .012), (-.062, -.108, .042), (0, -.113, .055), (.062, -.108, .042), (.108, -.094, .012), (R + .001, -.078, -.006)], w=.0085)
+    # ---- quilted vest under the signs, webbing and buckles
+    q = lambda u, v: .0028 * (abs(math.sin(u * 52)) ** .5 * abs(math.sin(v * 52)) ** .5)
+    vest = [(-.17, -.215, .02), (.17, -.215, .02), (.196, -.12, .02), (.196, .055, .03), (.135, .13, .04), (.122, .222, .01), (.07, .222, .01), (.045, .15, .03), (-.045, .15, .03), (-.07, .222, .01), (-.122, .222, .01), (-.135, .13, .04), (-.196, .055, .03), (-.196, -.12, .02)]
+    for ry in (0, 180):
+        m.add(plate(vest, .008, bent(.2, .705, .8, (0, .3, 0), ry, q), .0205), 'vestBlk', 'U', bevel=.002, zone='b', type='cloth')
+    side_ = bent(.203, .72, c=(0, .3, 0))
+    for sx in (-1, 1):
+        strip(m, 'U', 'b', [(sx * .097, .455, .137), (sx * .1, .51, .104), (sx * .105, .553, .05), (sx * .108, .566, 0), (sx * .105, .55, -.055), (sx * .1, .51, -.103), (sx * .097, .455, -.137)], w=.021, t=.0034)
+        buckle(m, 'U', 'b', bent(.2, .705, .8, (0, .3, 0)), sx * .096, .165, .05, .026, .0145)
+        for y in (-.11, .03):
+            a = sorted((sx * .2 * .86, sx * .2 * 2.28))
+            band(m, 'U', 'b', side_, a[0], a[1], y, .03, t=.0046)
+            buckle(m, 'U', 'b', side_, sx * .203 * 1.42, y, .024, .04, .004)
+    # ---- road signs hammered to the body
+    oct_ = [(.152 * math.cos(rad(22.5 + 45 * i)) / math.cos(rad(22.5)), .152 * math.sin(rad(22.5 + 45 * i)) / math.cos(rad(22.5)), .004) for i in range(8)]
+    d1, d2 = dent(5, .005, 11), dent(8, .005, 11)
+    hit = lambda u, v, P: sum(hole(u, v, *p, .012, .0045) for p in P)
+    s1 = bent(.213, .725, .9, (0, .3, 0), 0, lambda u, v: d1(u, v) + hit(u, v, ((.085, .07), (-.095, -.05), (.03, -.11))) + .012 * max(0, (u + v - .16) / .08) ** 2)
+    m.add(plate(oct_, .0042, s1, .0195), 'sStop', 'U', bevel=.001, uv='keep', zone='b', type='metal')
+    studs(m, 'U', 'b', s1, [(-.05, .128), (.05, .128), (-.05, -.128), (.05, -.128), (-.128, 0), (.128, 0)], .0022, True)
+    s2 = bent(.213, .74, .9, (0, .3, 0), 180, lambda u, v: d2(u, v) + hit(u, v, ((-.06, .09), (.08, -.03))) + .01 * max(0, (-u - v - .17) / .08) ** 2)
+    m.add(plate(rrect(.27, .3, .018), .0042, s2, .0215), 'sWarn', 'U', bevel=.001, uv='keep', zone='b', type='metal')
+    studs(m, 'U', 'b', s2, [(sx * .116, sy * .13) for sx in (-1, 1) for sy in (-1, 1)], .0022, True)
+    for sx, n in SIDES:
+        d = dent(11 + sx, .004, 14)
+        sp = bent(.079, 1.02, .085, (0, -.008, 0), sx * 90, d)
+        m.add(plate(rrect(.118, .064, .012, 0, -.058), .007, bent(.069, 1, .3, (0, -.008, 0), sx * 90), .016), 'vestBlk', 'A' + n, bevel=.0018, zone='l', type='cloth')
+        m.add(plate(rrect(.128, .142, .022, 0, .018), .004, sp, .0205), 'sBlue' if sx > 0 else 'sGreen', 'A' + n, bevel=.001, uv='keep', zone='l', type='metal')
+        studs(m, 'A' + n, 'l', sp, [(-.046, -.036), (.046, -.036), (-.046, .06), (.046, .06)], .0022, True)
+        band(m, 'A' + n, 'l', bent(.0665, 1, c=(0, -.112, 0)), -math.pi * .0665, math.pi * .0665 - 1e-4, 0, .02)
+        buckle(m, 'A' + n, 'l', bent(.0665, 1, c=(0, -.112, 0)), sx * .105, 0, .02, .028, .003)
+        t = bent(.1035, 1, .6, (0, -.21, 0), sx * 12, dent(20 + sx, .0045, 12))
+        m.add(plate(rrect(.14, .205, .018), .0042, t, .0235), 'sOrange' if sx > 0 else 'sChev', 'L' + n, bevel=.001, uv='keep', zone='l', type='metal')
+        studs(m, 'L' + n, 'l', t, [(-.053, .085), (.053, .085), (-.053, -.085), (.053, -.085)], .0022, True)
+        for y in (-.148, -.268):
+            lr = .0965 if y > -.2 else .0935
+            band(m, 'L' + n, 'l', bent(lr, 1, c=(0, y, 0)), .05, 2 * math.pi * lr - .05, 0, .024)
+            buckle(m, 'L' + n, 'l', bent(lr, 1, c=(0, y, 0)), sx * lr * 1.45, 0, .022, .034, .003)
+    knees(m, 'vestBlk', 'cloth')
+    belt(m, (-1.05, 1.05, 1.6))
+    # hood of the hoodie bunched behind the neck
+    hood = wire([(-.1, .53, .055), (-.115, .552, 0), (-.088, .562, -.06), (0, .563, -.098), (.088, .562, -.06), (.115, .552, 0), (.1, .53, .055)], .03, 12, 3, 1.05)
+    for v in hood.verts:
+        v.co += Vector((1, 1, 1)) * .007 * noise.noise(v.co * 28)
+    m.add(hood, 'hoodie', 'U', bevel=0, sharp=180, zone='b', type='cloth')
+    return m
+
+
+def metal():
+    m = Model('metal')
+    S = lambda **k: dict(zone='b', type='metal', **k)
+    # ---- breastplate with a keel, pressed ribs and a welded reinforcement
+    dn = dent(4, .003, 10)
+    keel = lambda u: .017 * math.exp(-abs(u) / .045)
+    pec = lambda u, v: .009 * (gauss(u, .085, .06) + gauss(u, -.085, .06)) * gauss(v, .085, .075)
+    c1 = bent(.218, .705, 1.15, (0, .25, 0), 0, lambda u, v: keel(u) + pec(u, v) + dn(u, v) - .012 * max(0, (-v - .02) / .09) ** 2)
+    chest = [(-.155, -.105, .012), (0, -.122, .03), (.155, -.105, .012), (.184, -.05, .02), (.182, .07, .02), (.142, .13, .04), (.148, .236, .012), (.082, .238, .012), (.05, .178, .03), (-.05, .178, .03), (-.082, .238, .012), (-.148, .236, .012), (-.142, .13, .04), (-.182, .07, .02), (-.184, -.05, .02)]
+    m.add(plate(chest, .0062, c1, .0188), 'mvk', 'U', bevel=.0016, **S())
+    rim = fillet(chest, 3)
+    k0 = max(range(len(rim)), key=lambda i: rim[i].x * .2 - abs(rim[i].y - .236))
+    neck = [p for p in rim if p.y > .168 and abs(p.x) < .09]
+    m.add(wire([tuple(at_(c1, p.x, p.y - .003, .004)) for p in neck], .0046, 7, 2), 'mvkE', 'U', bevel=0, sharp=70, **S(nc=1))
+    c1b = lambda u, v: at_(c1, u, v, .0062)
+    pad = [(-.1, .02, .008), (0, -.012, .02), (.1, .02, .008), (.118, .1, .012), (.07, .135, .012), (-.07, .135, .012), (-.118, .1, .012)]
+    m.add(plate(pad, .005, c1b, .0165), 'mvk2', 'U', bevel=.0012, **S())
+    weld(m, 'U', 'b', c1, [(-.103, .018), (0, -.0155), (.103, .018)], .005)
+    weld(m, 'U', 'b', c1, [(-.121, .1), (-.071, .139), (.071, .139), (.121, .1)], .005)
+    studs(m, 'U', 'b', c1, [(sx * x, y) for sx in (-1, 1) for x, y in ((.118, .215), (.163, .05), (.165, -.035), (.135, -.09), (.07, -.1))], .003, r=.006)
+    # belly lames slide under each other
+    for j, (y, r) in enumerate(((-.135, .213), (-.197, .209))):
+        l = bent(r, .69, 1.2, (0, .25, 0), 0, lambda u, v: keel(u) * .8 + dn(u, v + 1) + .003)
+        w = .172 - .008 * j
+        m.add(plate([(-w, y - .036, .01), (0, y - .046, .03), (w, y - .036, .01), (w, y + .04, .006), (-w, y + .04, .006)], .005, l, (.0158, .02)), 'mvk2' if j == 0 else 'mvk', 'U', bevel=.0014, **S())
+        studs(m, 'U', 'b', l, [(sx * (w - .016), y - .02) for sx in (-1, 1)] + [(sx * .075, y - .03) for sx in (-1, 1)], .0024)
+    # ---- back plate with a spine ridge and a cross weld
+    bk = dent(6, .003, 10)
+    c2 = bent(.217, .71, 1.1, (0, .26, 0), 180, lambda u, v: .01 * math.exp(-abs(u) / .03) + .007 * (gauss(u, .09, .05) + gauss(u, -.09, .05)) * gauss(v, .09, .07) + bk(u, v) + .003 * gauss(v, -.05, .006) + .003 * gauss(v, -.11, .006))
+    m.add(plate([(-.15, -.215, .02), (.15, -.215, .02), (.176, -.15, .02), (.178, .07, .03), (.14, .13, .04), (.142, .215, .012), (.06, .222, .012), (-.06, .222, .012), (-.142, .215, .012), (-.14, .13, .04), (-.178, .07, .03), (-.176, -.15, .02)], .0062, c2, (.0192, .023)), 'mvk2', 'U', bevel=.0016, **S())
+    weld(m, 'U', 'b', c2, [(-.17, .02), (.17, .02)], .004)
+    studs(m, 'U', 'b', c2, [(sx * x, y) for sx in (-1, 1) for x, y in ((.115, .195), (.158, .05), (.158, -.13), (.09, -.195), (.03, .2))], .003, r=.006)
+    side_ = bent(.21, .7, c=(0, .25, 0))
+    for sx in (-1, 1):
+        strip(m, 'U', 'b', [(sx * .112, .468, .13), (sx * .117, .52, .1), (sx * .122, .561, .05), (sx * .124, .573, 0), (sx * .122, .557, -.055), (sx * .117, .515, -.105), (sx * .112, .468, -.133)], 'boot', .024, .0042)
+        for y in (-.12, .03):
+            a = sorted((sx * .21 * .84, sx * .21 * 2.3))
+            band(m, 'U', 'b', side_, a[0], a[1], y, .032, 'boot', .005, 0)
+            buckle(m, 'U', 'b', side_, sx * .21 * 1.5, y, .026, .044, .0045)
+    # gorget
+    gs = bent(.092, 1.02, c=(0, .54, -.004), f=lambda u, v: .55 * max(0, .012 - v) ** 1.2)
+    m.add(plate([(-.2, -.034, .01), (.2, -.034, .01), (.2, .018, .006), (-.2, .018, .006)], .0045, gs, (.0158, .01)), 'mvk', 'U', bevel=.0012, **S())
+    nk = lathe([(.52, .078), (.545, .073), (.565, .076), (.585, .071), (.605, .074), (.63, .069), (.655, .066)], seg=24, axis='y')
+    for v in nk.verts:
+        v.co += Vector((v.co.x, v.co.y, 0)) * .12 * noise.noise(v.co * 40)
+    m.add(nk, 'hoodieD', 'U', bevel=0, sharp=180, zone='b', type='cloth')
+    # ---- layered pauldrons and bracers
+    L = lambda **k: dict(zone='l', type='metal', **k)
+    for sx, n in SIDES:
+        for j in range(3):
+            r = .086 - .004 * j
+            w, yc = .158 - .014 * j, r * (.72 - .62 * j)
+            pd = bent(r, 1, r, (0, -.012, 0), sx * 90, lambda u, v, j=j: dent(30 + j + sx, .003, 14)(u, v) + .0035 * gauss(v, r * (.72 - .62 * j) - .032, .006) + .004 * math.exp(-abs(u) / .03))
+            m.add(plate(rrect(w, .078, .014, 0, yc), .005, pd, .0165), ('mvk', 'mvk2', 'mvk')[j], 'A' + n, bevel=.0014, **L())
+            studs(m, 'A' + n, 'l', pd, [(-w / 2 + .014, yc - .018), (w / 2 - .014, yc - .018)], .0024)
+        band(m, 'A' + n, 'l', bent(.066, 1, c=(0, -.13, 0)), -math.pi * .066, math.pi * .066 - 1e-4, 0, .022, 'boot')
+        br = bent(.0575, .96, c=(0, -.15, 0), ry=sx * 78, f=lambda u, v: .006 * math.exp(-abs(u) / .02) - v * .06 + dent(40 + sx, .002, 16)(u, v))
+        m.add(plate([(-.062, -.085, .012), (.062, -.085, .012), (.078, .075, .016), (-.078, .075, .016)], .0045, br, (.0158, .023)), 'mvk2', 'E' + n, bevel=.0012, **L())
+        studs(m, 'E' + n, 'l', br, [(sy * .058, y) for sy in (-1, 1) for y in (-.055, .05)], .0022)
+        for y in (-.1, -.2):
+            q = .056 if y > -.15 else .05
+            band(m, 'E' + n, 'l', bent(q, .95, c=(0, y, 0)), -math.pi * q, math.pi * q - 1e-4, 0, .018, 'boot', .0035)
+    # ---- plate kilt hanging from the belt
+    for i, a in enumerate((-1.08, -.37, .37, 1.08, math.pi - .66, math.pi, math.pi + .66)):
+        # each plate is bent round the hips, keeled and flared at the hem
+        fr = lambda u, v, a=a, i=i: bent(.203, .76, 0, (0, .855, 0), 0, lambda p, q: .008 * math.exp(-abs(p - a * .203) / .03) + .1 * max(0, .04 - q) ** 1.35 + dent(50 + i, .003, 11)(p - a * .203, q) + (.0035 if i % 2 else 0))(u + a * .203, v)
+        m.add(plate([(-.058, -.112, .014), (0, -.128, .02), (.058, -.112, .014), (.063, .118, .008), (-.063, .118, .008)], .005, fr, (.0205, .034)), 'mvk' if i % 2 else 'mvk2', 'R', bevel=.0014, **L())
+        studs(m, 'R', 'l', fr, [(-.042, .1), (.042, .1), (-.042, -.095), (.042, -.095)], .0024)
+    knees(m, 'mvk', 'metal')
+    belt(m, ())
+    # ---- welded face mask: brow ridge, nose keel, angled eye holes, breathing holes
+    H = lambda **k: dict(zone='h', type='metal', **k)
+    md = dent(9, .002, 18)
+
+    def ff(u, v):
+        nose = .013 * math.exp(-abs(u) / .012) * gauss(v, -.012, .045)
+        brow = .0065 * gauss(v, .036, .011) * (1 - .4 * gauss(u, 0, .012))
+        cheek = .006 * (gauss(u, .05, .022) + gauss(u, -.05, .022)) * gauss(v, -.022, .022)
+        jaw = -.006 * max(0, abs(u) - .03) / .05 * gauss(v, -.085, .035)
+        return nose + brow + cheek + jaw + md(u, v)
+    ms = bent(.095, 1.36, .19, (0, .045, .004), 0, ff)
+    face = [(-.034, -.112, .012), (.034, -.112, .012), (.07, -.078, .016), (.098, -.02, .01), (.1, .06, .02), (.07, .108, .02), (-.07, .108, .02), (-.1, .06, .02), (-.098, -.02, .01), (-.07, -.078, .016)]
+    eyes = [front([(sx * .012, .049, .004), (sx * .06, .051, .006), (sx * .063, .067, .005), (sx * .04, .072, .006), (sx * .013, .0655, .004)][::sx], .03, .2) for sx in (-1, 1)]
+    air = [cyl(.0034, .06, .2, sx * (.017 + .0115 * i), -.02 - .014 * j - .002 * i, 6) for sx in (-1, 1) for i in range(3) for j in range(2)]
+    m.add(plate(face, .005, ms, (.0127, .0118)), 'mvk', 'H', bevel=.0011, cuts=eyes + air, **H())
+    for sx in (-1, 1):  # bolted cheek plates
+        ck = lambda u, v: at_(ms, u, v, .0046)
+        m.add(plate([(sx * .056, -.05, .006), (sx * .088, -.03, .006), (sx * .09, .0, .006), (sx * .06, -.008, .006)][::sx], .0035, ck, .011), 'mvk2', 'H', bevel=.001, **H())
+        studs(m, 'H', 'h', ms, [(sx * .083, -.01), (sx * .064, -.04)], .0062, r=.0042)
+    weld(m, 'H', 'h', ms, [(0, -.045), (0, -.106)], .0028, .0028)
+    weld(m, 'H', 'h', ms, [(-.092, .052), (-.05, .0565), (0, .05), (.05, .0565), (.092, .052)], .0028, .0028)
+    studs(m, 'H', 'h', ms, [(sx * x, y) for sx in (-1, 1) for x, y in ((.03, .094), (.066, .092), (.09, .062))], .0024, r=.0044)
+    # ---- balaclava: sides and back of the head
+    m.add(plate([(.092, -.1, .01), (.505, -.1, .01), (.505, .11, .05), (.092, .11, .05)], .003, bent(.095, 1.14, .2, (0, .045, -.002)), .034), 'hoodieD', 'H', bevel=0, sharp=180, zone='h', type='cloth')
+    # ---- cloth hood over the head
+    bm, rows, N, K = bmesh.new(), [], 26, 14
+    for i in range(K + 1):
+        t = i / K
+        ph = rad(lerp(-34, 90, t))
+        c = max(0, math.cos(ph)) ** .55 if i < K else 0
+        z = -.012 - math.sin(ph) * .122
+        row = []
+        for j in range(N + 1):
+            a = lerp(-1, 1, j / N)
+            w, h = .113 * c, .125 * c
+            if abs(a) < .62:
+                g = a / .62 * math.pi / 2
+                x, y = math.sin(g) * w, .062 + math.cos(g) * h
+            else:
+                q = (abs(a) - .62) / .38
+                x, y = math.copysign(w * (1 - .16 * math.sin(q * math.pi * .5)), a), .062 - q * .142
+            p = V(x, y, z + (.012 * math.cos(a * math.pi / 2) if i < 2 else 0))
+            n = Vector((p.x, p.y - .012, p.z - .05)).normalized()
+            fold = .0045 * math.sin(a * 21 + 3 * t + 2 * math.sin(t * 7)) * (.3 + .7 * abs(a)) + .006 * noise.noise(p * 26)
+            row.append(bm.verts.new(p + n * fold))
+        rows.append(row)
+    for A, B in zip(rows, rows[1:]):
+        for j in range(N):
+            bm.faces.new((A[j], A[j + 1], B[j + 1], B[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    hem = [(v.co.x, v.co.z, -v.co.y) for v in rows[0]]
+    bmesh.ops.solidify(bm, geom=bm.faces[:] + bm.edges[:] + bm.verts[:], thickness=.004)
+    m.add(bm, 'hoodieD', 'H', bevel=0, sharp=80, zone='h', type='cloth')
+    m.add(wire(hem, .0052, 7, 1), 'hoodieD', 'H', bevel=0, sharp=180, zone='h', type='cloth', nc=1)
+    cape = wire([(-.112, .53, .05), (-.135, .553, 0), (-.105, .56, -.065), (0, .556, -.108), (.105, .56, -.065), (.135, .553, 0), (.112, .53, .05)], .026, 12, 3, 1.1)
+    for v in cape.verts:
+        v.co += Vector((1, 1, 1)) * .008 * noise.noise(v.co * 24)
+    m.add(cape, 'hoodieD', 'U', bevel=0, sharp=180, zone='b', type='cloth')
+    return m
+
+
+def at_(surf, u, v, h):
+    """game-space point lifted h above the surface"""
+    p = at(surf, u, v, h).translation
+    return (p.x, p.z, -p.y)
+
+
+KITS = {'road': road, 'metal': metal}
+VIEWS = {'front': ((.45, 1.45, 2.3), (0, 1.13, 0), 62, (760, 1000)), 'back': ((-1.1, 1.5, -2.1), (0, 1.13, 0), 62, (760, 1000)), 'head': ((.28, 1.7, .72), (0, 1.6, 0), 60, (800, 700))}
+
+
+def build(k, path, opt):
+    J = json.load(open(os.path.join(here, 'body.json')))
+    C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    N = {n: C @ Matrix([a[i::4] for i in range(4)]) @ C.inverted() for n, a in J['nodes'].items()}
+    solid = []
+    for p in J['parts']:
+        v = np.array(p['v'], float).reshape(-1, 3) / 1000
+        v = np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
+        w = np.array(N[p['node']])
+        solid.append((p['role'], (v @ w[:3, :3].T + w[:3, 3])[np.array(p['f'])]))
+    m = KITS[k]()
+    m.finish(path, [t for _, t in solid], .8, .06, N, 36)
+    if 'render' in opt:
+        for r, t in solid:
+            me = bpy.data.meshes.new('body')
+            me.from_pydata(t.tolist(), [], np.arange(len(t)).reshape(-1, 3).tolist())
+            me.materials.append(material('burlapC' if r in ('head', 'hand', 'neck') else 'boot' if r == 'foot' else 'hoodie'))
+            bpy.context.scene.collection.objects.link(bpy.data.objects.new('body', me))
+        for v, (eye, tgt, lens, size) in VIEWS.items():
+            render(os.path.join(opt['render'], k + '-' + v + '.png'), eye, tgt, lens, size)
