@@ -74,7 +74,11 @@ const WK=['ak','lr','mp5','m249','thompson','smg','sar','p2','custom'],DISTS=[10
 // guns that have a Blender model: sight heights, muzzle, hand positions
 const GM={
  ak:{railY:.068,railZ:-.01,ironY:.068,ironZ:-.5555,ironD:.56,muz:-.6365,hand:-.262,lx:.037,eject:[.03,.024,-.02],hip:[.165,-.16,-.33],grip:[-.08,.12],fore:[-.0425,-.2]},
- mp5:{railY:.044,railZ:0,ironY:.056,ironZ:-.29,ironD:.47,muz:-.354,hand:-.235,lx:.036,eject:[.028,.012,-.02],hip:[.16,-.15,-.3],grip:[-.085,.088],fore:[-.0415,-.215]}};
+ mp5:{railY:.044,railZ:0,ironY:.056,ironZ:-.29,ironD:.47,muz:-.354,hand:-.235,lx:.036,eject:[.028,.012,-.02],hip:[.16,-.15,-.3],grip:[-.085,.088],fore:[-.0415,-.215]},
+ lr:{railY:.0465,railZ:-.01,ironY:.0705,ironZ:-.386,ironD:.55,muz:-.552,hand:-.27,lx:.039,eject:[.03,.01,-.01],hip:[.165,-.16,-.33],grip:[-.083,.1],fore:[-.0295,-.24]},
+ thompson:{railY:.054,railZ:0,ironY:.062,ironZ:-.38,ironD:.58,muz:-.428,hand:-.22,lx:.034,eject:[.03,.006,-.02],hip:[.165,-.155,-.32],grip:[-.08,.112],fore:[-.047,-.2]}};
+// parts shown only with, or only without, an optic
+const NODE_ON={mount:()=>S.sight!=='iron',iron:()=>S.sight==='iron'};
 let S={w:'ak',dist:25,holo:true,laser:false,muz:'none',bot:false,sens:1,str:1,fov:72,vol:.7,hint:true,ghost:false,kit:'hazmat',inf:false,gfx:'auto',ret:'cyan',kick:1,sight:'holo',drill:'free',map:'summer',tod:'day',mode:'rust',tm:'smooth',tlen:30,tinf:true,gs:false,rs:.5,ads:1,gv:0,dpi:800,cm:20.3,raw:true,days:{},custom:[],hist:[],best:{}};
 const DEF=JSON.parse(JSON.stringify(S));
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')Object.assign(S,o);else{const v2=JSON.parse(localStorage.getItem('recoil-trainer-v2')||'{}');if(v2.custom)S.custom=v2.custom}}catch(e){}
@@ -293,7 +297,7 @@ function knitGen(s){return gen(s,(u,v,i,o)=>{const rib=Math.abs(Math.sin(u*Math.
 function leatherGen(s,col){return gen(s,(u,v,i,o)=>{const m=fbm(NZ[1],u,v,8,8,4),c=Math.abs(NZ[4](u*24,v*24,24,24));const k=.88+m*.2;o.r=col[0]*k;o.g=col[1]*k;o.b=col[2]*k;o.h=.5+m*.3-c*.25;o.ro=.62+m*.1;o.me=0;o.ao=1-c*.2},3)}
 
 /* generate everything */
-for(const n of [GM[G[S.w].model]&&G[S.w].model,GM[G[S.w].model]&&'hands',['road','metal'].includes(S.kit)&&S.kit])if(n)loadGLB(n);
+for(const n of [GM[G[S.w].model]&&G[S.w].model,GM[G[S.w].model]&&'hands',['road','metal','hazmat'].includes(S.kit)&&S.kit])if(n)loadGLB(n);
 const T={};
 const steps=[
  ['оружейная сталь',()=>{T.steel=steelGen(1024,false,.21,[1,1.04,1.12],[.76,.76,.78],1);T.steelC=steelGen(512,true,.21,[1,1.04,1.12],[.76,.76,.78],2);T.bare=steelGen(256,true,.62,[1,1,1.02],[.8,.8,.82],3,.28,1)}],
@@ -850,10 +854,10 @@ const KV=(()=>{const sk=['skin',MT.skin,'flesh'],c=(m,v='cloth')=>[v,m,'cloth'],
   road,metal:{...road,hand:['glove',MT.glove,'cloth']}}})();
 const kitP=z=>(KIT[S.kit]||KIT.hazmat).p[z]||0,kitSuf=()=>S.kit==='hazmat'?'a':S.kit==='naked'?'':':'+S.kit;
 // Outfits with a Blender model: once it is loaded, the procedural parts made only for that outfit are hidden
-const KM=new Set(['road','metal']),KN=(([AL,AR],[LL,LR],el=a=>a.children.find(c=>c.isGroup))=>({U:dummy.upper,H:dummy.head,R:dummy.root,AL,AR,EL:el(AL),ER:el(AR),LL,LR}))(dummy.arms,dummy.legs);
+const KM=new Set(['road','metal','hazmat']),KN=(([AL,AR],[LL,LR],el=a=>a.children.find(c=>c.isGroup))=>({U:dummy.upper,H:dummy.head,R:dummy.root,AL,AR,EL:el(AL),ER:el(AR),LL,LR}))(dummy.arms,dummy.legs);
 function kitModel(k){if(!KM.delete(k))return;loadGLB(k).then(ps=>{if(!ps)return;
  for(const m of dummy.parts)if(m.userData.kits&&m.userData.kits.join()===k)m.userData.kits=[];
- for(const p of ps){const m=new THREE.Mesh(p.geo,glbMat(p.mat));m.castShadow=m.receiveShadow=true;KN[p.node].add(m);tag(m,p.ud.zone,p.ud.type,k).userData.nc=p.ud.nc}
+ for(const p of ps){const m=new THREE.Mesh(p.geo,glbMat(p.mat));m.castShadow=m.receiveShadow=true;if(p.mat==='visor'){m.renderOrder=3;m.castShadow=false}KN[p.node].add(m);tag(m,p.ud.zone,p.ud.type,k).userData.nc=p.ud.nc}
  kitSync()})}
 function kitSync(){const k=KIT[S.kit]?S.kit:'hazmat',kv=KV[k];kitModel(k);
  for(const m of dummy.parts){const u=m.userData;
@@ -941,7 +945,7 @@ function gun(model){
  const g=new THREE.Group(),o={g},s=MT.steel,sc=MT.steelC,w=MT.wood,pl=MT.poly,dk=MT.dark,br=MT.bare;
  const P=GM[model]&&GLB[model];
  if(P){Object.assign(o,GM[model]);const N={};
-  for(const p of P){if(p.node==='mount'&&S.sight==='iron')continue;const h=N[p.node]||(N[p.node]=g.add(new THREE.Group()).children.at(-1));P_(p.geo,glbMat(p.mat),0,0,0,h)}o.bolt=N.bolt;
+  for(const p of P){if(NODE_ON[p.node]&&!NODE_ON[p.node]())continue;const h=N[p.node]||(N[p.node]=g.add(new THREE.Group()).children.at(-1));P_(p.geo,glbMat(p.mat),0,0,0,h)}o.bolt=N.bolt;
  }else if(model==='ak'){
   P_(B(.048,.062,.27,.08),s,0,-.012,.03,g);
   P_(B(.05,.05,.05,.1),s,0,-.005,-.12,g);P_(B(.046,.05,.03,.1),s,0,-.01,.17,g);

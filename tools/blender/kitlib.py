@@ -21,11 +21,12 @@ MATS = {
     'can': ((.45, .46, .47), .9, .35), 'canIn': ((.05, .05, .05), .4, .7), 'bolt': ((.2, .2, .2), .9, .45), 'weld': ((.25, .23, .2), .9, .5),
     'vestBlk': ((.02, .02, .022), 0, .85), 'boot': ((.07, .035, .018), 0, .6), 'hoodie': ((.03, .032, .036), 0, .95), 'hoodieD': ((.03, .032, .036), 0, .95),
     'mvk': ((.13, .14, .15), .9, .42), 'mvk2': ((.1, .1, .1), .9, .5), 'mvkE': ((.32, .33, .34), .95, .35), 'burlapC': ((.24, .18, .1), 0, 1), 'black': ((.004, .004, .004), 0, .7),
+    'suit': ((.72, .47, .03), 0, .6), 'rubber': ((.02, .02, .021), 0, .55), 'visor': ((.008, .01, .012), .3, .06), 'tank': ((.35, .1, .03), .6, .45),
 }
 EDGE = {'steel': 'steelE', 'steelC': 'steelE', 'poly': 'polyE', 'mvk': 'mvkE', 'mvk2': 'mvkE', 'can': 'sEdge', **{k: 'sEdge' for k in ('sStop', 'sWarn', 'sBlue', 'sGreen', 'sOrange', 'sChev')}}
 
 # these have no texture in the game, so they need no UVs and share more vertices
-PLAIN = {'mvkE', 'sEdge', 'weld', 'white', 'red', 'black'}
+PLAIN = {'mvkE', 'sEdge', 'weld', 'white', 'red', 'black', 'visor'}
 
 
 def material(n):
